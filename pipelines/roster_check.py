@@ -34,7 +34,7 @@ def show_deal(league: League, deal_id: str) -> None:
     deal_date = deal["transaction_date"].iloc[0]
     before = roster_on(as_of(league, deal_date))
     after = apply_deal(before, deal)
-    names = league.players.set_index("player_id")["name"]
+    names = read_table("players").set_index("player_id")["name"]
     team_names = read_table("teams").set_index("team_id")["name"]
 
     print(f"Trade {deal_id}, {deal_date:%d %B %Y}")
@@ -49,28 +49,39 @@ def show_deal(league: League, deal_id: str) -> None:
 
 
 def check_deadline(league: League, deadline: str) -> dict[str, int]:
-    """Compare the roster on a deadline morning with who really played in the next two weeks."""
+    """Compare a deadline morning's rosters with who was on each team in the next two weeks.
+
+    Players with any transaction in those two weeks are left out, as they may really differ.
+    """
     start = pd.Timestamp(deadline)
     end = start + pd.Timedelta(days=LATER_DAYS)
     roster = roster_on(as_of(league, start))
 
-    games = league.player_games
-    later = games[(games["game_date"] >= start) & (games["game_date"] < end)]
+    evidence = pd.concat([league.player_games, league.inactive_players])
+    later = evidence[(evidence["game_date"] >= start) & (evidence["game_date"] < end)]
     first_later = later.sort_values("game_date").drop_duplicates("player_id")
-    # Anyone who moved from the deadline onwards is expected to differ, so he is left out.
     moves = league.transactions
     moved = moves[(moves["transaction_date"] >= start) & (moves["transaction_date"] < end)]
-    first_later = first_later[~first_later["player_id"].isin(moved["player_id"].dropna())]
+    moved_ids = moved["player_id"].dropna()
 
-    compared = first_later.merge(roster, on="player_id", how="left", suffixes=("_real", "_ours"))
-    team_sizes = roster.groupby("team_id").size()
+    compared = roster.merge(
+        first_later[["player_id", "team_id"]],
+        on="player_id",
+        how="outer",
+        suffixes=("_ours", "_real"),
+    )
+    left_out = compared["player_id"].isin(moved_ids)
+    compared = compared[~left_out]
     missing = compared["team_id_ours"].isna()
+    not_seen = compared["team_id_real"].isna()
+    both = compared[~missing & ~not_seen]
+    team_sizes = roster.groupby("team_id").size()
     return {
-        "checked": len(compared),
-        "wrong_team": int(
-            (~missing & (compared["team_id_ours"] != compared["team_id_real"])).sum()
-        ),
+        "compared": len(both) + int(missing.sum()),
+        "wrong_team": int((both["team_id_ours"] != both["team_id_real"]).sum()),
         "missing": int(missing.sum()),
+        "not_seen": int(not_seen.sum()),
+        "left_out": int(left_out.sum()),
         "smallest": int(team_sizes.min()),
         "largest": int(team_sizes.max()),
     }
@@ -87,4 +98,6 @@ if __name__ == "__main__":
         show_deal(loaded, chosen_deal)
     else:
         checks = {season: check_deadline(loaded, day) for season, day in DEADLINES.items()}
-        print(pd.DataFrame.from_dict(checks, orient="index").to_string())
+        table = pd.DataFrame.from_dict(checks, orient="index")
+        print(table.to_string())
+        print("\nAll deadlines:", table.drop(columns=["smallest", "largest"]).sum().to_dict())

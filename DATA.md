@@ -22,11 +22,21 @@ attribution. Whether a public portfolio site counts is unclear, so nothing is pu
 - The player logs have no play-in or NBA Cup final games.
 - Draft picks and cash appear as "draft consideration", with no count.
 - Two trades are listed twice because they were reworked (James Harden 2021, Bol Bol 2022). `is_superseded` marks the first listing.
+- A few trades were cancelled later with no reversal in the file (Mark Williams to the Lakers, 2025), and a few
+  real moves are missing. Every audited trade is therefore checked against later games.
+- Some players were traded twice in one day. Five deadline deals (2018113, 2023027, 2024031, 2025030, 2025044)
+  cannot be applied to that morning's rosters, so they are not audited.
+- Rosters are incomplete in the first weeks of a season, before every player has appeared somewhere.
+- Schedules are as played, so 2019-20 lists only the games that took place.
 - Postponed games appear on the date they were played, not the date first scheduled.
 
 ## Checks
 
 - Player points add up to the team score in all 28,256 team games. `pipelines/clean.py` stops if they do not.
-- On each of the 11 trade deadlines, the rebuilt rosters are compared with who played in the next 14 days. Of
-  3,924 players checked, none was on the wrong team and none was missing. Players who changed teams in those
-  14 days are left out. Run `python -m pipelines.roster_check` to repeat it.
+- On each of the 11 trade deadlines, the rebuilt rosters are compared with who played or was listed inactive in
+  the next 14 days. Of 4,728 players compared, one was on the wrong team and one was missing:
+  - John Tonje, 2026: his move to Boston is not in the trade file.
+  - Mike Tobey, 2017: his 10-day contract covered a game on the eleventh day.
+
+  Not covered: 108 players on our rosters who were not seen in those 14 days, and 682 with a transaction in them.
+  Run `python -m pipelines.roster_check` to repeat it.

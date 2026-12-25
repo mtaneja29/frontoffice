@@ -9,7 +9,15 @@ from pipelines.clean import CLEAN_DIR
 
 SCHEMA = Path(__file__).with_name("schema.sql")
 # Parents come before the tables that refer to them.
-TABLES = ["teams", "players", "games", "player_games", "inactive_players", "transactions"]
+TABLES = [
+    "teams",
+    "players",
+    "positions",
+    "games",
+    "player_games",
+    "inactive_players",
+    "transactions",
+]
 
 
 def load_all(database_url: str) -> dict[str, int]:

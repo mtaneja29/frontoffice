@@ -4,6 +4,9 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+# Seasons normally roll over on 1 July. The pandemic moved two of them.
+SEASON_STARTS = {2021: pd.Timestamp("2020-10-12"), 2022: pd.Timestamp("2021-07-21")}
+
 
 @dataclass(frozen=True)
 class League:
@@ -13,7 +16,7 @@ class League:
     player_games: pd.DataFrame
     inactive_players: pd.DataFrame
     transactions: pd.DataFrame
-    players: pd.DataFrame
+    positions: pd.DataFrame
 
 
 @dataclass(frozen=True)
@@ -26,6 +29,7 @@ class Snapshot:
     player_games: pd.DataFrame
     inactive_players: pd.DataFrame
     transactions: pd.DataFrame
+    positions: pd.DataFrame
 
 
 def as_of(league: League, as_of_date: str | pd.Timestamp) -> Snapshot:
@@ -38,15 +42,30 @@ def as_of(league: League, as_of_date: str | pd.Timestamp) -> Snapshot:
         fixtures=_fixtures_from(games, cutoff),
         player_games=_before(league.player_games, "game_date", cutoff),
         inactive_players=_before(league.inactive_players, "game_date", cutoff),
-        transactions=_before(league.transactions, "transaction_date", cutoff),
+        # Whether a deal was later reworked is hindsight, so that column stops here.
+        transactions=_before(league.transactions, "transaction_date", cutoff).drop(
+            columns="is_superseded"
+        ),
+        positions=_positions_in(league.positions, season_of(cutoff)),
     )
+
+
+def season_start(season: int) -> pd.Timestamp:
+    """Return the first day after the previous season's Finals, or 1 July in normal years."""
+    return SEASON_STARTS.get(season, pd.Timestamp(year=season - 1, month=7, day=1))
 
 
 def season_of(date: pd.Timestamp) -> int:
     """Return the season a date falls in, named by the year the season ends."""
-    # The 2019-20 season ended in October 2020, so July to October 2020 is
-    # labelled 2021 here. Those bubble games are dropped from modelling anyway.
-    return date.year + 1 if date.month >= 7 else date.year
+    return date.year + 1 if date >= season_start(date.year + 1) else date.year
+
+
+def _positions_in(positions: pd.DataFrame, season: int) -> pd.DataFrame:
+    """Give each player his listed position for this season, or his most recent earlier one."""
+    # A season has one listing, recorded at its end. A position is a label, not a
+    # result, so using it mid-season is accepted.
+    known = positions[positions["season"] <= season].sort_values("season")
+    return known.drop_duplicates("player_id", keep="last")[["player_id", "position"]]
 
 
 def _before(table: pd.DataFrame, date_column: str, cutoff: pd.Timestamp) -> pd.DataFrame:
@@ -58,8 +77,10 @@ def _fixtures_from(games: pd.DataFrame, cutoff: pd.Timestamp) -> pd.DataFrame:
 
     Later rounds are left out because a playoff pairing gives away who qualified.
     """
-    # Postponed games appear on the date they were finally played, which
-    # nobody knew in advance. The opponents were known, and only those affect win totals.
+    # This is the schedule as it was played, so it holds a little hindsight.
+    # Postponed games sit on their new dates, 2019-20 has only the games that took place, and
+    # before December the NBA Cup knockout pairings show. Deadline audits outside 2019-20 are
+    # affected only by the postponed dates, and dates do not change win totals.
     remaining = games[
         (games["game_date"] >= cutoff)
         & (games["season"] == season_of(cutoff))

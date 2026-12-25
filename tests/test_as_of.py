@@ -5,7 +5,7 @@ from dataclasses import fields, replace
 import pandas as pd
 import pytest
 
-from model.as_of import Snapshot, as_of
+from model.as_of import Snapshot, as_of, season_of
 from model.rosters import roster_on
 
 CUTOFF = pd.Timestamp("2023-01-10")
@@ -54,6 +54,30 @@ def test_fixtures_hide_scores_and_playoff_pairings(league):
     fixtures = as_of(league, CUTOFF).fixtures
     assert fixtures["game_id"].tolist() == ["g2", "g3"]
     assert not {"home_points", "away_points"} & set(fixtures.columns)
+
+
+def test_later_knowledge_about_deals_and_positions_is_hidden(league):
+    snapshot = as_of(league, "2023-01-20")
+    assert "is_superseded" not in snapshot.transactions
+    positions = snapshot.positions.set_index("player_id")["position"].to_dict()
+    assert positions == {101: "G", 102: "C"}  # Ann is only listed as F a season later
+
+
+@pytest.mark.parametrize(
+    ("date", "season"),
+    [
+        ("2023-02-09", 2023),
+        ("2023-06-30", 2023),
+        ("2023-07-01", 2024),
+        # The 2020 Finals ended on 11 October 2020 and the 2021 Finals on 20 July 2021.
+        ("2020-10-11", 2020),
+        ("2020-10-12", 2021),
+        ("2021-07-20", 2021),
+        ("2021-07-21", 2022),
+    ],
+)
+def test_season_of_follows_the_real_calendar(date, season):
+    assert season_of(pd.Timestamp(date)) == season
 
 
 @pytest.mark.parametrize("time", ["2023-01-10", "2023-01-10 23:59"])

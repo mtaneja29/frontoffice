@@ -37,5 +37,5 @@ def load_league() -> League:
         player_games=read_table("player_games").merge(game_dates, on="game_id"),
         inactive_players=read_table("inactive_players").merge(game_dates, on="game_id"),
         transactions=transactions,
-        players=read_table("players"),
+        positions=read_table("positions"),
     )

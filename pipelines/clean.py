@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from model.as_of import season_of
 from pipelines.download import RAW_DIR, SEASON_FILES, SEASONS
 
 CLEAN_DIR = Path("data/clean")
@@ -55,7 +56,7 @@ def clean_inactive_players(game_rosters: pd.DataFrame, games: pd.DataFrame) -> p
     """List who was on a team but inactive for each game.
 
     The source calls these files game rosters, but they hold only the inactive list:
-    no player in them ever has a box score for the same game.
+    across 101,335 rows, only one player also has a box score for the same game.
     """
     inactive = game_rosters[game_rosters["game_id"].isin(games["game_id"])]
     return inactive[["game_id", "player_id", "team_id"]].sort_values(["game_id", "player_id"])
@@ -133,19 +134,24 @@ def clean_players(
 
 
 def clean_positions(rosters: pd.DataFrame, movements: pd.DataFrame) -> pd.DataFrame:
-    """Give each player one listed position, such as G or F-C.
+    """List each player's position by season, such as G or F-C.
 
     The roster files' team is where a player finished the season, so it is never used.
     """
-    listed = rosters.sort_values("season")[["player_id", "position"]].dropna()
-    listed = listed.drop_duplicates("player_id", keep="last")
+    columns = ["player_id", "season", "position"]
+    listed = rosters[columns].dropna()
     # Players who left before a season ended are missing there but described in transactions.
     word = movements["TRANSACTION_DESCRIPTION"].str.extract(r"\b(guard|forward|center)\b")[0]
+    dates = pd.to_datetime(movements["TRANSACTION_DATE"])
     described = pd.DataFrame(
-        {"player_id": movements["PLAYER_ID"].astype(int), "position": word.map(POSITION_LETTER)}
-    )
-    described = described.dropna().drop_duplicates("player_id")
-    return pd.concat([listed, described]).drop_duplicates("player_id").sort_values("player_id")
+        {
+            "player_id": movements["PLAYER_ID"].astype(int),
+            "season": dates.map(season_of),
+            "position": word.map(POSITION_LETTER),
+        }
+    ).dropna()
+    positions = pd.concat([listed, described]).drop_duplicates(["player_id", "season"])
+    return positions.sort_values(["player_id", "season"])
 
 
 def check_scores(player_games: pd.DataFrame, team_logs: pd.DataFrame) -> None:
@@ -168,12 +174,11 @@ def build_tables() -> dict[str, pd.DataFrame]:
     player_games = clean_player_games(player_logs)
     check_scores(player_games, read_seasons("nba_stats_team_game_logs"))
     inactive = clean_inactive_players(game_rosters, games)
-    players = clean_players(player_logs, rosters, game_rosters, movements)
-    positions = clean_positions(rosters, movements)
 
     return {
         "teams": clean_teams(schedules),
-        "players": players.merge(positions, on="player_id", how="left"),
+        "players": clean_players(player_logs, rosters, game_rosters, movements),
+        "positions": clean_positions(rosters, movements),
         "games": games,
         "player_games": player_games,
         "inactive_players": inactive,

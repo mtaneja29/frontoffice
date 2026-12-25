@@ -1,5 +1,6 @@
 -- Clean source tables. Model results get their own tables when a phase needs them.
-DROP TABLE IF EXISTS transactions, inactive_players, player_games, games, players, teams;
+DROP TABLE IF EXISTS transactions, inactive_players, player_games, games, positions,
+    players, teams;
 
 CREATE TABLE teams (
     team_id      integer PRIMARY KEY,
@@ -9,8 +10,14 @@ CREATE TABLE teams (
 
 CREATE TABLE players (
     player_id integer PRIMARY KEY,
-    name      text NOT NULL,
-    position  text
+    name      text NOT NULL
+);
+
+CREATE TABLE positions (
+    player_id integer NOT NULL REFERENCES players,
+    season    integer NOT NULL,
+    position  text NOT NULL,
+    PRIMARY KEY (player_id, season)
 );
 
 CREATE TABLE games (

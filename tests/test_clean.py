@@ -32,6 +32,7 @@ def test_each_kind_gets_the_right_sender_and_receiver():
     assert cleaned.loc[2, "to_team_id"] == NETS and pd.isna(cleaned.loc[2, "from_team_id"])
     assert cleaned.loc[3, "from_team_id"] == ROCKETS and cleaned.loc[3, "to_team_id"] == NETS
     assert cleaned.loc[3, "deal_id"] == "7"
+    assert cleaned.loc[[1, 2], "deal_id"].isna().all()
     assert cleaned["player_id"].isna().sum() == 1  # the draft row
 
 
@@ -48,14 +49,15 @@ def test_reworked_deal_marks_only_the_first_listing():
 
 def test_position_falls_back_to_the_transaction_text():
     rosters = pd.DataFrame({"season": [2020, 2021], "player_id": [1, 1], "position": ["G", "G-F"]})
+    # Both signings fall in the 2020-21 season.
     movements = pd.DataFrame(
         [
             movement("Signing", "2021-01-01", NETS, 1, text="Nets signed center A B."),
             movement("Signing", "2021-01-01", NETS, 2, text="Nets signed center C D."),
         ]
     )
-    positions = clean_positions(rosters, movements).set_index("player_id")["position"]
-    assert positions.to_dict() == {1: "G-F", 2: "C"}
+    positions = clean_positions(rosters, movements).set_index(["player_id", "season"])["position"]
+    assert positions.to_dict() == {(1, 2020): "G", (1, 2021): "G-F", (2, 2021): "C"}
 
 
 def test_score_check_catches_a_missing_player():
