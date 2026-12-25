@@ -1,4 +1,4 @@
-"""Turn the gap between two teams into the home team's chance of winning."""
+"""Turn an expected scoring margin into a win probability, and score predictions."""
 
 from dataclasses import dataclass
 
@@ -6,23 +6,21 @@ import numpy as np
 
 
 @dataclass(frozen=True)
-class WinModel:
-    """The fitted curve. The intercept is home advantage between two equal teams."""
+class WinCurve:
+    """A fitted logistic curve. Home advantage is already part of the margin."""
 
     intercept: float
     slope: float
 
 
-def win_prob(model: WinModel, home_strength: np.ndarray, away_strength: np.ndarray) -> np.ndarray:
-    """Return the home team's win probability from the logistic curve."""
-    gap = np.asarray(home_strength) - np.asarray(away_strength)
-    return 1 / (1 + np.exp(-(model.intercept + model.slope * gap)))
+def win_prob(curve: WinCurve, expected_margin: np.ndarray) -> np.ndarray:
+    """Return the home team's win probability for an expected home margin in points."""
+    return 1 / (1 + np.exp(-(curve.intercept + curve.slope * np.asarray(expected_margin))))
 
 
-def log_loss(probability: np.ndarray, home_won: np.ndarray) -> float:
-    """Return the average log loss. Lower is better, and always saying 50% scores 0.693."""
-    chance_of_what_happened = np.where(home_won, probability, 1 - probability)
-    return float(-np.log(chance_of_what_happened).mean())
+def log_losses(probability: np.ndarray, home_won: np.ndarray) -> np.ndarray:
+    """Return each game's log loss. Lower is better, and saying 50% always scores 0.693."""
+    return -np.log(np.where(home_won, probability, 1 - probability))
 
 
 def brier_score(probability: np.ndarray, home_won: np.ndarray) -> float:

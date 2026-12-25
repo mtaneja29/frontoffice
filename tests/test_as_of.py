@@ -6,7 +6,9 @@ import pandas as pd
 import pytest
 
 from model.as_of import Snapshot, as_of, season_of
+from model.player_value import STATS
 from model.rosters import roster_on
+from pipelines.features import game_features
 
 CUTOFF = pd.Timestamp("2023-01-10")
 
@@ -20,7 +22,8 @@ def with_scrambled_future(league, cutoff):
     games, played = league.games.copy(), league.player_games.copy()
     inactive, moves = league.inactive_players.copy(), league.transactions.copy()
     games.loc[games["game_date"] >= cutoff, ["home_points", "away_points"]] = 999
-    played.loc[played["game_date"] >= cutoff, ["pts", "team_id"]] = 999
+    played.loc[played["game_date"] >= cutoff, ["pts", "ftm", "fta", "team_id"]] = 999
+    played["minutes"] = played["minutes"].where(played["game_date"] < cutoff, 1.0)
     inactive.loc[inactive["game_date"] >= cutoff, "team_id"] = 999
     moves.loc[moves["transaction_date"] >= cutoff, ["from_team_id", "to_team_id"]] = 999
     return replace(
@@ -42,6 +45,16 @@ def test_the_scramble_would_expose_a_leak(league):
     before = as_of(league, next_day).player_games
     after = as_of(with_scrambled_future(league, CUTOFF), next_day).player_games
     assert not before.equals(after)
+
+
+def test_features_for_a_game_ignore_that_game_and_everything_later(league):
+    """Cover the whole chain: rosters, minutes, rates and the table every model learns from."""
+    game_date = pd.Timestamp("2023-01-20")
+    before = game_features(league, 2023)
+    after = game_features(with_scrambled_future(league, game_date), 2023)
+    assert before["game_id"].tolist() == ["g3"]
+    pd.testing.assert_frame_equal(before[STATS], after[STATS])
+    assert before["free_throw_made"].abs().iloc[0] > 0
 
 
 def test_games_on_the_date_itself_are_not_known(league):

@@ -35,6 +35,7 @@ TRANSACTIONS = [
     ("2023-01-15", "Trade", None, BULLS, HAWKS, "d1", False),
     ("2023-01-18", "Waive", CAM, HAWKS, None, None, False),
 ]
+EMPTY_STATS = ["fgm", "fga", "fg3m", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]
 
 
 @pytest.fixture
@@ -57,11 +58,15 @@ def league() -> League:
     nullable_ids = ["player_id", "from_team_id", "to_team_id"]
     transactions[nullable_ids] = transactions[nullable_ids].astype("Int64")
     played = pd.DataFrame(PLAYED, columns=["game_id", "player_id", "team_id", "pts"])
+    # Points come from free throws and every six points mean ten minutes, so that rates differ
+    # between players and Dee counts as a bench player.
+    played = played.assign(minutes=played["pts"] * 10 / 6, ftm=played["pts"], fta=played["pts"])
+    played[EMPTY_STATS] = 0
     inactive = pd.DataFrame(INACTIVE, columns=["game_id", "player_id", "team_id"])
     return League(
         games=games,
-        player_games=played.merge(dates, on="game_id"),
-        inactive_players=inactive.merge(dates, on="game_id"),
+        player_games=played.merge(dates, on="game_id").assign(season=2023),
+        inactive_players=inactive.merge(dates, on="game_id").assign(season=2023),
         transactions=transactions,
         positions=pd.DataFrame(
             {

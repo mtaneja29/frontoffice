@@ -1,5 +1,5 @@
 import type { PlayerRow, TeamAudit } from "../api/types";
-import { formatDate } from "../format";
+import { formatDate, formatSigned } from "../format";
 
 /** Players who would play less than this in both versions are left out of the table. */
 const SHOWN_MINUTES = 1;
@@ -49,7 +49,7 @@ export function LineupTable({ team, snapshotDate }: { team: TeamAudit; snapshotD
                   {move && <span className="move">{move}</span>}
                 </th>
                 <td>{player.position}</td>
-                <td className="numeric">{player.rating.toFixed(1)}</td>
+                <td className="numeric">{formatSigned(player.rating)}</td>
                 <td className="numeric">{formatMinutes(player.minutes_no_trade)}</td>
                 <td className="numeric">{formatMinutes(player.minutes_actual)}</td>
               </tr>

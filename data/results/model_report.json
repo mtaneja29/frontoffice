@@ -1,0 +1,164 @@
+{
+  "train_seasons": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "train_games": 4670,
+  "validation_season": 2022,
+  "validation_games": 1007,
+  "models": {
+    "ridge": {
+      "log_loss": 0.6303,
+      "brier": 0.2194,
+      "accuracy": 0.6534,
+      "log_loss_above_chosen": {
+        "mean": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      },
+      "training_folds_log_loss": 0.62,
+      "next_season_log_loss": 0.6373
+    },
+    "ridge_without_adjustment": {
+      "log_loss": 0.6496,
+      "brier": 0.2284,
+      "accuracy": 0.6385,
+      "log_loss_above_chosen": {
+        "mean": 0.0193,
+        "low": 0.0107,
+        "high": 0.0278
+      },
+      "training_folds_log_loss": 0.6338,
+      "next_season_log_loss": 0.6433
+    },
+    "game_score": {
+      "log_loss": 0.6334,
+      "brier": 0.2209,
+      "accuracy": 0.6465,
+      "log_loss_above_chosen": {
+        "mean": 0.0032,
+        "low": 0.001,
+        "high": 0.0053
+      },
+      "training_folds_log_loss": 0.6169,
+      "next_season_log_loss": 0.6384
+    },
+    "xgboost": {
+      "log_loss": 0.6357,
+      "brier": 0.2221,
+      "accuracy": 0.6435,
+      "log_loss_above_chosen": {
+        "mean": 0.0055,
+        "low": 0.002,
+        "high": 0.0094
+      },
+      "training_folds_log_loss": 0.6192,
+      "next_season_log_loss": 0.6375
+    },
+    "elo": {
+      "log_loss": 0.6315,
+      "brier": 0.2201,
+      "accuracy": 0.6544,
+      "log_loss_above_chosen": {
+        "mean": 0.0012,
+        "low": -0.0044,
+        "high": 0.007
+      },
+      "training_folds_log_loss": 0.6206,
+      "next_season_log_loss": 0.6424
+    },
+    "home_team_only": {
+      "log_loss": 0.6924,
+      "brier": 0.2496,
+      "accuracy": 0.5382,
+      "log_loss_above_chosen": {
+        "mean": 0.0621,
+        "low": 0.045,
+        "high": 0.0782
+      },
+      "training_folds_log_loss": 0.6871,
+      "next_season_log_loss": 0.6815
+    }
+  },
+  "chosen": "ridge",
+  "margin_model": {
+    "home_advantage": 2.6054,
+    "weights": {
+      "two_made": 1.1511,
+      "three_made": 3.2806,
+      "free_throw_made": 1.0696,
+      "field_goal_missed": -1.153,
+      "free_throw_missed": -0.8508,
+      "oreb": 0.9688,
+      "dreb": 0.6324,
+      "ast": 0.5997,
+      "stl": 1.9421,
+      "blk": 1.4387,
+      "tov": -1.8056,
+      "pf": -0.3329
+    }
+  },
+  "win_curve": {
+    "intercept": 0.010448758911119883,
+    "slope": 0.12835316424231577
+  },
+  "calibration": {
+    "season": 2023,
+    "games": 1010,
+    "before": {
+      "log_loss": 0.6373,
+      "brier": 0.2229,
+      "accuracy": 0.6574
+    },
+    "after": {
+      "log_loss": 0.6373,
+      "brier": 0.2228,
+      "accuracy": 0.6574
+    },
+    "validation_table": [
+      {
+        "games": 126,
+        "predicted": 0.288,
+        "won": 0.286
+      },
+      {
+        "games": 126,
+        "predicted": 0.416,
+        "won": 0.294
+      },
+      {
+        "games": 126,
+        "predicted": 0.492,
+        "won": 0.46
+      },
+      {
+        "games": 126,
+        "predicted": 0.558,
+        "won": 0.492
+      },
+      {
+        "games": 126,
+        "predicted": 0.617,
+        "won": 0.579
+      },
+      {
+        "games": 126,
+        "predicted": 0.675,
+        "won": 0.683
+      },
+      {
+        "games": 126,
+        "predicted": 0.74,
+        "won": 0.73
+      },
+      {
+        "games": 125,
+        "predicted": 0.832,
+        "won": 0.784
+      }
+    ]
+  }
+}

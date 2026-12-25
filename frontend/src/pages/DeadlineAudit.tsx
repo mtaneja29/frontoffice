@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchAudit } from "../api/client";
 import type { Audit, TeamAudit } from "../api/types";
 import { LineupTable } from "../components/LineupTable";
+import { ModelScores } from "../components/ModelScores";
 import { TeamPanel } from "../components/TeamPanel";
 import { formatDate, formatSeason } from "../format";
 
@@ -45,7 +46,6 @@ export function DeadlineAudit() {
   if (!audit) return <p className="status">Loading the audit</p>;
 
   const byChange = [...audit.teams].sort((a, b) => b.change.mean_wins - a.change.mean_wins);
-  const { validation_season, validation_games, simple_ratings, home_team_only } = audit.backtest;
   const axis = winsAxis(audit.teams);
 
   return (
@@ -73,8 +73,8 @@ export function DeadlineAudit() {
             both. At least four in five fall inside the range. Differences are worked out before rounding.
           </li>
           <li>
-            The range covers luck in the games, not mistakes in the ratings or projected minutes. Other ways of sharing
-            out minutes would change the size of these estimates.
+            The range covers luck in the games, not mistakes in the ratings or projected minutes. It is
+            therefore too narrow.
           </li>
           <MissedRange teams={audit.teams} />
           {audit.notes.map((note) => (
@@ -90,9 +90,9 @@ export function DeadlineAudit() {
       <section>
         <h2>Who plays in each version</h2>
         <p className="section-intro">
-          Projected minutes a game, allowing for how often each player has been available. Rating is a box-score summary
-          per 48 minutes, so it says little about defence. Each position keeps the minutes the team already gave it, and players listed at
-          two positions count as the first. That can leave a new player with fewer minutes than a coach would give him.
+          Projected minutes a game, allowing for how often each player appears. Everyone's usual minutes are scaled to
+          fit the 240 a team has. Rating is points per 48 minutes above an average minute in the league. It is learned
+          from box scores, so it says little about defence.
         </p>
         <div className="lineups">
           {byChange.map((team) => (
@@ -101,40 +101,7 @@ export function DeadlineAudit() {
         </div>
       </section>
 
-      <section>
-        <h2>How good is the model?</h2>
-        <p className="section-intro">
-          This is an early version with simple ratings. It was fitted on earlier seasons, then scored on{" "}
-          {validation_games.toLocaleString("en-GB")} games from {formatSeason(validation_season)} that it had not seen.
-        </p>
-        <div className="table-scroll">
-          <table className="score-table">
-            <thead>
-              <tr>
-                <th scope="col">Prediction</th>
-                <th scope="col" className="numeric">
-                  Log loss (lower is better)
-                </th>
-                <th scope="col" className="numeric">
-                  Winner picked
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">This model</th>
-                <td className="numeric">{simple_ratings.log_loss.toFixed(3)}</td>
-                <td className="numeric">{(simple_ratings.accuracy * 100).toFixed(1)}%</td>
-              </tr>
-              <tr>
-                <th scope="row">Always favour the home team</th>
-                <td className="numeric">{home_team_only.log_loss.toFixed(3)}</td>
-                <td className="numeric">{(home_team_only.accuracy * 100).toFixed(1)}%</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <ModelScores backtest={audit.backtest} />
     </>
   );
 }

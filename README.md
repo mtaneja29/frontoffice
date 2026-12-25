@@ -11,23 +11,39 @@ with and without a real trade, for both teams.
 
 ## How it works
 
-1. Rate each player from box scores dated before the trade.
+1. Rate each player from box scores dated before the trade, with weights learned by ridge regression.
 2. Project each team's 240 minutes, with and without the trade, and add up the ratings.
-3. Turn the gap between two teams into a win probability.
-4. Play out the remaining games 10,000 times, using the same random draws for both versions, so that a
-   difference comes from the trade and not from luck.
+3. Add what box scores miss: how far each team has beaten expectations so far that season.
+4. Turn the expected margin in each remaining game into a win probability.
+5. Play out those games 10,000 times, using the same random draws for both versions, so that a difference
+   comes from the trade and not from luck.
 
-## How good is it so far?
+## How good is it?
 
-The model was fitted on 4,670 games from 2016-17 to 2020-21, then scored on 1,007 games from 2021-22 that it had not seen.
+Models were fitted on 4,670 games from 2016-17 to 2020-21 and compared on 1,007 games from 2021-22. The last
+column repeats the comparison on 1,010 games from 2022-23. Lower log loss is better.
 
-| Prediction | Log loss (lower is better) | Winner picked |
-|---|---|---|
-| This model | 0.658 | 62.4% |
-| Always favour the home team | 0.692 | 53.8% |
+| Model | Log loss 2021-22 | Winner picked 2021-22 | Log loss 2022-23 |
+|---|---|---|---|
+| **Ridge, learned box-score weights (used)** | 0.630 | 65.3% | 0.637 |
+| Elo | 0.631 | 65.4% | 0.642 |
+| Game Score, a published formula | 0.633 | 64.6% | 0.638 |
+| XGBoost | 0.636 | 64.3% | 0.637 |
+| Always favour the home team | 0.692 | 53.8% | 0.681 |
 
-**Status:** in progress. This first version uses simple ratings. Stronger models, an Elo baseline and a search for
-alternative trades come next.
+Ridge was chosen because it scored best on 2021-22, which was the rule set beforehand. Its lead is small: 0.0032 over
+Game Score (90% range 0.0010 to 0.0053), and Game Score did slightly better inside the training seasons. Elo is close
+behind but cannot judge a trade, because it does not know who is on a team. XGBoost did not beat ridge on 2021-22,
+so it is not used.
+
+**Do results follow the trade estimates?** On average, yes. Across 300 cases of a team making a trade from 2016-17 to
+2022-23, scoring margins moved by 1.01 points for each point predicted (90% range 0.65 to 1.38). On the 89 cases from
+seasons the weights were not learned from, it was 1.30 (0.47 to 2.22). Single trades are much harder to call: the
+direction was right in 58% of cases. This shows that results moved with the estimates, not that the trades caused
+all of the change.
+
+**Status:** in progress. A search for alternative trades, more trades and a live trade simulator come next. The
+2023-24 to 2025-26 seasons are being kept for one final test.
 
 **Limits:** box scores say little about defence, later trades are left out, and the published ranges cover luck in
 the games but not mistakes in the ratings or projected minutes. The comparison is between model estimates. It does
@@ -43,7 +59,9 @@ uv run python -m pipelines.download      # about 66 MB into data/raw
 uv run python -m pipelines.clean         # tidy tables into data/clean
 uv run python -m pipelines.roster_check  # test the rosters on every deadline
 uv run python -m pipelines.roster_check --deal 2022093
-uv run python -m pipelines.backtest      # fit and score the win model
+uv run python -m pipelines.features      # what each lineup should produce, about a minute
+uv run python -m pipelines.backtest      # fit and compare the models
+uv run python -m pipelines.trade_check   # compare predicted trade effects with real ones
 uv run python -m pipelines.audit         # simulate the trade and write the site's JSON
 uv run pytest
 ```
@@ -68,7 +86,7 @@ uv run --env-file .env python -m pipelines.roster_check
 
 | Folder | Holds |
 |---|---|
-| `model/` | The maths. `as_of.py` is the only way to get data for a date, so nothing from the future gets in. |
+| `model/` | The maths. Lineups and ratings start from `as_of.py`, which returns only what was known on a date. |
 | `pipelines/` | Offline jobs: download, clean, score the model and simulate the trade. |
 | `frontend/` | The React and TypeScript site. It reads saved JSON, so it needs no server. |
 | `tests/` | Tests on a small made-up league whose answers can be worked out by hand. |
