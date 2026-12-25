@@ -6,13 +6,14 @@ The download stops if a file no longer matches its recorded hash.
 
 | Source | Files | Version | Terms |
 |---|---|---|---|
-| [SportsDataverse data releases](https://github.com/sportsdataverse/sportsdataverse-data/releases) | Player and team game logs, schedules, season rosters and inactive lists, 2015-16 to 2025-26 | Downloaded 25 December 2026 | Compilation is CC BY 4.0. The statistics come from NBA.com, so its terms also apply. |
-| [NBA.com player movement file](https://stats.nba.com/js/data/playermovement/NBA_Player_Movement.json) | Trades, signings, waivers and claims since July 2015 | Downloaded 25 December 2026 | [NBA.com terms of use](https://www.nba.com/termsofuse) |
+| [SportsDataverse data releases](https://github.com/sportsdataverse/sportsdataverse-data/releases) | Player and team game logs, schedules, season rosters and inactive lists, 2015-16 to 2025-26 | Downloaded 25 December 2026 | Compilation is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The statistics come from NBA.com, so its terms also apply. |
+| [NBA.com](https://www.nba.com) player movement file (address in `pipelines/download.py`) | Trades, signings, waivers and claims since July 2015 | Downloaded 25 December 2026 | NBA.com terms of use, last updated 13 July 2026 |
 
-Statistics: NBA.com, through SportsDataverse where noted.
+Statistics: [NBA.com](https://www.nba.com). Data: [SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data) (sportsdataverse.org), CC BY 4.0, cleaned and modified here.
 
 **Permitted use.** NBA.com's terms limit its statistics to news reporting or private, non-commercial use, with
-attribution. Whether a public portfolio site counts is unclear, so nothing is published until that is decided.
+attribution, and restrict sites that offer a comprehensive, regularly updated statistics database. This project
+is non-commercial and publishes only its own model results: no box scores, game logs, logos or player photos.
 
 ## Known quirks
 

@@ -55,10 +55,7 @@ def write_manifest(entries: dict[str, dict[str, str]]) -> None:
 
 def fetch(url: str, attempts: int = 4) -> bytes:
     """Download one file, waiting longer after each failure."""
-    # NBA.com leaves requests hanging when they do not look like a browser's.
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "Mozilla/5.0", "Referer": "https://www.nba.com/"}
-    )
+    request = urllib.request.Request(url, headers={"User-Agent": "frontoffice-data-download/0.1"})
     for attempt in range(1, attempts + 1):
         try:
             with urllib.request.urlopen(request, timeout=60) as response:

@@ -35,3 +35,12 @@ uv run --env-file .env python -m pipelines.roster_check
 | `tests/` | Tests on a small made-up league whose answers can be worked out by hand. |
 
 Sources, terms and known data problems are in [DATA.md](DATA.md).
+
+## Credits and use
+
+FrontOffice is a non-commercial portfolio project. It is not affiliated with, endorsed by or sponsored by the
+NBA, its teams or SportsDataverse. Statistics come from [NBA.com](https://www.nba.com), partly through
+[SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cleaned and modified here). Raw data is not
+included, and NBA.com's terms apply to the underlying statistics. Team names are used only for identification.
+Not for betting use.
