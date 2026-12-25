@@ -21,6 +21,8 @@ from pipelines.features import (
 from pipelines.league import load_league
 
 REPORT_FILE = Path("data/results/model_report.json")
+RESAMPLED_WEIGHTS_FILE = Path("data/results/resampled_weights.json")
+RATING_RESAMPLES = 100
 # Rosters are incomplete until most players have appeared, so early games are not scored.
 FIRST_SCORED_DAY = 30
 EMPTY_ARENAS_SEASON = 2021
@@ -176,6 +178,18 @@ def predict(
     return probs
 
 
+def resampled_weights(train: pd.DataFrame) -> list[dict[str, float]]:
+    """Refit ridge on resampled weeks of training games, to show how firm the weights are."""
+    weeks = [rows for _, rows in train.groupby(["season", train["day"] // 7])]
+    rng = np.random.default_rng(1)
+    refits = []
+    for _ in range(RATING_RESAMPLES):
+        picks = rng.integers(len(weeks), size=len(weeks))
+        resampled = pd.concat([weeks[pick] for pick in picks], ignore_index=True)
+        refits.append(fit_ridge(resampled).weights)
+    return refits
+
+
 def fold_losses(games: pd.DataFrame, elo: np.ndarray) -> dict[str, float]:
     """Average log loss inside the training seasons, always predicting a later season."""
     losses = []
@@ -238,6 +252,8 @@ def main() -> None:
     }
     REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
     REPORT_FILE.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    refits = resampled_weights(games[is_scored(games, TRAIN_SEASONS)])
+    RESAMPLED_WEIGHTS_FILE.write_text(json.dumps(refits) + "\n", encoding="utf-8")
     columns = ["log_loss", "accuracy", "training_folds_log_loss", "next_season_log_loss"]
     print(pd.DataFrame(models).T[columns].to_string())
 

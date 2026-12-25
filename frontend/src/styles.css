@@ -184,16 +184,6 @@ td.numeric {
   white-space: nowrap;
 }
 
-.change-row th,
-.change-row td {
-  border-bottom: 0;
-  font-weight: 600;
-}
-
-.change-row td {
-  font-weight: 500;
-}
-
 .swatch {
   display: inline-block;
   width: 0.75rem;
@@ -219,11 +209,11 @@ td.numeric {
   font-weight: 600;
 }
 
-.moved-out .move {
+.move-out {
   color: var(--accent-dark);
 }
 
-.moved-in .move {
+.move-in {
   color: var(--green);
 }
 
@@ -262,12 +252,22 @@ td.numeric {
   border: 1px solid var(--rule);
 }
 
-.reading-notes ul {
+.reading-notes ul,
+.rules {
   display: grid;
   gap: 0.5rem;
   max-width: 48rem;
   margin-top: 0.75rem;
   padding-left: 1.125rem;
+}
+
+.rules {
+  margin-bottom: 1.25rem;
+}
+
+.position {
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 .section-intro {

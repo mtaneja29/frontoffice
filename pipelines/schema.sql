@@ -5,7 +5,8 @@ DROP TABLE IF EXISTS transactions, inactive_players, player_games, games, positi
 CREATE TABLE teams (
     team_id      integer PRIMARY KEY,
     abbreviation text NOT NULL UNIQUE,
-    name         text NOT NULL
+    name         text NOT NULL,
+    conference   text NOT NULL CHECK (conference IN ('East', 'West'))
 );
 
 CREATE TABLE players (

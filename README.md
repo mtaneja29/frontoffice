@@ -1,7 +1,8 @@
 # FrontOffice
 
-What would a season have looked like without a deadline trade? FrontOffice simulates the rest of an NBA season
-with and without a real trade, for both teams.
+What would a season have looked like without a deadline trade, or with a different one? FrontOffice simulates the
+rest of an NBA season three ways for both teams: no trade, the real trade, and the best alternative found under
+stated rules.
 
 **[Open the site](https://mtaneja29.github.io/frontoffice/)**
 
@@ -15,8 +16,19 @@ with and without a real trade, for both teams.
 2. Project each team's 240 minutes, with and without the trade, and add up the ratings.
 3. Add what box scores miss: how far each team has beaten expectations so far that season.
 4. Turn the expected margin in each remaining game into a win probability.
-5. Play out those games 10,000 times, using the same random draws for both versions, so that a difference
-   comes from the trade and not from luck.
+5. Play out those games, the play-in and the playoffs 10,000 times, using the same random draws for every
+   version, so that a difference comes from the trade and not from luck.
+6. Search for each team's best alternative with any of the other 29 teams.
+
+## How alternatives are found
+
+An integer program (OR-Tools) picks who moves. The partner must not get weaker, one to three players go each way in
+equal numbers, each team keeps its highest-rated regular, both sides send about the same playing time, and prices must
+roughly match under two made-up price lists. The rules are not the NBA's and the prices are not salaries. The program
+ranks trades by team strength. Greedy and random searches run beside it as baselines.
+
+For the Irving trade the best alternative found for either team is worth about 0.1 wins. In this model a trade mostly
+moves strength from one team to the other, so a team that improves a lot needs a partner willing to get worse.
 
 ## How good is it?
 
@@ -42,11 +54,11 @@ seasons the weights were not learned from, it was 1.30 (0.47 to 2.22). Single tr
 direction was right in 58% of cases. This shows that results moved with the estimates, not that the trades caused
 all of the change.
 
-**Status:** in progress. A search for alternative trades, more trades and a live trade simulator come next. The
+**Status:** in progress. More trades and a live trade simulator come next. The
 2023-24 to 2025-26 seasons are being kept for one final test.
 
-**Limits:** box scores say little about defence, later trades are left out, and the published ranges cover luck in
-the games but not mistakes in the ratings or projected minutes. The comparison is between model estimates. It does
+**Limits:** box scores say little about defence, later trades are left out, and the published ranges do not
+cover mistakes in projected minutes or changes in how a player performs. The comparison is between model estimates. It does
 not show that a front office was right or wrong.
 
 ## Run it
@@ -62,7 +74,7 @@ uv run python -m pipelines.roster_check --deal 2022093
 uv run python -m pipelines.features      # what each lineup should produce, about a minute
 uv run python -m pipelines.backtest      # fit and compare the models
 uv run python -m pipelines.trade_check   # compare predicted trade effects with real ones
-uv run python -m pipelines.audit         # simulate the trade and write the site's JSON
+uv run python -m pipelines.audit         # search, simulate and write the site's JSON, about two minutes
 uv run pytest
 ```
 

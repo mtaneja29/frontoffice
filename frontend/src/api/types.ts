@@ -1,4 +1,4 @@
-export type ScenarioKind = "no_trade" | "actual";
+export type ScenarioKind = "no_trade" | "actual" | "alternative";
 
 export interface WinTotal {
   wins: number;
@@ -11,7 +11,24 @@ export interface Scenario {
   low_wins: number;
   high_wins: number;
   win_totals: WinTotal[];
+  playoff_chance: number;
+  title_chance: number;
+  /** All changes are measured from the no-trade version. */
+  wins_change: number;
+  wins_change_error: number;
+  points_change: number;
+  points_change_low: number;
+  points_change_high: number;
 }
+
+export interface Alternative {
+  partner: string;
+  sends: string[];
+  gets: string[];
+  partner_points_change: number;
+}
+
+export type SearchName = "integer_program" | "greedy" | "random";
 
 export interface PlayerRow {
   name: string;
@@ -19,8 +36,7 @@ export interface PlayerRow {
   /** Points per 48 minutes above an average minute in the league. */
   rating: number;
   /** Null when the player is not on the team in that version. */
-  minutes_no_trade: number | null;
-  minutes_actual: number | null;
+  minutes: Partial<Record<ScenarioKind, number | null>>;
 }
 
 export interface TeamAudit {
@@ -30,8 +46,10 @@ export interface TeamAudit {
   games_left: number;
   real_wins: number;
   scenarios: Scenario[];
-  change: { mean_wins: number; standard_error: number };
-  change_in_points_per_game: number;
+  /** Null when no trade followed the rules and helped. */
+  alternative: Alternative | null;
+  /** The best gain each search found, in points per game. */
+  search_gains: Record<SearchName, number>;
   players: PlayerRow[];
 }
 

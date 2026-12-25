@@ -1,7 +1,7 @@
 import type { TeamAudit } from "../api/types";
 import { DotInterval } from "../charts/DotInterval";
 import { Histogram } from "../charts/Histogram";
-import { formatDate, formatSigned } from "../format";
+import { endSentence, formatDate, formatList, formatPercent, formatSigned } from "../format";
 import { SCENARIOS } from "../scenarios";
 
 interface Props {
@@ -9,6 +9,29 @@ interface Props {
   snapshotDate: string;
   /** Both teams share one wins axis, so their charts can be compared. */
   axis: { min: number; max: number };
+}
+
+function VersionName({ label, color }: { label: string; color: string }) {
+  return (
+    <th scope="row" className="scenario-name">
+      <span className="swatch" style={{ background: color }} />
+      {label}
+    </th>
+  );
+}
+
+function AlternativeTrade({ team }: { team: TeamAudit }) {
+  const version = team.scenarios.find((scenario) => scenario.kind === "alternative");
+  if (!team.alternative || !version) {
+    return <p>No trade was found that follows the rules below and makes the {team.name} stronger.</p>;
+  }
+  const { partner, sends, gets } = team.alternative;
+  return (
+    <p>
+      <strong>Alternative found:</strong> send {formatList(sends)} to the {partner} for {endSentence(formatList(gets))}
+      {version.points_change_low <= 0 && " The gain is too small to tell apart from error in the ratings."}
+    </p>
+  );
 }
 
 export function TeamPanel({ team, snapshotDate, axis }: Props) {
@@ -29,38 +52,75 @@ export function TeamPanel({ team, snapshotDate, axis }: Props) {
         </p>
       </header>
 
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Version</th>
-            <th scope="col" className="numeric">
-              Average wins
-            </th>
-            <th scope="col" className="numeric">
-              Range
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.label}>
-              <th scope="row" className="scenario-name">
-                <span className="swatch" style={{ background: row.color }} />
-                {row.label}
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Version</th>
+              <th scope="col" className="numeric">
+                Wins
               </th>
-              <td className="numeric">{row.value.toFixed(1)}</td>
-              <td className="numeric">
-                {row.low} to {row.high}
-              </td>
+              <th scope="col" className="numeric">
+                Range
+              </th>
+              <th scope="col" className="numeric">
+                Playoffs
+              </th>
+              <th scope="col" className="numeric">
+                Title
+              </th>
             </tr>
-          ))}
-          <tr className="change-row">
-            <th scope="row">Difference</th>
-            <td className="numeric">{formatSigned(team.change.mean_wins)}</td>
-            <td />
-          </tr>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {team.scenarios.map((scenario) => (
+              <tr key={scenario.kind}>
+                <VersionName {...SCENARIOS[scenario.kind]} />
+                <td className="numeric">{scenario.mean_wins.toFixed(1)}</td>
+                <td className="numeric">
+                  {scenario.low_wins}–{scenario.high_wins}
+                </td>
+                <td className="numeric">{formatPercent(scenario.playoff_chance)}</td>
+                <td className="numeric">{formatPercent(scenario.title_chance)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Against no trade</th>
+              <th scope="col" className="numeric">
+                Wins
+              </th>
+              <th scope="col" className="numeric">
+                Points
+              </th>
+              <th scope="col" className="numeric">
+                Ratings range
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {team.scenarios
+              .filter((scenario) => scenario.kind !== "no_trade")
+              .map((scenario) => (
+                <tr key={scenario.kind}>
+                  <VersionName {...SCENARIOS[scenario.kind]} />
+                  <td className="numeric">{formatSigned(scenario.wins_change)}</td>
+                  <td className="numeric">{formatSigned(scenario.points_change)}</td>
+                  <td className="numeric">
+                    {formatSigned(scenario.points_change_low)} to {formatSigned(scenario.points_change_high)}
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="source">Points are per game. The 90% ratings range is for points.</p>
+      <AlternativeTrade team={team} />
 
       <figure>
         <figcaption>Average final wins and range</figcaption>

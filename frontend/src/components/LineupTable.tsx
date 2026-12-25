@@ -1,24 +1,39 @@
-import type { PlayerRow, TeamAudit } from "../api/types";
+import type { PlayerRow, ScenarioKind, TeamAudit } from "../api/types";
 import { formatDate, formatSigned } from "../format";
+import { SCENARIOS } from "../scenarios";
 
-/** Players who would play less than this in both versions are left out of the table. */
+/** Players who would play less than this in every version are left out of the table. */
 const SHOWN_MINUTES = 1;
 
-function moveOf(player: PlayerRow): "In" | "Out" | null {
-  if (player.minutes_no_trade === null) return "In";
-  if (player.minutes_actual === null) return "Out";
-  return null;
+interface Move {
+  label: string;
+  direction: "in" | "out";
 }
 
-function formatMinutes(minutes: number | null): string {
-  return minutes === null ? "\u2013" : minutes.toFixed(1);
+/** Says whether a player joins or leaves, and in which of the two trades. */
+function moveOf(player: PlayerRow): Move | null {
+  const wasThere = player.minutes.no_trade != null;
+  const moves = (kind: ScenarioKind) => {
+    const minutes = player.minutes[kind];
+    return minutes !== undefined && (minutes !== null) !== wasThere;
+  };
+  const inReal = moves("actual");
+  const inAlternative = moves("alternative");
+  if (!inReal && !inAlternative) return null;
+  const name = wasThere ? "Out" : "In";
+  const which = inReal && inAlternative ? ", both trades" : inAlternative ? ", alternative" : "";
+  return { direction: wasThere ? "out" : "in", label: `${name}${which}` };
+}
+
+function formatMinutes(minutes: number | null | undefined): string {
+  return minutes == null ? "\u2013" : minutes.toFixed(1);
 }
 
 export function LineupTable({ team, snapshotDate }: { team: TeamAudit; snapshotDate: string }) {
+  const kinds: ScenarioKind[] = team.scenarios.map((scenario) => scenario.kind);
   const shown = team.players.filter(
     (player) =>
-      moveOf(player) !== null ||
-      Math.max(player.minutes_no_trade ?? 0, player.minutes_actual ?? 0) >= SHOWN_MINUTES,
+      moveOf(player) !== null || kinds.some((kind) => (player.minutes[kind] ?? 0) >= SHOWN_MINUTES),
   );
   return (
     <div className="table-scroll">
@@ -27,31 +42,31 @@ export function LineupTable({ team, snapshotDate }: { team: TeamAudit; snapshotD
         <thead>
           <tr>
             <th scope="col">Player</th>
-            <th scope="col">Position</th>
             <th scope="col" className="numeric">
               Rating
             </th>
-            <th scope="col" className="numeric">
-              No trade
-            </th>
-            <th scope="col" className="numeric">
-              Real trade
-            </th>
+            {kinds.map((kind) => (
+              <th key={kind} scope="col" className="numeric">
+                {SCENARIOS[kind].label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
           {shown.map((player) => {
             const move = moveOf(player);
             return (
-              <tr key={player.name} className={move ? `moved moved-${move.toLowerCase()}` : undefined}>
+              <tr key={player.name} className={move ? "moved" : undefined}>
                 <th scope="row">
-                  {player.name}
-                  {move && <span className="move">{move}</span>}
+                  {player.name} <span className="position">{player.position}</span>
+                  {move && <span className={`move move-${move.direction}`}>{move.label}</span>}
                 </th>
-                <td>{player.position}</td>
                 <td className="numeric">{formatSigned(player.rating)}</td>
-                <td className="numeric">{formatMinutes(player.minutes_no_trade)}</td>
-                <td className="numeric">{formatMinutes(player.minutes_actual)}</td>
+                {kinds.map((kind) => (
+                  <td key={kind} className="numeric">
+                    {formatMinutes(player.minutes[kind])}
+                  </td>
+                ))}
               </tr>
             );
           })}

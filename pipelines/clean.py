@@ -13,6 +13,8 @@ CLEAN_DIR = Path("data/clean")
 GAME_TYPES = ["regular-season", "nba-cup", "play-in", "playoffs"]
 BOX_SCORE = ["fgm", "fga", "fg3m", "fg3a", "ftm", "fta", "oreb", "dreb"]
 BOX_SCORE += ["ast", "stl", "blk", "tov", "pf", "pts"]
+EAST = ["ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "NYK", "ORL"]
+EAST += ["PHI", "TOR", "WAS"]
 POSITION_LETTER = {"guard": "G", "forward": "F", "center": "C"}
 SUPERSEDED_WITHIN_DAYS = 10
 
@@ -42,6 +44,7 @@ def clean_teams(schedules: pd.DataFrame) -> pd.DataFrame:
     teams = games.drop_duplicates("home_team_id", keep="last")
     teams = teams[["home_team_id", "home_team_abbreviation", "home_team_name"]]
     teams.columns = ["team_id", "abbreviation", "name"]
+    teams["conference"] = teams["abbreviation"].isin(EAST).map({True: "East", False: "West"})
     return teams.sort_values("team_id")
 
 
