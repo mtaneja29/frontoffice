@@ -1,0 +1,24 @@
+{
+  "intercept": 0.32805420139320274,
+  "slope": 0.08578953070880344,
+  "train_seasons": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "train_games": 4670,
+  "validation_season": 2022,
+  "validation_games": 1007,
+  "simple_ratings": {
+    "log_loss": 0.6578,
+    "brier": 0.2326,
+    "accuracy": 0.6236
+  },
+  "home_team_only": {
+    "log_loss": 0.6924,
+    "brier": 0.2496,
+    "accuracy": 0.5382
+  }
+}

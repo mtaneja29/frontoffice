@@ -1,0 +1,19 @@
+:root {
+  --ink: #17191c;
+  --ink-2: #24272b;
+  --muted: #555a62;
+  --ground: #f3f1eb;
+  --surface: #ffffff;
+  --surface-2: #faf8f3;
+  --stripe: #ece8de;
+  --rule: #d9d5cb;
+  --accent: #b4501a;
+  --accent-dark: #8a3a10;
+  --accent-tint: #fbefe6;
+  --blue: #285a8c;
+  --green: #2d5e33;
+
+  --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", Arial, sans-serif;
+  --font-number: "IBM Plex Mono", "Courier New", monospace;
+}

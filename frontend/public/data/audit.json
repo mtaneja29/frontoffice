@@ -1,0 +1,680 @@
+{
+ "title": "Kyrie Irving to Dallas",
+ "notes": [
+  "Trades made after this one are left out of both versions. One of them sent Kevin Durant from Brooklyn to Phoenix three days later, so Brooklyn's real finish is not a fair test here."
+ ],
+ "deal_id": "2022093",
+ "season": 2023,
+ "trade_date": "2023-02-06",
+ "simulated_seasons": 10000,
+ "includes_draft_picks": true,
+ "teams": [
+  {
+   "abbreviation": "BKN",
+   "name": "Brooklyn Nets",
+   "wins_before": 32,
+   "games_left": 30,
+   "real_wins": 45,
+   "scenarios": [
+    {
+     "kind": "no_trade",
+     "mean_wins": 48.1,
+     "low_wins": 45,
+     "high_wins": 51,
+     "win_totals": [
+      {
+       "wins": 37,
+       "share": 0.0001
+      },
+      {
+       "wins": 39,
+       "share": 0.0004
+      },
+      {
+       "wins": 40,
+       "share": 0.0013
+      },
+      {
+       "wins": 41,
+       "share": 0.0051
+      },
+      {
+       "wins": 42,
+       "share": 0.0108
+      },
+      {
+       "wins": 43,
+       "share": 0.0238
+      },
+      {
+       "wins": 44,
+       "share": 0.044
+      },
+      {
+       "wins": 45,
+       "share": 0.0777
+      },
+      {
+       "wins": 46,
+       "share": 0.1052
+      },
+      {
+       "wins": 47,
+       "share": 0.139
+      },
+      {
+       "wins": 48,
+       "share": 0.1476
+      },
+      {
+       "wins": 49,
+       "share": 0.1419
+      },
+      {
+       "wins": 50,
+       "share": 0.1189
+      },
+      {
+       "wins": 51,
+       "share": 0.0845
+      },
+      {
+       "wins": 52,
+       "share": 0.0521
+      },
+      {
+       "wins": 53,
+       "share": 0.0279
+      },
+      {
+       "wins": 54,
+       "share": 0.0135
+      },
+      {
+       "wins": 55,
+       "share": 0.0041
+      },
+      {
+       "wins": 56,
+       "share": 0.0018
+      },
+      {
+       "wins": 57,
+       "share": 0.0002
+      },
+      {
+       "wins": 58,
+       "share": 0.0001
+      }
+     ]
+    },
+    {
+     "kind": "actual",
+     "mean_wins": 46.0,
+     "low_wins": 43,
+     "high_wins": 49,
+     "win_totals": [
+      {
+       "wins": 36,
+       "share": 0.0001
+      },
+      {
+       "wins": 37,
+       "share": 0.0003
+      },
+      {
+       "wins": 38,
+       "share": 0.002
+      },
+      {
+       "wins": 39,
+       "share": 0.0046
+      },
+      {
+       "wins": 40,
+       "share": 0.0119
+      },
+      {
+       "wins": 41,
+       "share": 0.0266
+      },
+      {
+       "wins": 42,
+       "share": 0.0514
+      },
+      {
+       "wins": 43,
+       "share": 0.0797
+      },
+      {
+       "wins": 44,
+       "share": 0.1114
+      },
+      {
+       "wins": 45,
+       "share": 0.1423
+      },
+      {
+       "wins": 46,
+       "share": 0.1492
+      },
+      {
+       "wins": 47,
+       "share": 0.1386
+      },
+      {
+       "wins": 48,
+       "share": 0.1096
+      },
+      {
+       "wins": 49,
+       "share": 0.0798
+      },
+      {
+       "wins": 50,
+       "share": 0.0481
+      },
+      {
+       "wins": 51,
+       "share": 0.0258
+      },
+      {
+       "wins": 52,
+       "share": 0.0114
+      },
+      {
+       "wins": 53,
+       "share": 0.0047
+      },
+      {
+       "wins": 54,
+       "share": 0.0018
+      },
+      {
+       "wins": 55,
+       "share": 0.0004
+      },
+      {
+       "wins": 56,
+       "share": 0.0003
+      }
+     ]
+    }
+   ],
+   "change": {
+    "mean_wins": -2.14,
+    "standard_error": 0.014
+   },
+   "strength": {
+    "no_trade": 86.6,
+    "actual": 83.0
+   },
+   "players": [
+    {
+     "name": "Spencer Dinwiddie",
+     "position": "G",
+     "rating": 17.9,
+     "minutes_no_trade": null,
+     "minutes_actual": 35.2
+    },
+    {
+     "name": "Nic Claxton",
+     "position": "C",
+     "rating": 20.6,
+     "minutes_no_trade": 31.4,
+     "minutes_actual": 31.4
+    },
+    {
+     "name": "Kyrie Irving",
+     "position": "G",
+     "rating": 23.5,
+     "minutes_no_trade": 30.0,
+     "minutes_actual": null
+    },
+    {
+     "name": "Royce O'Neale",
+     "position": "F",
+     "rating": 11.3,
+     "minutes_no_trade": 29.9,
+     "minutes_actual": 29.9
+    },
+    {
+     "name": "Kevin Durant",
+     "position": "F",
+     "rating": 27.8,
+     "minutes_no_trade": 25.2,
+     "minutes_actual": 25.2
+    },
+    {
+     "name": "Seth Curry",
+     "position": "G",
+     "rating": 15.1,
+     "minutes_no_trade": 21.8,
+     "minutes_actual": 21.8
+    },
+    {
+     "name": "Ben Simmons",
+     "position": "G-F",
+     "rating": 15.1,
+     "minutes_no_trade": 20.9,
+     "minutes_actual": 20.9
+    },
+    {
+     "name": "Joe Harris",
+     "position": "G-F",
+     "rating": 11.9,
+     "minutes_no_trade": 20.6,
+     "minutes_actual": 20.6
+    },
+    {
+     "name": "Cam Thomas",
+     "position": "G",
+     "rating": 15.5,
+     "minutes_no_trade": 15.5,
+     "minutes_actual": 15.5
+    },
+    {
+     "name": "Patty Mills",
+     "position": "G",
+     "rating": 13.4,
+     "minutes_no_trade": 15.3,
+     "minutes_actual": 15.3
+    },
+    {
+     "name": "Yuta Watanabe",
+     "position": "G-F",
+     "rating": 14.0,
+     "minutes_no_trade": 13.9,
+     "minutes_actual": 10.6
+    },
+    {
+     "name": "Dorian Finney-Smith",
+     "position": "F",
+     "rating": 12.5,
+     "minutes_no_trade": null,
+     "minutes_actual": 10.3
+    },
+    {
+     "name": "T.J. Warren",
+     "position": "F",
+     "rating": 14.9,
+     "minutes_no_trade": 8.4,
+     "minutes_actual": 0.0
+    },
+    {
+     "name": "Day'Ron Sharpe",
+     "position": "C",
+     "rating": 15.8,
+     "minutes_no_trade": 3.4,
+     "minutes_actual": 3.4
+    },
+    {
+     "name": "Edmond Sumner",
+     "position": "G",
+     "rating": 15.4,
+     "minutes_no_trade": 2.0,
+     "minutes_actual": 0.0
+    },
+    {
+     "name": "Markieff Morris",
+     "position": "F",
+     "rating": 12.9,
+     "minutes_no_trade": 1.9,
+     "minutes_actual": null
+    },
+    {
+     "name": "Kessler Edwards",
+     "position": "F",
+     "rating": 10.9,
+     "minutes_no_trade": 0.0,
+     "minutes_actual": 0.0
+    },
+    {
+     "name": "David Duke Jr.",
+     "position": "G",
+     "rating": 11.7,
+     "minutes_no_trade": 0.0,
+     "minutes_actual": 0.0
+    },
+    {
+     "name": "Dru Smith",
+     "position": "G",
+     "rating": 12.4,
+     "minutes_no_trade": 0.0,
+     "minutes_actual": 0.0
+    }
+   ]
+  },
+  {
+   "abbreviation": "DAL",
+   "name": "Dallas Mavericks",
+   "wins_before": 28,
+   "games_left": 28,
+   "real_wins": 38,
+   "scenarios": [
+    {
+     "kind": "no_trade",
+     "mean_wins": 40.5,
+     "low_wins": 37,
+     "high_wins": 44,
+     "win_totals": [
+      {
+       "wins": 31,
+       "share": 0.0001
+      },
+      {
+       "wins": 32,
+       "share": 0.0005
+      },
+      {
+       "wins": 33,
+       "share": 0.0015
+      },
+      {
+       "wins": 34,
+       "share": 0.0052
+      },
+      {
+       "wins": 35,
+       "share": 0.0167
+      },
+      {
+       "wins": 36,
+       "share": 0.0316
+      },
+      {
+       "wins": 37,
+       "share": 0.0653
+      },
+      {
+       "wins": 38,
+       "share": 0.0995
+      },
+      {
+       "wins": 39,
+       "share": 0.1347
+      },
+      {
+       "wins": 40,
+       "share": 0.1472
+      },
+      {
+       "wins": 41,
+       "share": 0.1491
+      },
+      {
+       "wins": 42,
+       "share": 0.1269
+      },
+      {
+       "wins": 43,
+       "share": 0.0939
+      },
+      {
+       "wins": 44,
+       "share": 0.0621
+      },
+      {
+       "wins": 45,
+       "share": 0.0372
+      },
+      {
+       "wins": 46,
+       "share": 0.0173
+      },
+      {
+       "wins": 47,
+       "share": 0.0074
+      },
+      {
+       "wins": 48,
+       "share": 0.0029
+      },
+      {
+       "wins": 49,
+       "share": 0.0006
+      },
+      {
+       "wins": 50,
+       "share": 0.0003
+      }
+     ]
+    },
+    {
+     "kind": "actual",
+     "mean_wins": 42.4,
+     "low_wins": 39,
+     "high_wins": 46,
+     "win_totals": [
+      {
+       "wins": 34,
+       "share": 0.0005
+      },
+      {
+       "wins": 35,
+       "share": 0.003
+      },
+      {
+       "wins": 36,
+       "share": 0.0074
+      },
+      {
+       "wins": 37,
+       "share": 0.0176
+      },
+      {
+       "wins": 38,
+       "share": 0.0387
+      },
+      {
+       "wins": 39,
+       "share": 0.0711
+      },
+      {
+       "wins": 40,
+       "share": 0.0993
+      },
+      {
+       "wins": 41,
+       "share": 0.1366
+      },
+      {
+       "wins": 42,
+       "share": 0.1483
+      },
+      {
+       "wins": 43,
+       "share": 0.1509
+      },
+      {
+       "wins": 44,
+       "share": 0.1196
+      },
+      {
+       "wins": 45,
+       "share": 0.0937
+      },
+      {
+       "wins": 46,
+       "share": 0.0573
+      },
+      {
+       "wins": 47,
+       "share": 0.0317
+      },
+      {
+       "wins": 48,
+       "share": 0.0144
+      },
+      {
+       "wins": 49,
+       "share": 0.0066
+      },
+      {
+       "wins": 50,
+       "share": 0.0021
+      },
+      {
+       "wins": 51,
+       "share": 0.0008
+      },
+      {
+       "wins": 52,
+       "share": 0.0004
+      }
+     ]
+    }
+   ],
+   "change": {
+    "mean_wins": 1.84,
+    "standard_error": 0.013
+   },
+   "strength": {
+    "no_trade": 83.8,
+    "actual": 87.1
+   },
+   "players": [
+    {
+     "name": "Spencer Dinwiddie",
+     "position": "G",
+     "rating": 17.9,
+     "minutes_no_trade": 35.2,
+     "minutes_actual": null
+    },
+    {
+     "name": "Tim Hardaway Jr.",
+     "position": "G-F",
+     "rating": 13.8,
+     "minutes_no_trade": 32.8,
+     "minutes_actual": 32.8
+    },
+    {
+     "name": "Luka Dončić",
+     "position": "F-G",
+     "rating": 30.2,
+     "minutes_no_trade": 30.3,
+     "minutes_actual": 31.6
+    },
+    {
+     "name": "Reggie Bullock Jr.",
+     "position": "G-F",
+     "rating": 9.7,
+     "minutes_no_trade": 30.5,
+     "minutes_actual": 30.5
+    },
+    {
+     "name": "Kyrie Irving",
+     "position": "G",
+     "rating": 23.5,
+     "minutes_no_trade": null,
+     "minutes_actual": 30.0
+    },
+    {
+     "name": "Dwight Powell",
+     "position": "F-C",
+     "rating": 15.9,
+     "minutes_no_trade": 27.0,
+     "minutes_actual": 27.0
+    },
+    {
+     "name": "Christian Wood",
+     "position": "F",
+     "rating": 21.3,
+     "minutes_no_trade": 25.7,
+     "minutes_actual": 25.7
+    },
+    {
+     "name": "Dorian Finney-Smith",
+     "position": "F",
+     "rating": 12.5,
+     "minutes_no_trade": 24.9,
+     "minutes_actual": null
+    },
+    {
+     "name": "Josh Green",
+     "position": "G",
+     "rating": 13.0,
+     "minutes_no_trade": 18.3,
+     "minutes_actual": 18.3
+    },
+    {
+     "name": "Maxi Kleber",
+     "position": "F",
+     "rating": 11.9,
+     "minutes_no_trade": 2.6,
+     "minutes_actual": 10.3
+    },
+    {
+     "name": "Davis Bertans",
+     "position": "F",
+     "rating": 12.1,
+     "minutes_no_trade": 0.0,
+     "minutes_actual": 8.3
+    },
+    {
+     "name": "Frank Ntilikina",
+     "position": "G",
+     "rating": 10.1,
+     "minutes_no_trade": 7.8,
+     "minutes_actual": 7.8
+    },
+    {
+     "name": "Markieff Morris",
+     "position": "F",
+     "rating": 12.9,
+     "minutes_no_trade": null,
+     "minutes_actual": 7.6
+    },
+    {
+     "name": "Theo Pinson",
+     "position": "G-F",
+     "rating": 12.8,
+     "minutes_no_trade": 0.2,
+     "minutes_actual": 5.5
+    },
+    {
+     "name": "JaVale McGee",
+     "position": "C-F",
+     "rating": 19.4,
+     "minutes_no_trade": 4.7,
+     "minutes_actual": 4.7
+    },
+    {
+     "name": "McKinley Wright IV",
+     "position": "G",
+     "rating": 12.2,
+     "minutes_no_trade": 0.0,
+     "minutes_actual": 0.0
+    },
+    {
+     "name": "A.J. Lawson",
+     "position": "G",
+     "rating": 13.3,
+     "minutes_no_trade": 0.0,
+     "minutes_actual": 0.0
+    },
+    {
+     "name": "Jaden Hardy",
+     "position": "G",
+     "rating": 13.1,
+     "minutes_no_trade": 0.0,
+     "minutes_actual": 0.0
+    }
+   ]
+  }
+ ],
+ "backtest": {
+  "validation_season": 2022,
+  "validation_games": 1007,
+  "simple_ratings": {
+   "log_loss": 0.6578,
+   "brier": 0.2326,
+   "accuracy": 0.6236
+  },
+  "home_team_only": {
+   "log_loss": 0.6924,
+   "brier": 0.2496,
+   "accuracy": 0.5382
+  }
+ }
+}

@@ -3,10 +3,10 @@ name = "frontoffice"
 version = "0.1.0"
 description = "NBA trade intelligence and season simulator"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = ["numpy"]
 
 [dependency-groups]
-pipelines = ["pandas", "psycopg[binary]"]
+pipelines = ["pandas", "psycopg[binary]", "scikit-learn"]
 dev = ["pytest", "ruff"]
 
 [tool.uv]
