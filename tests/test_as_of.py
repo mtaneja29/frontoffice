@@ -1,0 +1,61 @@
+"""Leakage tests: nothing dated on or after the as-of date may reach a feature."""
+
+from dataclasses import fields, replace
+
+import pandas as pd
+import pytest
+
+from model.as_of import Snapshot, as_of
+from model.rosters import roster_on
+
+CUTOFF = pd.Timestamp("2023-01-10")
+
+
+def snapshot_tables(snapshot: Snapshot) -> dict[str, pd.DataFrame]:
+    return {f.name: getattr(snapshot, f.name) for f in fields(snapshot) if f.name != "as_of_date"}
+
+
+def with_scrambled_future(league, cutoff):
+    """Rewrite every result, box score, inactive list and transaction from the cutoff onwards."""
+    games, played = league.games.copy(), league.player_games.copy()
+    inactive, moves = league.inactive_players.copy(), league.transactions.copy()
+    games.loc[games["game_date"] >= cutoff, ["home_points", "away_points"]] = 999
+    played.loc[played["game_date"] >= cutoff, ["pts", "team_id"]] = 999
+    inactive.loc[inactive["game_date"] >= cutoff, "team_id"] = 999
+    moves.loc[moves["transaction_date"] >= cutoff, ["from_team_id", "to_team_id"]] = 999
+    return replace(
+        league, games=games, player_games=played, inactive_players=inactive, transactions=moves
+    )
+
+
+def test_changing_the_future_changes_nothing(league):
+    before = as_of(league, CUTOFF)
+    after = as_of(with_scrambled_future(league, CUTOFF), CUTOFF)
+    for name, table in snapshot_tables(before).items():
+        pd.testing.assert_frame_equal(table, snapshot_tables(after)[name])
+    pd.testing.assert_frame_equal(roster_on(before), roster_on(after))
+
+
+def test_the_scramble_would_expose_a_leak(league):
+    """Guard the test above: one day later, the same scramble must be visible."""
+    next_day = CUTOFF + pd.Timedelta(days=1)
+    before = as_of(league, next_day).player_games
+    after = as_of(with_scrambled_future(league, CUTOFF), next_day).player_games
+    assert not before.equals(after)
+
+
+def test_games_on_the_date_itself_are_not_known(league):
+    snapshot = as_of(league, CUTOFF)
+    assert snapshot.results["game_id"].tolist() == ["g1"]
+    assert set(snapshot.player_games["game_id"]) == {"g1"}
+
+
+def test_fixtures_hide_scores_and_playoff_pairings(league):
+    fixtures = as_of(league, CUTOFF).fixtures
+    assert fixtures["game_id"].tolist() == ["g2", "g3"]
+    assert not {"home_points", "away_points"} & set(fixtures.columns)
+
+
+@pytest.mark.parametrize("time", ["2023-01-10", "2023-01-10 23:59"])
+def test_time_of_day_does_not_let_same_day_games_in(league, time):
+    assert as_of(league, time).results["game_id"].tolist() == ["g1"]
