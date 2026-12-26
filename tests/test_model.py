@@ -5,8 +5,9 @@ import pandas as pd
 import pytest
 
 from model.elo import elo_gaps
-from model.minutes import playing_time, project_minutes
+from model.minutes import project_minutes
 from model.player_value import GAME_SCORE_WEIGHTS, STATS, count_events, player_rates, rate_players
+from model.playing_time import playing_time
 from model.simulate import season_draws, simulate_wins, standard_error, strength_drift
 from model.team_strength import PlayerPool, running_adjustments, team_rates
 from model.win_prob import WinCurve, brier_score, log_losses, win_prob

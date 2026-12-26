@@ -2,7 +2,7 @@
 
 What would a season have looked like without a deadline trade, or with a different one? FrontOffice simulates the
 rest of an NBA season three ways for both teams: no trade, the real trade, and the best alternative found under
-stated rules.
+stated rules. You can also build a trade of your own.
 
 **[Open the site](https://mtaneja29.github.io/frontoffice/)**
 
@@ -24,6 +24,17 @@ stated rules.
 The site audits nine trades from the 2024, 2025 and 2026 deadlines, chosen by
 [written rules](pipelines/choose_trades.py) that use nothing about how the seasons ended, plus the Kyrie Irving trade
 that the audit was built on.
+
+## Build your own trade
+
+The Trade lab puts you on the morning of the 5 February 2026 deadline. Pick up to five players from each of two teams
+and a small server simulates the rest of the season with and without your trade. It runs the same code as the audits.
+One of the audited trades was made that very day, and a [test](tests/test_league_day.py) checks that the simulator
+repeats its published numbers exactly. The server is not hosted yet, so on the live site the page shows a saved
+example.
+
+The Players page holds the ratings behind all of this, for the 495 players who had appeared by that morning, with a
+radar to compare two of them.
 
 ## How alternatives are found
 
@@ -64,8 +75,6 @@ explain part of it, but not all. Read the audits as what the model estimates, no
 **Wins ranges: right a month before the deadline, too narrow the day after.** From a month before, they held the real
 total in 76 of 90 cases (84%, as expected). From the day after, it was 70 of 90 (78%, with 85% expected).
 
-**Status:** in progress. A players page and a live trade simulator come next.
-
 **Limits:** box scores say little about defence, later trades are left out, and there is no injury news, so a star who
 has missed many games counts for few minutes. The comparison is between model estimates. It does
 not show that a front office was right or wrong.
@@ -89,6 +98,7 @@ uv run python -m pipelines.features --test
 uv run python -m pipelines.final_test --final  # recompute the final test and compare it with the saved result
 uv run python -m pipelines.audit         # audit all ten trades for the site, the slowest step
 uv run python -m pipelines.report_page   # collect the results for the model report page
+uv run python -m pipelines.league_day    # save the league for the Players page and the Trade lab
 uv run pytest
 ```
 
@@ -98,6 +108,12 @@ For the site you need Node 26:
 cd frontend
 npm ci
 npm run dev
+```
+
+The Trade lab looks for its simulator on port 8010:
+
+```
+uv run uvicorn backend.main:app --port 8010
 ```
 
 To use Postgres instead of the CSV files, copy `.env.example` to `.env` and set a password in both lines, then:
@@ -114,7 +130,8 @@ uv run --env-file .env python -m pipelines.roster_check
 |---|---|
 | `model/` | The maths. Lineups and ratings start from `as_of.py`, which returns only what was known on a date. |
 | `pipelines/` | Offline jobs: download, clean, score the model and audit the trades. |
-| `frontend/` | The React and TypeScript site. It reads saved JSON, so it needs no server. |
+| `backend/` | The FastAPI server behind the Trade lab. It checks a trade, calls `model/` and returns the result. |
+| `frontend/` | The React and TypeScript site. It reads saved JSON, and only the Trade lab calls the server. |
 | `tests/` | Tests on a small made-up league whose answers can be worked out by hand. |
 
 Sources, terms and known data problems are in [DATA.md](DATA.md).

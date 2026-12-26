@@ -10,8 +10,10 @@ import pytest
 
 from model.as_of import League, as_of
 from model.player_value import STATS
+from model.season import Draws, RestOfSeason, fixture_margins, make_draws
 from model.team_strength import MarginModel, PlayerPool, player_pool
 from model.trade_search import Trade
+from model.what_if import SEED
 from model.win_prob import WinCurve
 from pipelines import audit, features
 from pipelines.alternatives import SearchResult, last_season_totals, trade_market
@@ -25,14 +27,13 @@ from pipelines.audit import (
     check_season_is_open,
     choose_alternative,
     fitness_note,
-    fixture_margins,
     games_left,
     in_index_order,
     index_entry,
     later_trades,
-    make_draws,
     points_change,
     prepare_trade,
+    rest_of_season,
     roster_after,
     simulate_version,
     write_json,
@@ -50,25 +51,32 @@ TRADE_DATE = pd.Timestamp("2023-02-06")
 MODEL = MarginModel(home_advantage=2.0, weights={})
 CURVE = WinCurve(intercept=0.0, slope=0.1)
 HAWKS, BULLS = 1, 2
-BEFORE = {HAWKS: 50.0, BULLS: 50.0}
-AFTER = {HAWKS: 60.0, BULLS: 50.0}
+# Strengths by team column, so the Hawks come first.
+BEFORE, AFTER = np.array([50.0, 50.0]), np.array([60.0, 50.0])
 
 
-def fixtures_on(*dates: str) -> pd.DataFrame:
-    return pd.DataFrame(
-        {"game_date": pd.to_datetime(list(dates)), "home_team_id": HAWKS, "away_team_id": BULLS}
+def rest_with(*is_trade_day: bool) -> RestOfSeason:
+    """Two even teams with 2 points of home advantage, meeting once for each flag."""
+    games = len(is_trade_day)
+    return RestOfSeason(
+        home=np.zeros(games, dtype=int),
+        away=np.ones(games, dtype=int),
+        on_trade_day=np.array(is_trade_day),
+        wins_so_far=np.zeros(2, dtype=int),
+        is_east=np.array([True, False]),
+        home_advantage=2.0,
+        curve=CURVE,
     )
 
 
 def test_trade_counts_from_the_day_after():
-    fixtures = fixtures_on("2023-02-06", "2023-02-07")
     # Even teams leave the 2 points of home advantage. The trade is worth ten more.
-    assert fixture_margins(fixtures, BEFORE, AFTER, TRADE_DATE, MODEL).tolist() == [2, 12]
+    margins = fixture_margins(rest_with(True, False), BEFORE, AFTER)
+    assert margins.tolist() == [2, 12]
 
 
 def test_trade_counts_at_once_when_nobody_plays_on_trade_day():
-    margins = fixture_margins(fixtures_on("2023-02-08"), BEFORE, AFTER, TRADE_DATE, MODEL)
-    assert margins.tolist() == [12]
+    assert fixture_margins(rest_with(False), BEFORE, AFTER).tolist() == [12]
 
 
 def league_setup() -> SeasonSetup:
@@ -93,9 +101,21 @@ def league_setup() -> SeasonSetup:
     )
 
 
+def draw_luck(setup: SeasonSetup) -> Draws:
+    return make_draws(1, 10_000, rest_of_season(setup))
+
+
+def test_the_games_left_are_known_by_team_column():
+    rest = rest_of_season(league_setup())
+    # Team ids start at 1 and columns at 0. Only the first game is on the trade day.
+    assert rest.home.tolist() == list(range(10)) and rest.away.tolist() == list(range(10, 20))
+    assert rest.on_trade_day.tolist() == [True] + [False] * 9
+    assert rest.home_advantage == 2.0
+
+
 def test_a_trade_that_changes_nothing_changes_no_season():
     setup = league_setup()
-    draws = make_draws(1, setup)
+    draws = draw_luck(setup)
     before = simulate_version(setup, setup.no_trade_strength, draws)
     after = simulate_version(setup, dict(setup.no_trade_strength), draws)
     assert (before.wins == after.wins).all()
@@ -104,7 +124,7 @@ def test_a_trade_that_changes_nothing_changes_no_season():
 
 def test_a_stronger_team_never_loses_wins_under_shared_draws():
     setup = league_setup()
-    draws = make_draws(1, setup)
+    draws = draw_luck(setup)
     before = simulate_version(setup, setup.no_trade_strength, draws)
     after = simulate_version(setup, setup.no_trade_strength | {2: 60.0}, draws)
     assert (after.wins[:, 1] >= before.wins[:, 1]).all()
@@ -113,6 +133,10 @@ def test_a_stronger_team_never_loses_wins_under_shared_draws():
 
 def test_choosing_and_publishing_use_different_luck():
     assert CHOOSING_SEED != PUBLISHING_SEED
+
+
+def test_the_live_simulator_uses_the_published_luck():
+    assert SEED == PUBLISHING_SEED
 
 
 def test_points_change_and_its_range():
@@ -282,7 +306,7 @@ def test_results_on_or_after_the_date_never_reach_the_adjustments(monkeypatch):
 
 def test_drift_moves_a_team_only_in_its_own_season():
     setup = league_setup()
-    draws = make_draws(1, setup)
+    draws = draw_luck(setup)
     drift = np.zeros_like(draws.drift)
     # Team 2 hosts its one game and team 12 is its visitor. Both columns are tried.
     drift[0, 1], drift[1, 1], drift[2, 11] = 500, -500, 500
@@ -306,15 +330,15 @@ def test_the_finalist_with_the_most_wins_is_chosen(monkeypatch):
     )
     morning = SimpleNamespace(setup=setup, pool=None, roster=None, adjustments=None)
     finalists = [weak, strong, middling]
-    chosen, version = choose_alternative(morning, 2, finalists, make_draws(1, setup))
+    chosen, version = choose_alternative(morning, 2, finalists, draw_luck(setup))
     assert chosen == strong
     assert version.strength[2] == 59.0
-    assert choose_alternative(morning, 2, [], make_draws(1, setup)) is None
+    assert choose_alternative(morning, 2, [], draw_luck(setup)) is None
 
 
 def test_the_alternative_is_chosen_and_published_on_different_draws(monkeypatch):
     used = {"choosing": [], "publishing": []}
-    monkeypatch.setattr(audit, "make_draws", lambda seed, setup: seed)
+    monkeypatch.setattr(audit, "make_draws", lambda seed, seasons, rest: seed)
     monkeypatch.setattr(
         audit, "simulate_version", lambda setup, strength, draws: used["publishing"].append(draws)
     )

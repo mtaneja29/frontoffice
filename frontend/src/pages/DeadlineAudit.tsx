@@ -1,29 +1,15 @@
-import type { Audit, AuditList, AuditSummary, ModelReport, Scenario, ScenarioKind, TeamAudit } from "../api/types";
+import type { Audit, AuditList, AuditSummary, TeamAudit } from "../api/types";
 import { useJson } from "../api/useJson";
-import { LineupTable } from "../components/LineupTable";
+import { Lineups } from "../components/Lineups";
 import { SearchRules } from "../components/SearchRules";
+import { SimulationNotes } from "../components/SimulationNotes";
 import { TeamPanel } from "../components/TeamPanel";
 import { TradePicker } from "../components/TradePicker";
-import { formatCount, formatDate, formatSeason, formatSeasons } from "../format";
+import { Warning } from "../components/Warning";
+import { endSentence, formatDate, formatList, formatSeason } from "../format";
+import { SMALLEST_SHOWN, byWinsChange, changesInWords, versionOf, winsAxis, winsChange } from "../teamChanges";
 import { usePageTitle } from "../usePageTitle";
 import { NotFound } from "./NotFound";
-
-/** Changes smaller than this would be shown as 0.0 wins. */
-const SMALLEST_SHOWN = 0.05;
-
-function versionOf(team: TeamAudit, kind: ScenarioKind): Scenario | undefined {
-  return team.scenarios.find((scenario) => scenario.kind === kind);
-}
-
-function winsChange(team: TeamAudit, kind: ScenarioKind): number {
-  return versionOf(team, kind)?.wins_change ?? 0;
-}
-
-function changeInWords(team: TeamAudit): string {
-  const change = winsChange(team, "actual");
-  if (Math.abs(change) < SMALLEST_SHOWN) return `almost no change for the ${team.name}`;
-  return `about ${Math.abs(change).toFixed(1)} ${change >= 0 ? "more" : "fewer"} wins for the ${team.name}`;
-}
 
 function alternativesInWords(teams: TeamAudit[]): string {
   const found = teams.filter((team) => team.alternative !== null);
@@ -34,21 +20,6 @@ function alternativesInWords(teams: TeamAudit[]): string {
     return `Neither team had much of an alternative: the best found that did not weaken the partner was worth ${best.toFixed(1)} wins.`;
   }
   return `The best alternative found that did not weaken the partner was worth ${best.toFixed(1)} wins.`;
-}
-
-function byWinsChange(teams: TeamAudit[]): TeamAudit[] {
-  return [...teams].sort((a, b) => winsChange(b, "actual") - winsChange(a, "actual"));
-}
-
-/** Leaves one empty win on each side so no dot or bar touches the edge. */
-function winsAxis(teams: TeamAudit[]): { min: number; max: number } {
-  const totals = teams.flatMap((team) => [
-    team.real_wins,
-    ...team.scenarios.flatMap((scenario) =>
-      scenario.win_totals.filter((total) => total.share >= 0.002).map((total) => total.wins),
-    ),
-  ]);
-  return { min: Math.min(...totals) - 1, max: Math.max(...totals) + 1 };
 }
 
 function MissedRange({ teams }: { teams: TeamAudit[] }) {
@@ -77,37 +48,47 @@ function LaterTrades({ teams }: { teams: TeamAudit[] }) {
 function Finding({ audit }: { audit: Audit }) {
   return (
     <p className="finding">
-      With the trade, the model estimates {byWinsChange(audit.teams).map(changeInWords).join(" and ")} by the end of
+      With the trade, the model estimates {changesInWords(audit.teams, "actual")} by the end of
       the {formatSeason(audit.season)} season. {alternativesInWords(audit.teams)}
     </p>
   );
 }
 
-/** Says how trade estimates did in the final test, next to every one of them. */
-function Warning() {
-  const report = useJson<ModelReport>("model_report.json");
-  const test = report.status === "ready" ? report.content.final_test : null;
+function AlternativeTrade({ team }: { team: TeamAudit }) {
+  const version = versionOf(team, "alternative");
+  if (!team.alternative || !version) {
+    return <p>No trade was found that follows the rules below and makes the {team.name} stronger.</p>;
+  }
+  const { partner, sends, gets } = team.alternative;
   return (
-    <p className="warning">
-      <strong>Do not read this as a forecast.</strong>{" "}
-      {test
-        ? `We tested estimates like these on ${test.trade_check.team_trades} cases from ${formatSeasons(test.seasons)}, and they failed: only ${(test.trade_check.right_direction * 100).toFixed(0)}% got the direction right.`
-        : "Estimates like these failed our final test."}{" "}
-      The <a href="#/model">model report</a> has the details.
+    <p>
+      <strong>Alternative found:</strong> send {formatList(sends)} to the {partner} for {endSentence(formatList(gets))}
+      {version.points_change_low <= 0 && " The gain is too small to tell apart from error in the ratings."}
     </p>
   );
 }
 
 function AuditDetails({ audit }: { audit: Audit }) {
-  const teams = byWinsChange(audit.teams);
-  const axis = winsAxis(teams);
+  const teams = byWinsChange(audit.teams, "actual");
+  const axis = winsAxis(
+    teams,
+    teams.map((team) => team.real_wins),
+  );
   const hasAlternative = teams.some((team) => team.alternative !== null);
 
   return (
     <>
       <div className="team-panels">
         {teams.map((team) => (
-          <TeamPanel key={team.abbreviation} team={team} snapshotDate={audit.trade_date} axis={axis} />
+          <TeamPanel
+            key={team.abbreviation}
+            team={team}
+            snapshotDate={audit.trade_date}
+            axis={axis}
+            realWins={team.real_wins}
+          >
+            <AlternativeTrade team={team} />
+          </TeamPanel>
         ))}
       </div>
 
@@ -117,20 +98,7 @@ function AuditDetails({ audit }: { audit: Audit }) {
           {audit.notes.map((note) => (
             <li key={note}>{note}</li>
           ))}
-          <li>
-            Each version is {formatCount(audit.simulated_seasons)} simulated seasons, with the same luck in all of
-            them. At least four in five fall inside the wins range. Differences are worked out before rounding.
-          </li>
-          <li>
-            In each simulated season every team also turns out a little better or worse than expected, as injuries and
-            form change. The size of that drift comes from past seasons, so the wins range covers it as well as luck in
-            the games. The <a href="#/model">model report</a> shows how often the range has held.
-          </li>
-          <li>
-            The 90% ratings range shows how the change moves when the value of each statistic is learned again 100 times
-            from random samples of the same past games. It does not cover mistakes in projected minutes or changes in how
-            a player performs, so it is too narrow.
-          </li>
+          <SimulationNotes simulatedSeasons={audit.simulated_seasons} />
           {hasAlternative && (
             <li>
               Each alternative was picked because it scored best, so its gain is probably overstated. The real trade
@@ -152,19 +120,7 @@ function AuditDetails({ audit }: { audit: Audit }) {
 
       <SearchRules teams={teams} />
 
-      <section>
-        <h2>Who plays in each version</h2>
-        <p className="section-intro">
-          Projected minutes a game, allowing for how often each player appears. Everyone's usual minutes are scaled to
-          fit the 240 a team has. Rating is points per 48 minutes above an average minute in the league. It is learned
-          from box scores, so it says little about defence.
-        </p>
-        <div className="lineups">
-          {teams.map((team) => (
-            <LineupTable key={team.abbreviation} team={team} snapshotDate={audit.trade_date} />
-          ))}
-        </div>
-      </section>
+      <Lineups teams={teams} snapshotDate={audit.trade_date} />
     </>
   );
 }

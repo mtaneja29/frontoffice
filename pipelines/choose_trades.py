@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from model.as_of import League, Snapshot, as_of
-from model.minutes import playing_time
+from model.playing_time import playing_time
 from model.rosters import apply_deal, roster_on
 from pipelines.clean import VOIDED_DEALS
 from pipelines.features import TEST_SEASONS

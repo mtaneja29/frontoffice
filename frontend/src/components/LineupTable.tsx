@@ -1,4 +1,4 @@
-import type { PlayerRow, ScenarioKind, TeamAudit } from "../api/types";
+import type { PlayerRow, ScenarioKind, WhatIfTeam } from "../api/types";
 import { formatDate, formatSigned } from "../format";
 import { SCENARIOS } from "../scenarios";
 
@@ -10,18 +10,18 @@ interface Move {
   direction: "in" | "out";
 }
 
-/** Says whether a player joins or leaves, and in which of the two trades. */
+/** Says whether a player joins or leaves, and in which trade when an alternative is shown too. */
 function moveOf(player: PlayerRow): Move | null {
   const wasThere = player.minutes.no_trade != null;
   const moves = (kind: ScenarioKind) => {
     const minutes = player.minutes[kind];
     return minutes !== undefined && (minutes !== null) !== wasThere;
   };
-  const inReal = moves("actual");
+  const inMain = moves("actual") || moves("your_trade");
   const inAlternative = moves("alternative");
-  if (!inReal && !inAlternative) return null;
+  if (!inMain && !inAlternative) return null;
   const name = wasThere ? "Out" : "In";
-  const which = inReal && inAlternative ? ", both trades" : inAlternative ? ", alternative" : "";
+  const which = inMain && inAlternative ? ", both trades" : inAlternative ? ", alternative" : "";
   return { direction: wasThere ? "out" : "in", label: `${name}${which}` };
 }
 
@@ -29,7 +29,7 @@ function formatMinutes(minutes: number | null | undefined): string {
   return minutes == null ? "\u2013" : minutes.toFixed(1);
 }
 
-export function LineupTable({ team, snapshotDate }: { team: TeamAudit; snapshotDate: string }) {
+export function LineupTable({ team, snapshotDate }: { team: WhatIfTeam; snapshotDate: string }) {
   const kinds: ScenarioKind[] = team.scenarios.map((scenario) => scenario.kind);
   const shown = team.players.filter(
     (player) =>

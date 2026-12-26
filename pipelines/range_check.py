@@ -12,15 +12,16 @@ import pandas as pd
 
 from model.as_of import as_of, season_start
 from model.rosters import roster_on
+from model.season import RANGE_PERCENTILES, make_draws
 from model.simulate import STRENGTH_DRIFT
 from model.team_strength import MarginModel, player_pool
 from model.win_prob import WinCurve
 from pipelines.audit import (
-    RANGE_PERCENTILES,
+    SIMULATED_SEASONS,
     SeasonSetup,
     adjustments_before,
     lineups_by_team,
-    make_draws,
+    rest_of_season,
     simulate_version,
     team_strengths,
     wins_before,
@@ -94,7 +95,7 @@ def season_ranges(
 ) -> pd.DataFrame:
     """Simulate a season from one day, with one row per team for each size of drift."""
     setup, real_wins = prepare_season(season, days_from_deadline)
-    draws = make_draws(SEED, setup)
+    draws = make_draws(SEED, SIMULATED_SEASONS, rest_of_season(setup))
     rows = []
     for drift in drifts or [STRENGTH_DRIFT]:
         resized = replace(draws, drift=draws.drift * (drift / STRENGTH_DRIFT))

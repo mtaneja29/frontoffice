@@ -1,14 +1,19 @@
-import type { TeamAudit } from "../api/types";
+import type { ReactNode } from "react";
+import type { WhatIfTeam } from "../api/types";
 import { DotInterval } from "../charts/DotInterval";
 import { Histogram } from "../charts/Histogram";
-import { endSentence, formatDate, formatList, formatPercent, formatSigned } from "../format";
+import { formatDate, formatPercent, formatSigned } from "../format";
 import { SCENARIOS } from "../scenarios";
 
 interface Props {
-  team: TeamAudit;
+  team: WhatIfTeam;
   snapshotDate: string;
   /** Both teams share one wins axis, so their charts can be compared. */
   axis: { min: number; max: number };
+  /** Left out for a trade that never happened. */
+  realWins?: number;
+  /** Shown between the tables and the charts. */
+  children?: ReactNode;
 }
 
 function VersionName({ label, color }: { label: string; color: string }) {
@@ -20,21 +25,7 @@ function VersionName({ label, color }: { label: string; color: string }) {
   );
 }
 
-function AlternativeTrade({ team }: { team: TeamAudit }) {
-  const version = team.scenarios.find((scenario) => scenario.kind === "alternative");
-  if (!team.alternative || !version) {
-    return <p>No trade was found that follows the rules below and makes the {team.name} stronger.</p>;
-  }
-  const { partner, sends, gets } = team.alternative;
-  return (
-    <p>
-      <strong>Alternative found:</strong> send {formatList(sends)} to the {partner} for {endSentence(formatList(gets))}
-      {version.points_change_low <= 0 && " The gain is too small to tell apart from error in the ratings."}
-    </p>
-  );
-}
-
-export function TeamPanel({ team, snapshotDate, axis }: Props) {
+export function TeamPanel({ team, snapshotDate, axis, realWins, children }: Props) {
   const rows = team.scenarios.map((scenario) => ({
     ...SCENARIOS[scenario.kind],
     value: scenario.mean_wins,
@@ -42,6 +33,7 @@ export function TeamPanel({ team, snapshotDate, axis }: Props) {
     high: scenario.high_wins,
   }));
   const spoken = rows.map((row) => `${row.label}: ${row.value} wins on average, range ${row.low} to ${row.high}`);
+  const marker = realWins === undefined ? undefined : { label: `Really won ${realWins}`, value: realWins };
   return (
     <section className="panel" aria-labelledby={`team-${team.abbreviation}`}>
       <header className="panel-header">
@@ -120,15 +112,15 @@ export function TeamPanel({ team, snapshotDate, axis }: Props) {
         </table>
       </div>
       <p className="source">Points are per game. The 90% ratings range is for points.</p>
-      <AlternativeTrade team={team} />
+      {children}
 
       <figure>
         <figcaption>Average final wins and range</figcaption>
         <DotInterval
           rows={rows}
           {...axis}
-          marker={{ label: `Really won ${team.real_wins}`, value: team.real_wins }}
-          description={`${spoken.join(". ")}. Really won ${team.real_wins}.`}
+          marker={marker}
+          description={`${[...spoken, ...(marker ? [marker.label] : [])].join(". ")}.`}
         />
       </figure>
       <figure>

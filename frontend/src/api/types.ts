@@ -1,4 +1,4 @@
-export type ScenarioKind = "no_trade" | "actual" | "alternative";
+export type ScenarioKind = "no_trade" | "actual" | "alternative" | "your_trade";
 
 export interface WinTotal {
   wins: number;
@@ -180,4 +180,86 @@ export interface ModelReport {
   development_range_check: RangeCheck[];
   /** Null until the test seasons have been used. */
   final_test: FinalTest | null;
+}
+
+export type RadarMetric =
+  | "points"
+  | "true_shooting"
+  | "threes"
+  | "assists"
+  | "offensive_rebounds"
+  | "defensive_rebounds"
+  | "steals"
+  | "blocks";
+
+export interface LeagueTeam {
+  abbreviation: string;
+  name: string;
+  conference: "East" | "West";
+  wins: number;
+  losses: number;
+}
+
+export interface LeaguePlayer {
+  id: number;
+  name: string;
+  /** The team's abbreviation. */
+  team: string;
+  position: string;
+  /** Points per 48 minutes above an average minute in the league, with a 90% range. */
+  rating: number;
+  rating_low: number;
+  rating_high: number;
+  /** Minutes over his last ten games, times the share of games he plays. */
+  expected_minutes: number;
+  /** The share of his teams' games he has played in, from 0 to 1. */
+  availability: number;
+  /** Made-up prices, by recent minutes and by last season's Game Score. */
+  price: number;
+  second_price: number;
+  /** Whole percentiles from 0 to 100. Null when he has not played enough to be compared. */
+  percentiles: Record<RadarMetric, number> | null;
+}
+
+/** Every player who had appeared by one morning, with what the Trade lab and Players page need. */
+export interface League {
+  as_of_date: string;
+  season: number;
+  percentile_group: { minimum_minutes: number; players: number };
+  /** The rules the audit's searches follow. The Trade lab only reports on them. */
+  trade_rules: { price_match_percent: number; price_allowance: number; minutes_allowance: number };
+  teams: LeagueTeam[];
+  /** Highest rating first. */
+  players: LeaguePlayer[];
+}
+
+export interface TradeSide {
+  /** The team's abbreviation. */
+  team: string;
+  /** Ids of the players it sends to the other side. */
+  sends: number[];
+}
+
+/** What the live simulator is sent. */
+export interface TradeRequest {
+  sides: [TradeSide, TradeSide];
+}
+
+export type WhatIfTeam = Pick<
+  TeamAudit,
+  "abbreviation" | "name" | "wins_before" | "games_left" | "scenarios" | "players"
+>;
+
+/** What the live simulator answers, with the versions "no_trade" and "your_trade". */
+export interface WhatIf {
+  trade_date: string;
+  simulated_seasons: number;
+  /** In the order of the request's sides. */
+  teams: [WhatIfTeam, WhatIfTeam];
+}
+
+/** A finished simulation saved with the site, for when the simulator is asleep or down. */
+export interface SavedExample {
+  request: TradeRequest;
+  result: WhatIf;
 }
