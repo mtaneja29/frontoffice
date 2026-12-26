@@ -6,8 +6,9 @@ import numpy as np
 import pandas as pd
 
 from model.as_of import Snapshot
-from model.minutes import TEAM_MINUTES, playing_time, project_minutes
+from model.minutes import TEAM_MINUTES, project_minutes
 from model.player_value import player_rates
+from model.playing_time import playing_time
 
 # Tuned on the training seasons, like PRIOR_MINUTES in player_value.py.
 ADJUSTMENT_PRIOR_GAMES = 30

@@ -13,9 +13,17 @@ import pandas as pd
 
 from model.as_of import League, Snapshot, as_of, season_of
 from model.player_value import STATS, rate_players
-from model.playoffs import PlayoffDraws, PlayoffOdds, playoff_draws, simulate_playoffs
 from model.rosters import apply_deal, roster_on
-from model.simulate import season_draws, simulate_wins, standard_error, strength_drift
+from model.season import (
+    Draws,
+    RestOfSeason,
+    SimulatedSeasons,
+    make_draws,
+    player_rows,
+    simulate_rest,
+    summarise_points,
+    summarise_version,
+)
 from model.team_strength import (
     MarginModel,
     PlayerPool,
@@ -25,7 +33,7 @@ from model.team_strength import (
     team_rates,
 )
 from model.trade_search import STARTER_MINUTES, Trade, TradeMarket
-from model.win_prob import WinCurve, win_prob
+from model.win_prob import WinCurve
 from pipelines.alternatives import SearchResult, find_alternatives, trade_market
 from pipelines.backtest import REPORT_FILE, RESAMPLED_WEIGHTS_FILE, model_margins
 from pipelines.features import TEST_SEASONS, read_season_features
@@ -49,10 +57,6 @@ FINALISTS = 3
 # would partly be the trade that got lucky.
 CHOOSING_SEED = 20230206
 PUBLISHING_SEED = 20230207
-# At least four in five simulated seasons fall inside the published range. Its ends are whole
-# wins and count as inside, so the real share is a little higher.
-RANGE_PERCENTILES = (10, 90)
-RATING_PERCENTILES = (5, 95)
 SEARCH_WORKERS = 8
 # A traded regular who missed more games than this share allows gets a note on the page.
 OFTEN_ABSENT = 0.6
@@ -70,24 +74,6 @@ class SeasonSetup:
     no_trade_strength: dict[int, float]
     model: MarginModel
     curve: WinCurve
-
-
-@dataclass(frozen=True)
-class Draws:
-    """One set of luck, shared by every version it is used for."""
-
-    games: np.ndarray
-    # Points added to each team's strength, by season and team column.
-    drift: np.ndarray
-    playoffs: PlayoffDraws
-
-
-@dataclass(frozen=True)
-class SimulatedSeasons:
-    """Final wins and playoff results, by season and team column."""
-
-    wins: np.ndarray
-    odds: PlayoffOdds
 
 
 @dataclass(frozen=True)
@@ -114,15 +100,6 @@ class TradeMorning:
     teams: pd.DataFrame
     # Name and position of every player.
     details: pd.DataFrame
-
-
-def make_draws(seed: int, setup: SeasonSetup) -> Draws:
-    """Draw the luck for every remaining game and every playoff game."""
-    return Draws(
-        games=season_draws(seed, SIMULATED_SEASONS, len(setup.fixtures)),
-        drift=strength_drift(seed, SIMULATED_SEASONS, len(setup.team_ids)),
-        playoffs=playoff_draws(seed, SIMULATED_SEASONS, len(setup.team_ids)),
-    )
 
 
 def adjustments_before(
@@ -171,44 +148,29 @@ def wins_before(snapshot: Snapshot, season: int, team_ids: list[int]) -> np.ndar
     return winners.value_counts().reindex(team_ids, fill_value=0).to_numpy()
 
 
-def fixture_margins(
-    fixtures: pd.DataFrame,
-    before: dict[int, float],
-    after: dict[int, float],
-    trade_date: pd.Timestamp,
-    model: MarginModel,
-) -> np.ndarray:
-    """Return expected home margins. A trade only counts from the day after it was made."""
-    on_trade_day = fixtures["game_date"] == trade_date
-    home, away = (
-        np.where(on_trade_day, fixtures[side].map(before), fixtures[side].map(after)).astype(float)
-        for side in ("home_team_id", "away_team_id")
+def rest_of_season(setup: SeasonSetup) -> RestOfSeason:
+    """Return the games left as plain arrays, with each team known by its column."""
+    column = {team_id: index for index, team_id in enumerate(setup.team_ids)}
+    return RestOfSeason(
+        home=setup.fixtures["home_team_id"].map(column).to_numpy(),
+        away=setup.fixtures["away_team_id"].map(column).to_numpy(),
+        on_trade_day=(setup.fixtures["game_date"] == setup.trade_date).to_numpy(),
+        wins_so_far=setup.wins_so_far,
+        is_east=setup.is_east,
+        home_advantage=setup.model.home_advantage,
+        curve=setup.curve,
     )
-    return model.home_advantage + home - away
 
 
 def simulate_version(
     setup: SeasonSetup, strength: dict[int, float], draws: Draws
 ) -> SimulatedSeasons:
     """Play out the remaining games and the playoffs for one version of the rosters."""
-    column = {team_id: index for index, team_id in enumerate(setup.team_ids)}
-    home = setup.fixtures["home_team_id"].map(column).to_numpy()
-    away = setup.fixtures["away_team_id"].map(column).to_numpy()
-    margins = fixture_margins(
-        setup.fixtures, setup.no_trade_strength, strength, setup.trade_date, setup.model
+    before, after = (
+        np.array([version[team_id] for team_id in setup.team_ids], dtype=float)
+        for version in (setup.no_trade_strength, strength)
     )
-    # One row per simulated season, because each season has its own drift.
-    margins = margins + draws.drift[:, home] - draws.drift[:, away]
-    wins = simulate_wins(win_prob(setup.curve, margins), home, away, setup.wins_so_far, draws.games)
-    odds = simulate_playoffs(
-        wins,
-        setup.is_east,
-        np.array([strength[team_id] for team_id in setup.team_ids]) + draws.drift,
-        setup.model.home_advantage,
-        setup.curve,
-        draws.playoffs,
-    )
-    return SimulatedSeasons(wins, odds)
+    return simulate_rest(rest_of_season(setup), before, after, draws)
 
 
 def roster_after(roster: pd.DataFrame, team_id: int, trade: Trade) -> pd.DataFrame:
@@ -216,30 +178,6 @@ def roster_after(roster: pd.DataFrame, team_id: int, trade: Trade) -> pd.DataFra
     new_team = dict.fromkeys(trade.sends, trade.partner_id) | dict.fromkeys(trade.gets, team_id)
     moved = roster["player_id"].map(new_team)
     return roster.assign(team_id=moved.fillna(roster["team_id"]).astype(int))
-
-
-def summarise_version(
-    kind: str, seasons: SimulatedSeasons, baseline: SimulatedSeasons, index: int
-) -> dict:
-    """Summarise one team's seasons in one version, and the change from no trade."""
-    wins = seasons.wins[:, index]
-    low, high = np.percentile(wins, RANGE_PERCENTILES)
-    totals, counts = np.unique(wins, return_counts=True)
-    change = wins - baseline.wins[:, index]
-    return {
-        "kind": kind,
-        "mean_wins": round(float(wins.mean()), 1),
-        "low_wins": int(low),
-        "high_wins": int(high),
-        "win_totals": [
-            {"wins": int(total), "share": round(int(count) / len(wins), 4)}
-            for total, count in zip(totals, counts, strict=True)
-        ],
-        "playoff_chance": round(float(seasons.odds.made_playoffs[:, index].mean()), 3),
-        "title_chance": round(float(seasons.odds.won_title[:, index].mean()), 3),
-        "wins_change": round(float(change.mean()), 2),
-        "wins_change_error": round(standard_error(change), 3),
-    }
 
 
 def points_change(
@@ -254,32 +192,23 @@ def points_change(
     Only what each event is worth is learned again. Each player's own rates stay fixed.
     """
     events = team_rates(pool, after) - team_rates(pool, before)
-    low, high = np.percentile(refits[STATS].to_numpy() @ events[STATS], RATING_PERCENTILES)
+    return summarise_points(
+        events @ pd.Series(model.weights)[STATS], refits[STATS].to_numpy() @ events[STATS]
+    )
+
+
+def player_facts(
+    player_ids: set[int], ratings: pd.Series, details: pd.DataFrame
+) -> dict[int, dict]:
+    """Return the name, position and rating the page shows for each player."""
     return {
-        "points_change": round(float(events @ pd.Series(model.weights)[STATS]), 2),
-        "points_change_low": round(float(low), 2),
-        "points_change_high": round(float(high), 2),
-    }
-
-
-def player_rows(
-    lineups: dict[str, pd.Series], ratings: pd.Series, details: pd.DataFrame
-) -> list[dict]:
-    """List a team's players with projected minutes in each version. None means not there."""
-    everyone = sorted(set().union(*(minutes.index for minutes in lineups.values())))
-    rows = [
-        {
+        player_id: {
             "name": details.at[player_id, "name"],
             "position": details.at[player_id, "position"],
             "rating": round(float(ratings[player_id]), 1),
-            "minutes": {
-                kind: round(float(minutes[player_id]), 1) if player_id in minutes.index else None
-                for kind, minutes in lineups.items()
-            },
         }
-        for player_id in everyone
-    ]
-    return sorted(rows, key=lambda row: -max(value or 0 for value in row["minutes"].values()))
+        for player_id in player_ids
+    }
 
 
 def season_wins(league: League, season: int, team_id: int) -> int:
@@ -431,6 +360,7 @@ def describe_team(
     fixtures = setup.fixtures
     index = setup.team_ids.index(team_id)
     lineups = {kind: version.lineups[team_id] for kind, version in versions.items()}
+    minutes = {kind: lineup.to_dict() for kind, lineup in lineups.items()}
     usual_minutes = pool.playing_time["recent_minutes"] * pool.playing_time["availability"]
     ratings = rate_players(pool.rates, model.weights, usual_minutes)
     return {
@@ -451,7 +381,9 @@ def describe_team(
             | points_change(pool, lineups["no_trade"], lineups[kind], model, refits)
             for kind in versions
         ],
-        "players": player_rows(lineups, ratings, morning.details),
+        "players": player_rows(
+            minutes, player_facts(set().union(*minutes.values()), ratings, morning.details)
+        ),
     }
 
 
@@ -463,7 +395,10 @@ def audit_deal(
 ) -> dict:
     """Simulate every version of the season for each team in a deal."""
     setup = morning.setup
-    choosing, publishing = make_draws(CHOOSING_SEED, setup), make_draws(PUBLISHING_SEED, setup)
+    rest = rest_of_season(setup)
+    choosing, publishing = (
+        make_draws(seed, SIMULATED_SEASONS, rest) for seed in (CHOOSING_SEED, PUBLISHING_SEED)
+    )
     shared_seasons = {
         kind: simulate_version(setup, version.strength, publishing)
         for kind, version in morning.versions.items()
