@@ -1,0 +1,32 @@
+{
+ "rules": [
+  "The trade was made in the 30 days up to and including the 2024, 2025 or 2026 deadline.",
+  "Exactly two teams took part, at least one player went each way, and the trade was not voided.",
+  "The trade file lists at most one draft row, and no more than one first-round pick changed hands in the reported terms. A right to swap picks is not counted as a pick.",
+  "Every traded player was on the team that sent him in that morning's rosters.",
+  "In the next 14 days, each traded player's first game or inactive listing was with his new team, unless he had moved again, and each team had at least one new player listed.",
+  "From the trades left, the three in each season that moved the most usual minutes. A player's usual minutes are his average over his last 10 games times the share of games he has played."
+ ],
+ "considered": 71,
+ "audits": [
+  {
+   "deal_id": "2022093",
+   "title": "Kyrie Irving to Dallas",
+   "season": 2023,
+   "trade_date": "2023-02-06",
+   "is_development": true,
+   "teams": [
+    {
+     "abbreviation": "BKN",
+     "name": "Brooklyn Nets",
+     "wins_change": -1.39
+    },
+    {
+     "abbreviation": "DAL",
+     "name": "Dallas Mavericks",
+     "wins_change": 1.38
+    }
+   ]
+  }
+ ]
+}

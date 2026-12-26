@@ -1,16 +1,45 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import type { Route } from "../useRoute";
 
 const REPO_URL = "https://github.com/mtaneja29/frontoffice";
 
-export function Layout({ children }: { children: ReactNode }) {
+interface Props {
+  page: Route["page"];
+  children: ReactNode;
+}
+
+export function Layout({ page, children }: Props) {
+  const main = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // The browser does neither of these by itself when only the part after # changes.
+    const startAtTop = () => {
+      window.scrollTo(0, 0);
+      main.current?.focus({ preventScroll: true });
+    };
+    window.addEventListener("hashchange", startAtTop);
+    return () => window.removeEventListener("hashchange", startAtTop);
+  }, []);
+
   return (
     <>
       <header className="site-header">
         <span className="wordmark">FrontOffice</span>
-        <span className="site-section">Deadline audit</span>
-        <a href={REPO_URL}>Code on GitHub</a>
+        <nav aria-label="Pages">
+          <a href="#/" aria-current={page === "audit" ? "page" : undefined}>
+            Deadline audit
+          </a>
+          <a href="#/model" aria-current={page === "model" ? "page" : undefined}>
+            Model report
+          </a>
+        </nav>
+        <a className="repo-link" href={REPO_URL}>
+          Code on GitHub
+        </a>
       </header>
-      <main>{children}</main>
+      <main ref={main} tabIndex={-1}>
+        {children}
+      </main>
       <footer className="site-footer">
         <p>
           Statistics: <a href="https://www.nba.com">NBA.com</a>. Data:{" "}

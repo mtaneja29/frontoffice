@@ -17,6 +17,8 @@ EAST = ["ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "N
 EAST += ["PHI", "TOR", "WAS"]
 POSITION_LETTER = {"guard": "G", "forward": "F", "center": "C"}
 SUPERSEDED_WITHIN_DAYS = 10
+# Cancelled two days later over a failed physical, which the trade file never records.
+VOIDED_DEALS = ["2024038"]  # Mark Williams to the Lakers, February 2025
 
 
 def read_seasons(release: str) -> pd.DataFrame:
@@ -102,8 +104,8 @@ def find_superseded(transactions: pd.DataFrame) -> pd.Series:
     """Mark deals that were voided or reworked and then listed again.
 
     A player cannot leave the same team twice in a few days, so the earlier deal is marked.
-    The mark relies on a later deal, so it is only for choosing trades to audit. Rosters and
-    ratings must not use it.
+    The mark relies on later news, so it is only for choosing which trades to study. Rosters
+    and ratings must not use it.
     """
     trades = transactions[transactions["kind"] == "Trade"].dropna(subset=["player_id"])
     trades = trades.sort_values(["transaction_date", "deal_id"])
@@ -113,7 +115,8 @@ def find_superseded(transactions: pd.DataFrame) -> pd.Series:
     next_deal = departures["deal_id"].shift(-1)
     listed_again = (next_date - dates).dt.days.le(SUPERSEDED_WITHIN_DAYS)
     listed_again &= next_deal.notna() & (next_deal != trades["deal_id"])
-    return transactions["deal_id"].isin(trades.loc[listed_again, "deal_id"])
+    marked = [*trades.loc[listed_again, "deal_id"], *VOIDED_DEALS]
+    return transactions["deal_id"].isin(marked)
 
 
 def clean_players(

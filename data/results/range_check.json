@@ -1,0 +1,24 @@
+[
+  {
+    "days_from_deadline": -30,
+    "team_seasons": 60,
+    "inside": 48,
+    "share": 0.8,
+    "expected_share": 0.839,
+    "seasons": [
+      2022,
+      2023
+    ]
+  },
+  {
+    "days_from_deadline": 1,
+    "team_seasons": 60,
+    "inside": 52,
+    "share": 0.867,
+    "expected_share": 0.848,
+    "seasons": [
+      2022,
+      2023
+    ]
+  }
+]

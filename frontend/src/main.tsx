@@ -8,16 +8,13 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "./tokens.css";
 import "./styles.css";
-import { Layout } from "./components/Layout";
-import { DeadlineAudit } from "./pages/DeadlineAudit";
+import { App } from "./App";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root element");
 
 createRoot(root).render(
   <StrictMode>
-    <Layout>
-      <DeadlineAudit />
-    </Layout>
+    <App />
   </StrictMode>,
 );

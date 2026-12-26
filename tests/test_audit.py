@@ -1,23 +1,33 @@
-"""Tests that the two versions of a season differ only because of the trade."""
+"""Tests that the versions of a season differ only because of the trade, and what gets audited."""
+
+import json
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from model.as_of import League
 from model.player_value import STATS
 from model.team_strength import MarginModel, PlayerPool
 from model.trade_search import Trade
 from model.win_prob import WinCurve
+from pipelines import audit
 from pipelines.alternatives import last_season_totals
 from pipelines.audit import (
     CHOOSING_SEED,
     PUBLISHING_SEED,
     SeasonSetup,
-    fixture_probs,
+    check_season_is_open,
+    fixture_margins,
+    in_index_order,
+    index_entry,
+    later_trades,
     make_draws,
     points_change,
+    prepare_trade,
     roster_after,
     simulate_version,
+    write_json,
 )
 from pipelines.features import (
     CALIBRATION_SEASON,
@@ -43,15 +53,13 @@ def fixtures_on(*dates: str) -> pd.DataFrame:
 
 def test_trade_counts_from_the_day_after():
     fixtures = fixtures_on("2023-02-06", "2023-02-07")
-    probs = fixture_probs(fixtures, BEFORE, AFTER, TRADE_DATE, MODEL, CURVE)
-    # Even teams leave home advantage: 1 / (1 + e^-0.2) = 0.54983. Ten points more give
-    # 1 / (1 + e^-1.2) = 0.76852.
-    assert probs == pytest.approx([0.54983, 0.76852], abs=1e-5)
+    # Even teams leave the 2 points of home advantage. The trade is worth ten more.
+    assert fixture_margins(fixtures, BEFORE, AFTER, TRADE_DATE, MODEL).tolist() == [2, 12]
 
 
 def test_trade_counts_at_once_when_nobody_plays_on_trade_day():
-    probs = fixture_probs(fixtures_on("2023-02-08"), BEFORE, AFTER, TRADE_DATE, MODEL, CURVE)
-    assert probs == pytest.approx([0.76852], abs=1e-5)
+    margins = fixture_margins(fixtures_on("2023-02-08"), BEFORE, AFTER, TRADE_DATE, MODEL)
+    assert margins.tolist() == [12]
 
 
 def league_setup() -> SeasonSetup:
@@ -136,3 +144,114 @@ def test_alternative_moves_only_the_named_players():
 
 def test_seasons_are_used_in_order_and_never_twice():
     assert max(TRAIN_SEASONS) < VALIDATION_SEASON < CALIBRATION_SEASON < min(TEST_SEASONS)
+
+
+LAST_DAY = pd.Timestamp("2023-04-09")
+CELTICS = 3
+
+
+def feed_of(*moves: tuple) -> pd.DataFrame:
+    """Build a transaction feed from (date, kind, deal, from, to, superseded) rows."""
+    columns = ["transaction_date", "kind", "deal_id", "from_team_id", "to_team_id"]
+    feed = pd.DataFrame(list(moves), columns=[*columns, "is_superseded"])
+    feed["transaction_date"] = pd.to_datetime(feed["transaction_date"])
+    return feed.astype({"from_team_id": "Int64", "to_team_id": "Int64"})
+
+
+def test_later_trades_counts_whole_deals_of_that_team():
+    feed = feed_of(
+        ("2023-02-05", "Trade", "early", HAWKS, BULLS, False),
+        ("2023-02-06", "Trade", "audited", HAWKS, BULLS, False),
+        ("2023-02-06", "Trade", "audited", BULLS, HAWKS, False),
+        # Another deal on the same day counts, once, however many rows it has.
+        ("2023-02-06", "Trade", "same day", HAWKS, CELTICS, False),
+        ("2023-02-06", "Trade", "same day", CELTICS, HAWKS, False),
+        ("2023-02-08", "Trade", "voided", HAWKS, CELTICS, True),
+        ("2023-02-09", "Trade", "reworked", HAWKS, CELTICS, False),
+        ("2023-02-09", "Trade", "others", BULLS, CELTICS, False),
+        ("2023-02-10", "Signing", None, None, HAWKS, False),
+        ("2023-02-11", "Waive", None, HAWKS, None, False),
+        ("2023-06-22", "Trade", "summer", HAWKS, BULLS, False),
+    )
+    # Hawks: "same day" and "reworked". Bulls: "others". Celtics: all three of those.
+    counts = [
+        later_trades(feed, team, "audited", TRADE_DATE, LAST_DAY)
+        for team in (HAWKS, BULLS, CELTICS)
+    ]
+    assert counts == [2, 1, 3]
+
+
+def test_a_trade_on_the_last_day_of_the_season_still_counts():
+    feed = feed_of(
+        ("2023-04-09", "Trade", "last day", HAWKS, BULLS, False),
+        ("2023-04-10", "Trade", "too late", HAWKS, BULLS, False),
+    )
+    assert later_trades(feed, HAWKS, "audited", TRADE_DATE, LAST_DAY) == 1
+
+
+@pytest.mark.parametrize("season", TEST_SEASONS)
+def test_test_seasons_are_closed_until_the_final_test(season, tmp_path, monkeypatch):
+    final_test = tmp_path / "final_test.json"
+    monkeypatch.setattr(audit, "FINAL_TEST_FILE", final_test)
+    with pytest.raises(SystemExit, match="Run the final test"):
+        check_season_is_open(season)
+    final_test.write_text("{}", encoding="utf-8")
+    check_season_is_open(season)
+
+
+def test_development_seasons_are_always_open(tmp_path, monkeypatch):
+    monkeypatch.setattr(audit, "FINAL_TEST_FILE", tmp_path / "missing.json")
+    check_season_is_open(CALIBRATION_SEASON)
+
+
+def test_the_guard_runs_before_anything_about_the_trade_is_worked_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(audit, "FINAL_TEST_FILE", tmp_path / "missing.json")
+    # February 2024 is in the 2023-24 season, the first test season. The league has no games,
+    # so going any further would fail in another way.
+    feed = feed_of(("2024-02-08", "Trade", "2023999", HAWKS, BULLS, False))
+    league = League(None, None, None, feed, None)
+    with pytest.raises(SystemExit, match="Season 2024 is a test season"):
+        prepare_trade(league, "2023999", MODEL, CURVE)
+
+
+def test_index_is_newest_first_with_the_development_trade_last():
+    trades = [
+        ("2023999", "2024-02-08", False),
+        ("2022093", "2026-03-01", True),
+        ("2025050", "2026-02-04", False),
+        ("2024070", "2025-02-06", False),
+        ("2025051", "2026-02-04", False),
+    ]
+    entries = [
+        {"deal_id": deal_id, "trade_date": date, "is_development": is_development}
+        for deal_id, date, is_development in trades
+    ]
+    ordered = [entry["deal_id"] for entry in in_index_order(entries)]
+    assert ordered == ["2025051", "2025050", "2024070", "2023999", "2022093"]
+
+
+def test_index_shows_what_the_real_trade_changed():
+    changes = {"no_trade": 0.0, "actual": -1.25, "alternative": 0.5}
+    team = {
+        "abbreviation": "ATL",
+        "name": "Atlanta Hawks",
+        "later_trades": 0,
+        "scenarios": [{"kind": kind, "wins_change": wins} for kind, wins in changes.items()],
+    }
+    details = {
+        "deal_id": "2022001",
+        "title": "A trade",
+        "season": 2023,
+        "trade_date": "2023-02-06",
+        "is_development": False,
+    }
+    assert index_entry(details | {"notes": [], "teams": [team]}) == details | {
+        "teams": [{"abbreviation": "ATL", "name": "Atlanta Hawks", "wins_change": -1.25}]
+    }
+
+
+def test_saved_files_never_hold_nan(tmp_path):
+    with pytest.raises(ValueError):
+        write_json(tmp_path / "audit.json", {"rating": float("nan")})
+    write_json(tmp_path / "audit.json", {"name": "Dončić"})
+    assert json.loads((tmp_path / "audit.json").read_text(encoding="utf-8")) == {"name": "Dončić"}

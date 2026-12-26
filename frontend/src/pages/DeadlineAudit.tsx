@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
-import { fetchAudit } from "../api/client";
-import type { Audit, Scenario, ScenarioKind, TeamAudit } from "../api/types";
+import type { Audit, AuditList, AuditSummary, Scenario, ScenarioKind, TeamAudit } from "../api/types";
+import { useJson } from "../api/useJson";
 import { LineupTable } from "../components/LineupTable";
-import { ModelScores } from "../components/ModelScores";
 import { SearchRules } from "../components/SearchRules";
 import { TeamPanel } from "../components/TeamPanel";
-import { formatDate, formatSeason } from "../format";
+import { TradePicker } from "../components/TradePicker";
+import { formatCount, formatDate, formatSeason } from "../format";
+import { usePageTitle } from "../usePageTitle";
+import { NotFound } from "./NotFound";
+
+/** Changes smaller than this would be shown as 0.0 wins. */
+const SMALLEST_SHOWN = 0.05;
 
 function versionOf(team: TeamAudit, kind: ScenarioKind): Scenario | undefined {
   return team.scenarios.find((scenario) => scenario.kind === kind);
@@ -17,16 +21,23 @@ function winsChange(team: TeamAudit, kind: ScenarioKind): number {
 
 function changeInWords(team: TeamAudit): string {
   const change = winsChange(team, "actual");
+  if (Math.abs(change) < SMALLEST_SHOWN) return `almost no change for the ${team.name}`;
   return `about ${Math.abs(change).toFixed(1)} ${change >= 0 ? "more" : "fewer"} wins for the ${team.name}`;
 }
 
 function alternativesInWords(teams: TeamAudit[]): string {
-  const best = Math.max(...teams.map((team) => winsChange(team, "alternative")));
-  if (best <= 0) return "No alternative was found that helped either team without weakening its partner.";
+  const found = teams.filter((team) => team.alternative !== null);
+  if (found.length === 0) return "No alternative was found that helped either team without weakening its partner.";
+  const best = Math.max(...found.map((team) => winsChange(team, "alternative")));
+  if (best < SMALLEST_SHOWN) return "The alternatives found were worth almost nothing in wins.";
   if (best < 0.5) {
     return `Neither team had much of an alternative: the best found that did not weaken the partner was worth ${best.toFixed(1)} wins.`;
   }
   return `The best alternative found that did not weaken the partner was worth ${best.toFixed(1)} wins.`;
+}
+
+function byWinsChange(teams: TeamAudit[]): TeamAudit[] {
+  return [...teams].sort((a, b) => winsChange(b, "actual") - winsChange(a, "actual"));
 }
 
 /** Leaves one empty win on each side so no dot or bar touches the edge. */
@@ -52,33 +63,35 @@ function MissedRange({ teams }: { teams: TeamAudit[] }) {
   ));
 }
 
-export function DeadlineAudit() {
-  const [audit, setAudit] = useState<Audit | null>(null);
-  const [failed, setFailed] = useState(false);
+function LaterTrades({ teams }: { teams: TeamAudit[] }) {
+  return teams
+    .filter((team) => team.later_trades > 0)
+    .map((team) => (
+      <li key={team.abbreviation}>
+        The {team.name} made {team.later_trades} other {team.later_trades === 1 ? "trade" : "trades"} that day or
+        later, so their real finish is not a fair test of this one.
+      </li>
+    ));
+}
 
-  useEffect(() => {
-    fetchAudit().then(setAudit, () => setFailed(true));
-  }, []);
+function Finding({ audit }: { audit: Audit }) {
+  return (
+    <p className="finding">
+      With the trade, the model estimates {byWinsChange(audit.teams).map(changeInWords).join(" and ")} by the end of
+      the {formatSeason(audit.season)} season. {alternativesInWords(audit.teams)}
+    </p>
+  );
+}
 
-  if (failed) return <p className="status">The audit did not load. Check your connection and reload the page.</p>;
-  if (!audit) return <p className="status">Loading the audit</p>;
-
-  const byChange = [...audit.teams].sort((a, b) => winsChange(b, "actual") - winsChange(a, "actual"));
-  const axis = winsAxis(audit.teams);
+function AuditDetails({ audit }: { audit: Audit }) {
+  const teams = byWinsChange(audit.teams);
+  const axis = winsAxis(teams);
+  const hasAlternative = teams.some((team) => team.alternative !== null);
 
   return (
     <>
-      <div className="page-title">
-        <h1>{audit.title}</h1>
-        <p className="trade-date">{formatDate(audit.trade_date)}</p>
-        <p className="finding">
-          With the trade, the model estimates {byChange.map(changeInWords).join(" and ")} by the end of the{" "}
-          {formatSeason(audit.season)} season. {alternativesInWords(audit.teams)}
-        </p>
-      </div>
-
       <div className="team-panels">
-        {byChange.map((team) => (
+        {teams.map((team) => (
           <TeamPanel key={team.abbreviation} team={team} snapshotDate={audit.trade_date} axis={axis} />
         ))}
       </div>
@@ -87,20 +100,28 @@ export function DeadlineAudit() {
         <h2>What to keep in mind</h2>
         <ul>
           <li>
-            Each version is {audit.simulated_seasons.toLocaleString("en-GB")} simulated seasons, with the same luck in
-            all of them. At least four in five fall inside the wins range. Differences are worked out before rounding.
+            Each version is {formatCount(audit.simulated_seasons)} simulated seasons, with the same luck in all of
+            them. At least four in five fall inside the wins range. Differences are worked out before rounding.
           </li>
           <li>
-            The wins range covers luck in the games. The 90% ratings range shows how the change moves when the value of
-            each statistic is learned again 100 times from random samples of the same past games. Neither covers
-            mistakes in projected minutes or changes in how a player performs, so both are too narrow.
+            In each simulated season every team also turns out a little better or worse than expected, as injuries and
+            form change. The size of that drift comes from past seasons, so the wins range covers it as well as luck in
+            the games. The <a href="#/model">model report</a> shows how often the range has held.
           </li>
           <li>
-            Each alternative was picked because it scored best, so its gain is probably overstated. The real trade was
-            not picked that way.
+            The 90% ratings range shows how the change moves when the value of each statistic is learned again 100 times
+            from random samples of the same past games. It does not cover mistakes in projected minutes or changes in how
+            a player performs, so it is too narrow.
           </li>
+          {hasAlternative && (
+            <li>
+              Each alternative was picked because it scored best, so its gain is probably overstated. The real trade
+              was not picked that way.
+            </li>
+          )}
           <li>Playoff chances split equal records at random, because the real tie-breaks are not modelled.</li>
-          <MissedRange teams={audit.teams} />
+          <MissedRange teams={teams} />
+          <LaterTrades teams={teams} />
           {audit.notes.map((note) => (
             <li key={note}>{note}</li>
           ))}
@@ -114,7 +135,12 @@ export function DeadlineAudit() {
         </ul>
       </section>
 
-      <SearchRules teams={byChange} />
+      <p>
+        How far can these numbers be trusted? The <a href="#/model">model report</a> compares the model's forecasts with
+        real results and with simpler models.
+      </p>
+
+      <SearchRules teams={teams} />
 
       <section>
         <h2>Who plays in each version</h2>
@@ -124,13 +150,55 @@ export function DeadlineAudit() {
           from box scores, so it says little about defence.
         </p>
         <div className="lineups">
-          {byChange.map((team) => (
+          {teams.map((team) => (
             <LineupTable key={team.abbreviation} team={team} snapshotDate={audit.trade_date} />
           ))}
         </div>
       </section>
-
-      <ModelScores backtest={audit.backtest} />
     </>
   );
+}
+
+function AuditPage({ list, chosen }: { list: AuditList; chosen: AuditSummary }) {
+  const audit = useJson<Audit>(`audits/${chosen.deal_id}.json`);
+  usePageTitle(chosen.title);
+  return (
+    <>
+      <div className="audit-top">
+        <div className="page-title">
+          <h1>{chosen.title}</h1>
+          <p className="trade-date">
+            {formatDate(chosen.trade_date)}
+            {chosen.is_development && ". Worked example: the model was set up using this season, so it is not a test."}
+          </p>
+          {audit.status === "ready" && <Finding audit={audit.content} />}
+          {audit.status === "loading" && <p className="finding">Loading the audit</p>}
+          {audit.status === "failed" && (
+            <p className="finding">This audit did not load. Check your connection and reload the page.</p>
+          )}
+        </div>
+        {/* The key folds the list away again on small screens once a trade is chosen. */}
+        <TradePicker key={chosen.deal_id} list={list} currentId={chosen.deal_id} />
+      </div>
+      {audit.status === "ready" && <AuditDetails audit={audit.content} />}
+    </>
+  );
+}
+
+function ListStatus({ message }: { message: string }) {
+  usePageTitle("Deadline audit");
+  return <p className="status">{message}</p>;
+}
+
+export function DeadlineAudit({ dealId }: { dealId: string | null }) {
+  const list = useJson<AuditList>("audits.json");
+  if (list.status === "loading") return <ListStatus message="Loading the audits" />;
+  if (list.status === "failed") {
+    return <ListStatus message="The list of audits did not load. Check your connection and reload the page." />;
+  }
+
+  const { audits } = list.content;
+  const chosen = dealId === null ? audits[0] : audits.find((audit) => audit.deal_id === dealId);
+  if (!chosen) return <NotFound title="Trade not found" message="There is no audit of this trade." />;
+  return <AuditPage list={list.content} chosen={chosen} />;
 }

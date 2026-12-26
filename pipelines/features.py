@@ -1,6 +1,8 @@
 """Build the table every model learns from: what each lineup should produce, game by game."""
 
+import argparse
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import pandas as pd
 
@@ -12,6 +14,8 @@ from pipelines.clean import CLEAN_DIR
 from pipelines.league import load_league
 
 FEATURES_FILE = CLEAN_DIR / "features.csv"
+# The test seasons have a file of their own, so no development step can read them by accident.
+TEST_FEATURES_FILE = CLEAN_DIR / "test_features.csv"
 TRAIN_SEASONS = [2017, 2018, 2019, 2020, 2021]
 VALIDATION_SEASON = 2022
 CALIBRATION_SEASON = 2023
@@ -56,13 +60,36 @@ def season_features(season: int) -> pd.DataFrame:
 
 
 def read_features() -> pd.DataFrame:
-    """Read the saved table back with the right types."""
-    return pd.read_csv(FEATURES_FILE, dtype={"game_id": str}, parse_dates=["game_date"])
+    """Read the saved table for the development seasons back with the right types."""
+    return _read(FEATURES_FILE)
+
+
+def read_test_features() -> pd.DataFrame:
+    """Read the saved table for the test seasons. Only the final test and the audit use it."""
+    return _read(TEST_FEATURES_FILE)
+
+
+def read_season_features(season: int) -> pd.DataFrame:
+    """Return one season's rows, from whichever file holds that season."""
+    games = read_test_features() if season in TEST_SEASONS else read_features()
+    return games[games["season"] == season]
+
+
+def _read(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path, dtype={"game_id": str}, parse_dates=["game_date"])
+
+
+def main() -> None:
+    """Build and save the table for the development seasons, or for the test seasons."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--test", action="store_true", help="build the test seasons instead")
+    is_test = parser.parse_args().test
+    seasons = TEST_SEASONS if is_test else [*TRAIN_SEASONS, VALIDATION_SEASON, CALIBRATION_SEASON]
+    with ProcessPoolExecutor(max_workers=4) as workers:
+        features = pd.concat(workers.map(season_features, seasons))
+    features.to_csv(TEST_FEATURES_FILE if is_test else FEATURES_FILE, index=False)
+    print(f"{len(features):,} games")
 
 
 if __name__ == "__main__":
-    seasons = [*TRAIN_SEASONS, VALIDATION_SEASON, CALIBRATION_SEASON]
-    with ProcessPoolExecutor(max_workers=4) as workers:
-        features = pd.concat(workers.map(season_features, seasons))
-    features.to_csv(FEATURES_FILE, index=False)
-    print(f"{len(features):,} games")
+    main()

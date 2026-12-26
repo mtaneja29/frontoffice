@@ -1,0 +1,390 @@
+{
+  "rules": [
+    "The trade was made in the 30 days up to and including the 2024, 2025 or 2026 deadline.",
+    "Exactly two teams took part, at least one player went each way, and the trade was not voided.",
+    "The trade file lists at most one draft row, and no more than one first-round pick changed hands in the reported terms. A right to swap picks is not counted as a pick.",
+    "Every traded player was on the team that sent him in that morning's rosters.",
+    "In the next 14 days, each traded player's first game or inactive listing was with his new team, unless he had moved again, and each team had at least one new player listed.",
+    "From the trades left, the three in each season that moved the most usual minutes. A player's usual minutes are his average over his last 10 games times the share of games he has played."
+  ],
+  "considered": 71,
+  "trades": [
+    {
+      "deal_id": "2023036",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "title": "Bojan Bogdanovic for Quentin Grimes",
+      "reason": "Ranked 1 of 10 in 2023-24, with 62.7 usual minutes a game moved.",
+      "minutes_moved": 62.7
+    },
+    {
+      "deal_id": "2023028",
+      "season": 2024,
+      "trade_date": "2024-01-23",
+      "title": "Terry Rozier for Kyle Lowry",
+      "reason": "Ranked 2 of 10 in 2023-24, with 47.0 usual minutes a game moved.",
+      "minutes_moved": 47.0
+    },
+    {
+      "deal_id": "2023024",
+      "season": 2024,
+      "trade_date": "2024-01-14",
+      "title": "Isaiah Livers for Mike Muscala",
+      "reason": "Ranked 3 of 10 in 2023-24, with 42.9 usual minutes a game moved.",
+      "minutes_moved": 42.9
+    },
+    {
+      "deal_id": "2024039",
+      "season": 2025,
+      "trade_date": "2025-02-06",
+      "title": "De'Andre Hunter for Caris LeVert",
+      "reason": "Ranked 1 of 5 in 2024-25, with 63.0 usual minutes a game moved.",
+      "minutes_moved": 63.0
+    },
+    {
+      "deal_id": "2024040",
+      "season": 2025,
+      "trade_date": "2025-02-06",
+      "title": "Bogdan Bogdanović for Terance Mann",
+      "reason": "Ranked 2 of 5 in 2024-25, with 31.4 usual minutes a game moved.",
+      "minutes_moved": 31.4
+    },
+    {
+      "deal_id": "2024021",
+      "season": 2025,
+      "trade_date": "2025-02-01",
+      "title": "Drew Eubanks for Mo Bamba",
+      "reason": "Ranked 3 of 5 in 2024-25, with 29.4 usual minutes a game moved.",
+      "minutes_moved": 29.4
+    },
+    {
+      "deal_id": "2025019",
+      "season": 2026,
+      "trade_date": "2026-01-09",
+      "title": "CJ McCollum for Trae Young",
+      "reason": "Ranked 1 of 6 in 2025-26, with 49.1 usual minutes a game moved.",
+      "minutes_moved": 49.1
+    },
+    {
+      "deal_id": "2025026",
+      "season": 2026,
+      "trade_date": "2026-02-04",
+      "title": "James Harden for Darius Garland",
+      "reason": "Ranked 2 of 6 in 2025-26, with 47.5 usual minutes a game moved.",
+      "minutes_moved": 47.5
+    },
+    {
+      "deal_id": "2025042",
+      "season": 2026,
+      "trade_date": "2026-02-05",
+      "title": "Ayo Dosunmu for Rob Dillingham",
+      "reason": "Ranked 3 of 6 in 2025-26, with 36.8 usual minutes a game moved.",
+      "minutes_moved": 36.8
+    }
+  ],
+  "left_out": [
+    {
+      "deal_id": "2023027",
+      "season": 2024,
+      "trade_date": "2024-01-17",
+      "players": [
+        "Pascal Siakam",
+        "Jordan Nwora",
+        "Bruce Brown",
+        "Kira Lewis Jr."
+      ],
+      "reason": "Three first-round picks went to Toronto."
+    },
+    {
+      "deal_id": "2023029",
+      "season": 2024,
+      "trade_date": "2024-02-01",
+      "players": [
+        "Steven Adams",
+        "Victor Oladipo"
+      ],
+      "reason": "Ranked 10 of 10 in 2023-24, with 0.0 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2023030",
+      "season": 2024,
+      "trade_date": "2024-02-07",
+      "players": [
+        "Xavier Tillman",
+        "Lamar Stevens"
+      ],
+      "reason": "Ranked 8 of 10 in 2023-24, with 20.5 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2023031",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Simone Fontecchio",
+        "Kevin Knox II"
+      ],
+      "reason": "No player going to Utah was listed there in the next 14 days."
+    },
+    {
+      "deal_id": "2023032",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Kelly Olynyk",
+        "Ochai Agbaji",
+        "Otto Porter Jr.",
+        "Kira Lewis Jr."
+      ],
+      "reason": "Ranked 4 of 10 in 2023-24, with 39.1 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2023035",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Thaddeus Young",
+        "Dennis Schröder",
+        "Spencer Dinwiddie"
+      ],
+      "reason": "No player going to Toronto was listed there in the next 14 days."
+    },
+    {
+      "deal_id": "2023038",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Grant Williams",
+        "Seth Curry",
+        "P.J. Washington"
+      ],
+      "reason": "The trade file lists 2 draft rows."
+    },
+    {
+      "deal_id": "2023040",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Daniel Gafford",
+        "Richaun Holmes"
+      ],
+      "reason": "Ranked 6 of 10 in 2023-24, with 30.5 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2023042",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Patrick Beverley",
+        "Cameron Payne"
+      ],
+      "reason": "Ranked 5 of 10 in 2023-24, with 35.7 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2023043",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Shake Milton",
+        "Troy Brown Jr.",
+        "Monte Morris"
+      ],
+      "reason": "Ranked 9 of 10 in 2023-24, with 11.2 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2023046",
+      "season": 2024,
+      "trade_date": "2024-02-08",
+      "players": [
+        "Davis Bertans",
+        "Tre Mann",
+        "Vasilije Micic",
+        "Gordon Hayward"
+      ],
+      "reason": "Ranked 7 of 10 in 2023-24, with 26.7 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2024019",
+      "season": 2025,
+      "trade_date": "2025-01-15",
+      "players": [
+        "Josh Okogie",
+        "Nick Richards"
+      ],
+      "reason": "The trade file lists 2 draft rows."
+    },
+    {
+      "deal_id": "2024025",
+      "season": 2025,
+      "trade_date": "2025-02-04",
+      "players": [
+        "Caleb Martin",
+        "Quentin Grimes"
+      ],
+      "reason": "The trade file lists 2 draft rows."
+    },
+    {
+      "deal_id": "2024027",
+      "season": 2025,
+      "trade_date": "2025-02-05",
+      "players": [
+        "Jonas Valanciunas",
+        "Sidy Cissoko"
+      ],
+      "reason": "No player going to Washington was listed there in the next 14 days."
+    },
+    {
+      "deal_id": "2024033",
+      "season": 2025,
+      "trade_date": "2025-02-06",
+      "players": [
+        "Kelly Olynyk",
+        "Bruce Brown",
+        "Brandon Ingram"
+      ],
+      "reason": "Ranked 4 of 5 in 2024-25, with 27.0 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2024035",
+      "season": 2025,
+      "trade_date": "2025-02-06",
+      "players": [
+        "Jusuf Nurkić",
+        "Cody Martin",
+        "Vasilije Micic"
+      ],
+      "reason": "The trade file lists 2 draft rows."
+    },
+    {
+      "deal_id": "2024038",
+      "season": 2025,
+      "trade_date": "2025-02-06",
+      "players": [
+        "Cam Reddish",
+        "Dalton Knecht",
+        "Mark Williams"
+      ],
+      "reason": "Voided two days later, after Mark Williams did not pass his physical."
+    },
+    {
+      "deal_id": "2024041",
+      "season": 2025,
+      "trade_date": "2025-02-06",
+      "players": [
+        "MarJon Beauchamp",
+        "Kevin Porter Jr."
+      ],
+      "reason": "Ranked 5 of 5 in 2024-25, with 21.0 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2025021",
+      "season": 2026,
+      "trade_date": "2026-02-01",
+      "players": [
+        "Duop Reath",
+        "Vít Krejčí"
+      ],
+      "reason": "Ranked 6 of 6 in 2025-26, with 19.8 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2025022",
+      "season": 2026,
+      "trade_date": "2026-02-03",
+      "players": [
+        "Georges Niang",
+        "Kyle Anderson",
+        "Taylor Hendricks",
+        "Walter Clayton Jr.",
+        "Jock Landale",
+        "Jaren Jackson Jr.",
+        "John Konchar",
+        "Vince Williams Jr."
+      ],
+      "reason": "Three first-round picks went to Memphis."
+    },
+    {
+      "deal_id": "2025025",
+      "season": 2026,
+      "trade_date": "2026-02-04",
+      "players": [
+        "Ousmane Dieng",
+        "Mason Plumlee"
+      ],
+      "reason": "No player going to Oklahoma City was listed there in the next 14 days."
+    },
+    {
+      "deal_id": "2025030",
+      "season": 2026,
+      "trade_date": "2026-02-04",
+      "players": [
+        "Coby White",
+        "Mike Conley",
+        "Ousmane Dieng",
+        "Collin Sexton"
+      ],
+      "reason": "A traded player was not on the team that sent him that morning."
+    },
+    {
+      "deal_id": "2025034",
+      "season": 2026,
+      "trade_date": "2026-02-05",
+      "players": [
+        "Nikola Vučević",
+        "Anfernee Simons"
+      ],
+      "reason": "The trade file lists 2 draft rows."
+    },
+    {
+      "deal_id": "2025036",
+      "season": 2026,
+      "trade_date": "2026-02-05",
+      "players": [
+        "Guerschon Yabusele",
+        "Dalen Terry"
+      ],
+      "reason": "No player going to New York was listed there in the next 14 days."
+    },
+    {
+      "deal_id": "2025038",
+      "season": 2026,
+      "trade_date": "2026-02-05",
+      "players": [
+        "Jonathan Kuminga",
+        "Buddy Hield",
+        "Kristaps Porziņģis"
+      ],
+      "reason": "Ranked 4 of 6 in 2025-26, with 30.6 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2025040",
+      "season": 2026,
+      "trade_date": "2026-02-05",
+      "players": [
+        "Ivica Zubac",
+        "Kobe Brown",
+        "Isaiah Jackson",
+        "Bennedict Mathurin"
+      ],
+      "reason": "Two first-round picks and a second-round pick went to the LA Clippers."
+    },
+    {
+      "deal_id": "2025041",
+      "season": 2026,
+      "trade_date": "2026-02-05",
+      "players": [
+        "Gabe Vincent",
+        "Luke Kennard"
+      ],
+      "reason": "Ranked 5 of 6 in 2025-26, with 28.5 usual minutes a game moved."
+    },
+    {
+      "deal_id": "2025044",
+      "season": 2026,
+      "trade_date": "2026-02-05",
+      "players": [
+        "Dalen Terry",
+        "Jose Alvarado"
+      ],
+      "reason": "A traded player was not on the team that sent him that morning."
+    }
+  ]
+}

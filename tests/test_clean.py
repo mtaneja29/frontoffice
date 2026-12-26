@@ -47,6 +47,11 @@ def test_reworked_deal_marks_only_the_first_listing():
     assert cleaned["is_superseded"].to_dict() == {"52": True, "53": False, "54": False}
 
 
+def test_voided_deal_is_marked_though_nothing_replaced_it():
+    rows = [movement("Trade", "2025-02-06", NETS, 5, sender=ROCKETS, group="Trade 2024038")]
+    assert clean_transactions(pd.DataFrame(rows))["is_superseded"].all()
+
+
 def test_position_falls_back_to_the_transaction_text():
     rosters = pd.DataFrame({"season": [2020, 2021], "player_id": [1, 1], "position": ["G", "G-F"]})
     # Both signings fall in the 2020-21 season.

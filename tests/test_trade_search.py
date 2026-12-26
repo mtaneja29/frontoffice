@@ -32,6 +32,7 @@ def small_market(seed: int = 0) -> TradeMarket:
             "value": np.repeat([16.0, 13.0, 9.0], count) + rng.normal(0, 2, 3 * count),
             "price": rng.choice([4, 10, 20], 3 * count),
             "second_price": rng.choice([10, 20], 3 * count),
+            "played_lately": True,
         },
         index=range(100, 100 + 3 * count),
     )
@@ -48,6 +49,15 @@ def every_trade(market: TradeMarket, team_id: int) -> list[Trade]:
                 for gets in combinations(market.tradable(partner), size):
                     trades.append(Trade(partner, sends, gets))
     return trades
+
+
+def test_players_out_for_long_are_never_offered():
+    players = small_market().players
+    # Team 1's best starter is kept anyway, so eight are left. Hurting one of them leaves seven.
+    hurt = small_market().tradable(1)[0]
+    market = TradeMarket(players.assign(played_lately=players.index != hurt), replacement=6.0)
+    assert hurt not in market.tradable(1)
+    assert len(market.tradable(1)) == 7
 
 
 @pytest.mark.parametrize(("seed", "team_id"), [(0, 1), (0, 2)])
@@ -106,6 +116,7 @@ def test_strength_by_hand():
             "value": [20.0] * 5 + [10.0] * 5,
             "price": 1,
             "second_price": 1,
+            "played_lately": True,
         },
         index=range(10),
     )

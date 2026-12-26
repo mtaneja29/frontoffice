@@ -17,6 +17,8 @@ from model.trade_search import (
     search_randomly,
 )
 
+# Without injury news, a player absent for this long is assumed to be hurt and is not offered.
+LONG_ABSENCE = pd.Timedelta(days=30)
 RANDOM_TRIES = 10_000
 RANDOM_SEED = 1
 
@@ -35,7 +37,9 @@ def trade_market(
     """Put every rostered player who has appeared this season on the market."""
     weights = pd.Series(model.weights)[STATS]
     players = pool.playing_time.join(roster.set_index("player_id")["team_id"], how="inner")
+    last_played = snapshot.player_games.groupby("player_id")["game_date"].max()
     players = players.assign(
+        played_lately=last_played[players.index] > snapshot.as_of_date - LONG_ABSENCE,
         value=pool.rates @ weights,
         price=tier_prices(players["recent_minutes"]),
         second_price=tier_prices(last_season_totals(snapshot, players.index)),
