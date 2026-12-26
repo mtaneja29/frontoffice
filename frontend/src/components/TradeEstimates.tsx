@@ -46,8 +46,17 @@ export function TradeEstimates({ report }: { report: ModelReport }) {
         <strong>
           {strictest.label}, {formatSeasons(strictest.check.seasons)}.
         </strong>{" "}
-        {slopeInWords(strictest.check)} That is an average. The last column below shows how often single trades went the predicted way.
+        {slopeInWords(strictest.check)}
       </p>
+      {report.final_test && report.final_test.trade_check.low <= 0 && (
+        <p className="section-intro">
+          In earlier seasons, some of them used to build the model, results had moved with the estimates. After seeing
+          the final test we looked for reasons, such as injuries, later trades and teams losing on purpose, and none
+          fully explains it. Wrong guesses about who would play are part of it, but even allowing for who really played,
+          results still moved against the estimates. The test does not show
+          that the estimates reliably point the wrong way, only that they had no value in these seasons.
+        </p>
+      )}
       <div className="score-table report-block">
         <figure className="panel">
           <figcaption>Real change for each point predicted, with its 90% range</figcaption>

@@ -24,6 +24,13 @@ const ROW_HEIGHT = 30;
 const LABEL_HEIGHT = 18;
 const TOP = 22;
 
+/** Keeps a label near either edge from running outside the chart. */
+function anchorAt(value: number, min: number, max: number): "start" | "middle" | "end" {
+  const along = percentAlong(value, min, max);
+  if (along < 20) return "start";
+  return along > 80 ? "end" : "middle";
+}
+
 export function DotInterval({ rows, min, max, step = 5, marker, labelDecimals, description }: Props) {
   const x = (value: number) => `${percentAlong(value, min, max)}%`;
   const labelHeight = labelDecimals === undefined ? 0 : LABEL_HEIGHT;
@@ -42,7 +49,7 @@ export function DotInterval({ rows, min, max, step = 5, marker, labelDecimals, d
       {marker && (
         <g>
           <line className="chart-marker" x1={x(marker.value)} x2={x(marker.value)} y1={TOP - 4} y2={bottom} />
-          <text className="chart-label" x={x(marker.value)} y={12} textAnchor="middle">
+          <text className="chart-label" x={x(marker.value)} y={12} textAnchor={anchorAt(marker.value, min, max)}>
             {marker.label}
           </text>
         </g>

@@ -115,3 +115,15 @@ def test_more_than_one_first_round_pick_fails(league, monkeypatch, first_round_p
     monkeypatch.setitem(choose_trades.REPORTED_PICKS, "d1", (first_round_picks, "Picks."))
     problem = first_problem(league, deal_d1(league), NAMES, PLACES)
     assert (problem == "Picks.") == is_left_out
+
+
+def test_the_deals_that_moved_the_most_minutes_are_kept(league, monkeypatch):
+    # Cam has not played and Dee plays little, so their swap moves fewer minutes than d1.
+    small = deal_d1(league).iloc[:2].assign(player_id=[CAM, DEE], deal_id="d0")
+    league = replace(league, transactions=pd.concat([small, league.transactions]))
+    monkeypatch.setattr(choose_trades, "TRADES_PER_SEASON", 1)
+    monkeypatch.setattr(choose_trades, "first_problem", lambda *facts: None)
+    chosen, left_out, considered = choose_trades.choose_season(league, 2023, NAMES, PLACES)
+    assert [deal["deal_id"] for deal in chosen] == ["d1"]
+    assert [deal["deal_id"] for deal in left_out] == ["d0"]
+    assert considered == 2

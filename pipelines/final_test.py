@@ -204,8 +204,8 @@ def save_or_compare(result: dict, path: Path) -> list[str]:
             file.write(text)
         return []
     saved, again = json.loads(path.read_text(encoding="utf-8")), json.loads(text)
-    # A later commit may differ, as long as it gives the same numbers.
-    parts = sorted((set(saved) | set(again)) - {"frozen_commit"})
+    # A later commit may differ, and so may the line endings in files written on another system.
+    parts = sorted((set(saved) | set(again)) - {"frozen_commit", "data_sha256"})
     return [part for part in parts if saved.get(part) != again.get(part)]
 
 

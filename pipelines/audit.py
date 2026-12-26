@@ -39,8 +39,7 @@ AUDITS_DIR = Path("frontend/public/data/audits")
 DEVELOPMENT_DEAL_ID = "2022093"
 DEVELOPMENT_TITLE = "Kyrie Irving to Dallas"
 DEVELOPMENT_NOTES = [
-    "Trades made after this one are left out of every version. One of them sent Kevin Durant from "
-    "Brooklyn to Phoenix three days later, so Brooklyn's real finish is not a fair test here.",
+    "One of Brooklyn's later trades sent Kevin Durant to Phoenix, three days after this one.",
     "The curve that turns a scoring margin into a win chance was fitted on this same season, "
     "so treat this trade as a worked example and not as a test of the model.",
 ]
@@ -54,7 +53,7 @@ PUBLISHING_SEED = 20230207
 # wins and count as inside, so the real share is a little higher.
 RANGE_PERCENTILES = (10, 90)
 RATING_PERCENTILES = (5, 95)
-SEARCH_WORKERS = 4
+SEARCH_WORKERS = 8
 # A traded regular who missed more games than this share allows gets a note on the page.
 OFTEN_ABSENT = 0.6
 
@@ -124,6 +123,15 @@ def make_draws(seed: int, setup: SeasonSetup) -> Draws:
         drift=strength_drift(seed, SIMULATED_SEASONS, len(setup.team_ids)),
         playoffs=playoff_draws(seed, SIMULATED_SEASONS, len(setup.team_ids)),
     )
+
+
+def adjustments_before(
+    season: int, as_of_date: pd.Timestamp, model: MarginModel
+) -> dict[int, float]:
+    """Return how far each team has beaten expectations, from games before a date only."""
+    games = read_season_features(season)
+    earlier = games[games["game_date"] < as_of_date]
+    return running_adjustments(earlier, model_margins(model, earlier))[1]
 
 
 def lineups_by_team(pool: PlayerPool, roster: pd.DataFrame) -> dict[int, pd.Series]:
@@ -329,9 +337,7 @@ def prepare_trade(
     team_ids = [int(team_id) for team_id in sorted(roster["team_id"].unique())]
 
     # Every saved row was built from what was known on its own morning.
-    earlier = read_season_features(season)
-    earlier = earlier[earlier["game_date"] < trade_date]
-    _, adjustments = running_adjustments(earlier, model_margins(model, earlier))
+    adjustments = adjustments_before(season, trade_date, model)
 
     versions = {
         "no_trade": build_version(pool, roster, model, adjustments),
@@ -406,6 +412,12 @@ def choose_alternative(
     return chosen
 
 
+def games_left(fixtures: pd.DataFrame, team_id: int) -> int:
+    """Count a team's remaining games."""
+    is_playing = (fixtures["home_team_id"] == team_id) | (fixtures["away_team_id"] == team_id)
+    return int(is_playing.sum())
+
+
 def describe_team(
     league: League,
     morning: TradeMorning,
@@ -421,12 +433,11 @@ def describe_team(
     lineups = {kind: version.lineups[team_id] for kind, version in versions.items()}
     usual_minutes = pool.playing_time["recent_minutes"] * pool.playing_time["availability"]
     ratings = rate_players(pool.rates, model.weights, usual_minutes)
-    is_playing = (fixtures["home_team_id"] == team_id) | (fixtures["away_team_id"] == team_id)
     return {
         "abbreviation": morning.teams.at[team_id, "abbreviation"],
         "name": morning.teams.at[team_id, "name"],
         "wins_before": int(setup.wins_so_far[index]),
-        "games_left": int(is_playing.sum()),
+        "games_left": games_left(fixtures, team_id),
         "real_wins": season_wins(league, morning.season, team_id),
         "later_trades": later_trades(
             league.transactions,
@@ -503,12 +514,12 @@ def describe_trade(
 
 
 def fitness_note(name: str, playing: pd.Series) -> str | None:
-    """Say when a traded player counts for far less than he plays when fit."""
+    """Say when a traded regular counts for little because he has missed many games."""
     if playing["recent_minutes"] < STARTER_MINUTES or playing["availability"] >= OFTEN_ABSENT:
         return None
     return (
         f"{name} had played only {playing['availability']:.0%} of his team's games, so he counts "
-        "for far fewer minutes than when fit. The model does not know when a player will return."
+        "for fewer minutes than when he plays. The model does not know when a player will return."
     )
 
 

@@ -1,24 +1,32 @@
 """Tests that the versions of a season differ only because of the trade, and what gets audited."""
 
 import json
+from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from model.as_of import League
+from model.as_of import League, as_of
 from model.player_value import STATS
-from model.team_strength import MarginModel, PlayerPool
+from model.team_strength import MarginModel, PlayerPool, player_pool
 from model.trade_search import Trade
 from model.win_prob import WinCurve
-from pipelines import audit
-from pipelines.alternatives import last_season_totals
+from pipelines import audit, features
+from pipelines.alternatives import SearchResult, last_season_totals, trade_market
 from pipelines.audit import (
     CHOOSING_SEED,
     PUBLISHING_SEED,
     SeasonSetup,
+    Version,
+    adjustments_before,
+    audit_deal,
     check_season_is_open,
+    choose_alternative,
+    fitness_note,
     fixture_margins,
+    games_left,
     in_index_order,
     index_entry,
     later_trades,
@@ -35,6 +43,7 @@ from pipelines.features import (
     TRAIN_SEASONS,
     VALIDATION_SEASON,
 )
+from tests.conftest import BEN, DEE
 
 BOX_SCORE = ["fgm", "fga", "fg3m", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]
 TRADE_DATE = pd.Timestamp("2023-02-06")
@@ -255,3 +264,109 @@ def test_saved_files_never_hold_nan(tmp_path):
         write_json(tmp_path / "audit.json", {"rating": float("nan")})
     write_json(tmp_path / "audit.json", {"name": "Dončić"})
     assert json.loads((tmp_path / "audit.json").read_text(encoding="utf-8")) == {"name": "Dončić"}
+
+
+def test_results_on_or_after_the_date_never_reach_the_adjustments(monkeypatch):
+    games = pd.DataFrame(0.0, index=range(3), columns=STATS)
+    games["season"], games["home_team_id"], games["away_team_id"] = 2023, HAWKS, BULLS
+    games["game_date"] = pd.to_datetime(["2023-02-01", "2023-02-06", "2023-02-07"])
+    games["margin"] = [12.0, 5.0, 5.0]
+    monkeypatch.setattr(audit, "read_season_features", lambda season: games)
+    model = MarginModel(2.0, dict.fromkeys(STATS, 0.0))
+    before = adjustments_before(2023, TRADE_DATE, model)
+    games.loc[1:, "margin"] = 500.0
+    assert adjustments_before(2023, TRADE_DATE, model) == before
+    # The one earlier game beat expectations by ten, so it must count.
+    assert before[HAWKS] > 0 > before[BULLS]
+
+
+def test_drift_moves_a_team_only_in_its_own_season():
+    setup = league_setup()
+    draws = make_draws(1, setup)
+    drift = np.zeros_like(draws.drift)
+    # Team 2 hosts its one game and team 12 is its visitor. Both columns are tried.
+    drift[0, 1], drift[1, 1], drift[2, 11] = 500, -500, 500
+    seasons = simulate_version(setup, setup.no_trade_strength, replace(draws, drift=drift))
+    assert seasons.wins[:3, 1].tolist() == [31, 30, 30]
+    assert seasons.wins[:3, 11].tolist() == [30, 31, 31]
+    assert seasons.odds.won_title[0, 1] and seasons.odds.won_title[2, 11]
+
+
+def test_the_finalist_with_the_most_wins_is_chosen(monkeypatch):
+    setup = league_setup()
+    weak, strong, middling = (Trade(partner, (1,), (2,)) for partner in (3, 4, 5))
+    gain = {weak: 1.0, strong: 9.0, middling: 5.0}
+    monkeypatch.setattr(audit, "roster_after", lambda roster, team_id, trade: trade)
+    monkeypatch.setattr(
+        audit,
+        "build_version",
+        lambda pool, trade, model, adjustments: Version(
+            {}, setup.no_trade_strength | {2: 50.0 + gain[trade]}
+        ),
+    )
+    morning = SimpleNamespace(setup=setup, pool=None, roster=None, adjustments=None)
+    finalists = [weak, strong, middling]
+    chosen, version = choose_alternative(morning, 2, finalists, make_draws(1, setup))
+    assert chosen == strong
+    assert version.strength[2] == 59.0
+    assert choose_alternative(morning, 2, [], make_draws(1, setup)) is None
+
+
+def test_the_alternative_is_chosen_and_published_on_different_draws(monkeypatch):
+    used = {"choosing": [], "publishing": []}
+    monkeypatch.setattr(audit, "make_draws", lambda seed, setup: seed)
+    monkeypatch.setattr(
+        audit, "simulate_version", lambda setup, strength, draws: used["publishing"].append(draws)
+    )
+
+    def choose(morning, team_id, finalists, draws):
+        used["choosing"].append(draws)
+        return Trade(3, (1,), (2,)), Version({}, {})
+
+    monkeypatch.setattr(audit, "choose_alternative", choose)
+    monkeypatch.setattr(audit, "describe_trade", lambda *facts: {})
+    monkeypatch.setattr(audit, "describe_team", lambda *facts: {})
+    deal = pd.DataFrame({"deal_id": ["d1"], "player_id": [1]})
+    morning = SimpleNamespace(
+        setup=league_setup(),
+        versions={"no_trade": Version({}, {}), "actual": Version({}, {})},
+        deal=deal,
+        season=2023,
+        market=None,
+        teams=None,
+        details=None,
+    )
+    audit_deal(None, morning, {2: SearchResult([], {})}, None)
+    assert used == {"choosing": [CHOOSING_SEED], "publishing": [PUBLISHING_SEED] * 3}
+
+
+def test_only_regulars_who_missed_many_games_get_a_note():
+    def note(minutes: float, availability: float) -> str | None:
+        playing = pd.Series({"recent_minutes": minutes, "availability": availability})
+        return fitness_note("Ann", playing)
+
+    assert "only 26%" in note(28, 0.26)
+    assert note(28, 0.9) is None
+    assert note(12, 0.26) is None
+
+
+def test_games_left_counts_home_and_away():
+    fixtures = pd.DataFrame({"home_team_id": [1, 2, 3], "away_team_id": [2, 3, 1]})
+    assert games_left(fixtures, 1) == 2
+    assert games_left(fixtures.iloc[:1], 3) == 0
+
+
+def test_a_player_out_for_30_days_is_not_offered(league):
+    snapshot = as_of(league, "2023-02-15")
+    roster = pd.DataFrame({"player_id": [BEN, DEE], "team_id": [HAWKS, BULLS]})
+    model = MarginModel(0.0, dict.fromkeys(STATS, 1.0))
+    market = trade_market(snapshot, player_pool(snapshot), roster, model)
+    # Ben last played on 20 January, 26 days before. Dee last played on the 10th, 36 days before.
+    assert market.players["played_lately"].to_dict() == {BEN: True, DEE: False}
+
+
+def test_each_season_is_read_from_its_own_file(monkeypatch):
+    monkeypatch.setattr(features, "read_features", lambda: pd.DataFrame({"season": [2022, 2023]}))
+    monkeypatch.setattr(features, "read_test_features", lambda: pd.DataFrame({"season": [2024]}))
+    assert features.read_season_features(2023)["season"].tolist() == [2023]
+    assert features.read_season_features(2024)["season"].tolist() == [2024]

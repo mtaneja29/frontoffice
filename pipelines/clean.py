@@ -17,8 +17,8 @@ EAST = ["ATL", "BKN", "BOS", "CHA", "CHI", "CLE", "DET", "IND", "MIA", "MIL", "N
 EAST += ["PHI", "TOR", "WAS"]
 POSITION_LETTER = {"guard": "G", "forward": "F", "center": "C"}
 SUPERSEDED_WITHIN_DAYS = 10
-# Cancelled two days later over a failed physical, which the trade file never records.
-VOIDED_DEALS = ["2024038"]  # Mark Williams to the Lakers, February 2025
+# The trade file keeps deals that were cancelled afterwards.
+VOIDED_DEALS = {"2024038": "Voided two days later, after Mark Williams did not pass his physical."}
 
 
 def read_seasons(release: str) -> pd.DataFrame:

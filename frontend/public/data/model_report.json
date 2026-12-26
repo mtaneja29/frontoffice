@@ -239,5 +239,250 @@
    ]
   }
  ],
- "final_test": null
+ "final_test": {
+  "seasons": [
+   2024,
+   2025,
+   2026
+  ],
+  "games": 3023,
+  "calibration_table": [
+   {
+    "games": 378,
+    "predicted": 0.244,
+    "won": 0.198
+   },
+   {
+    "games": 378,
+    "predicted": 0.38,
+    "won": 0.365
+   },
+   {
+    "games": 378,
+    "predicted": 0.472,
+    "won": 0.394
+   },
+   {
+    "games": 378,
+    "predicted": 0.549,
+    "won": 0.548
+   },
+   {
+    "games": 378,
+    "predicted": 0.618,
+    "won": 0.585
+   },
+   {
+    "games": 378,
+    "predicted": 0.688,
+    "won": 0.643
+   },
+   {
+    "games": 378,
+    "predicted": 0.766,
+    "won": 0.738
+   },
+   {
+    "games": 377,
+    "predicted": 0.86,
+    "won": 0.859
+   }
+  ],
+  "range_check": [
+   {
+    "days_from_deadline": -30,
+    "team_seasons": 90,
+    "inside": 76,
+    "share": 0.844,
+    "expected_share": 0.835,
+    "seasons": [
+     2024,
+     2025,
+     2026
+    ]
+   },
+   {
+    "days_from_deadline": 1,
+    "team_seasons": 90,
+    "inside": 70,
+    "share": 0.778,
+    "expected_share": 0.846,
+    "seasons": [
+     2024,
+     2025,
+     2026
+    ]
+   }
+  ],
+  "trade_check": {
+   "seasons": [
+    2024,
+    2025,
+    2026
+   ],
+   "team_trades": 152,
+   "team_seasons": 75,
+   "right_direction": 0.41,
+   "slope": -0.8,
+   "low": -1.69,
+   "high": -0.0
+  },
+  "models": [
+   {
+    "name": "ridge",
+    "log_loss": 0.6057,
+    "brier": 0.2093,
+    "accuracy": 0.6735,
+    "log_loss_above_chosen": {
+     "mean": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    },
+    "by_season": {
+     "2024": {
+      "games": 1010,
+      "log_loss": 0.6074,
+      "brier": 0.2105,
+      "accuracy": 0.6663
+     },
+     "2025": {
+      "games": 1005,
+      "log_loss": 0.6127,
+      "brier": 0.2125,
+      "accuracy": 0.6597
+     },
+     "2026": {
+      "games": 1008,
+      "log_loss": 0.597,
+      "brier": 0.2048,
+      "accuracy": 0.6944
+     }
+    }
+   },
+   {
+    "name": "elo",
+    "log_loss": 0.6073,
+    "brier": 0.21,
+    "accuracy": 0.6712,
+    "log_loss_above_chosen": {
+     "mean": 0.0016,
+     "low": -0.0021,
+     "high": 0.0054
+    },
+    "by_season": {
+     "2024": {
+      "games": 1010,
+      "log_loss": 0.6097,
+      "brier": 0.2116,
+      "accuracy": 0.6614
+     },
+     "2025": {
+      "games": 1005,
+      "log_loss": 0.6112,
+      "brier": 0.2119,
+      "accuracy": 0.6597
+     },
+     "2026": {
+      "games": 1008,
+      "log_loss": 0.6011,
+      "brier": 0.2067,
+      "accuracy": 0.6925
+     }
+    }
+   },
+   {
+    "name": "game_score",
+    "log_loss": 0.6061,
+    "brier": 0.2094,
+    "accuracy": 0.6735,
+    "log_loss_above_chosen": {
+     "mean": 0.0004,
+     "low": -0.0015,
+     "high": 0.0024
+    },
+    "by_season": {
+     "2024": {
+      "games": 1010,
+      "log_loss": 0.6093,
+      "brier": 0.2111,
+      "accuracy": 0.6683
+     },
+     "2025": {
+      "games": 1005,
+      "log_loss": 0.6133,
+      "brier": 0.2126,
+      "accuracy": 0.6607
+     },
+     "2026": {
+      "games": 1008,
+      "log_loss": 0.5958,
+      "brier": 0.2046,
+      "accuracy": 0.6915
+     }
+    }
+   },
+   {
+    "name": "xgboost",
+    "log_loss": 0.6055,
+    "brier": 0.2091,
+    "accuracy": 0.6745,
+    "log_loss_above_chosen": {
+     "mean": -0.0002,
+     "low": -0.0027,
+     "high": 0.0023
+    },
+    "by_season": {
+     "2024": {
+      "games": 1010,
+      "log_loss": 0.61,
+      "brier": 0.2113,
+      "accuracy": 0.6693
+     },
+     "2025": {
+      "games": 1005,
+      "log_loss": 0.6103,
+      "brier": 0.2114,
+      "accuracy": 0.6617
+     },
+     "2026": {
+      "games": 1008,
+      "log_loss": 0.5962,
+      "brier": 0.2045,
+      "accuracy": 0.6925
+     }
+    }
+   },
+   {
+    "name": "home_team_only",
+    "log_loss": 0.6923,
+    "brier": 0.2495,
+    "accuracy": 0.5412,
+    "log_loss_above_chosen": {
+     "mean": 0.0866,
+     "low": 0.0743,
+     "high": 0.0992
+    },
+    "by_season": {
+     "2024": {
+      "games": 1010,
+      "log_loss": 0.6918,
+      "brier": 0.2493,
+      "accuracy": 0.5426
+     },
+     "2025": {
+      "games": 1005,
+      "log_loss": 0.6956,
+      "brier": 0.2512,
+      "accuracy": 0.5303
+     },
+     "2026": {
+      "games": 1008,
+      "log_loss": 0.6894,
+      "brier": 0.2481,
+      "accuracy": 0.5506
+     }
+    }
+   }
+  ]
+ }
 }

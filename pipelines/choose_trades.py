@@ -9,6 +9,7 @@ import pandas as pd
 from model.as_of import League, Snapshot, as_of
 from model.minutes import playing_time
 from model.rosters import apply_deal, roster_on
+from pipelines.clean import VOIDED_DEALS
 from pipelines.features import TEST_SEASONS
 from pipelines.league import load_league, read_table
 from pipelines.roster_check import DEADLINES, LATER_DAYS
@@ -29,9 +30,6 @@ RULES = [
     "From the trades left, the three in each season that moved the most usual minutes. A player's "
     "usual minutes are his average over his last 10 games times the share of games he has played.",
 ]
-
-# The trade file keeps deals that were cancelled afterwards.
-VOIDED = {"2024038": "Voided two days later, after Mark Williams did not pass his physical."}
 
 # The trade file never says how many picks a draft row covers, so the terms of every trade that
 # ranked high enough were checked in at least two news or team reports. Each entry holds the number
@@ -128,8 +126,8 @@ def first_problem(
 ) -> str | None:
     """Return the first rule before the ranking that a two-team swap fails, or None."""
     deal_id = deal["deal_id"].iloc[0]
-    if deal_id in VOIDED:
-        return VOIDED[deal_id]
+    if deal_id in VOIDED_DEALS:
+        return VOIDED_DEALS[deal_id]
     if deal["is_superseded"].any():
         return "Reworked and listed again as a later trade."
     draft_rows = int(deal["player_id"].isna().sum())

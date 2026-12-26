@@ -150,12 +150,12 @@ function RangeResults({ report }: { report: Report }) {
 function ReportSections({ report }: { report: Report }) {
   return (
     <>
-      <FinalResults test={report.final_test} />
       <HowToRead />
+      <FinalResults test={report.final_test} />
+      <TradeEstimates report={report} />
       <ValidationResults report={report} />
       <Calibration report={report} />
       <RangeResults report={report} />
-      <TradeEstimates report={report} />
       <EventValues report={report} />
     </>
   );

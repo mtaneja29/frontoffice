@@ -96,9 +96,14 @@ export function startInWords(check: RangeCheck): string {
 }
 
 export function slopeInWords(check: TradeCheck): string {
-  if (check.high < 0) return "Results moved the opposite way to the estimates.";
+  const cases = `Across ${check.team_trades} cases, `;
+  const direction = `The direction was right in ${asPercent(check.right_direction)} of them.`;
+  if (check.slope < 0) {
+    const size = Math.abs(check.slope).toFixed(2);
+    return `The estimates did not come true. ${cases}results moved ${size} points the opposite way for each point predicted. ${direction}`;
+  }
   if (check.low <= 0) {
-    return "The range includes zero, so these trades alone do not show that the estimates come true.";
+    return `${cases}the range includes zero, so these trades do not show that the estimates come true. ${direction}`;
   }
   if (check.high < 1) return "Results moved the way the estimates said, but by less.";
   if (check.low > 1) return "Results moved the way the estimates said, and by more.";

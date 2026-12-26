@@ -1,0 +1,1379 @@
+{
+ "title": "CJ McCollum for Trae Young",
+ "notes": [
+  "Corey Kispert had played only 53% of his team's games, so he counts for fewer minutes than when he plays. The model does not know when a player will return.",
+  "Trae Young had played only 26% of his team's games, so he counts for fewer minutes than when he plays. The model does not know when a player will return."
+ ],
+ "is_development": false,
+ "deal_id": "2025019",
+ "season": 2026,
+ "trade_date": "2026-01-09",
+ "simulated_seasons": 10000,
+ "includes_draft_picks": false,
+ "teams": [
+  {
+   "abbreviation": "ATL",
+   "name": "Atlanta Hawks",
+   "wins_before": 18,
+   "games_left": 43,
+   "real_wins": 46,
+   "later_trades": 4,
+   "scenarios": [
+    {
+     "kind": "no_trade",
+     "mean_wins": 41.7,
+     "low_wins": 36,
+     "high_wins": 48,
+     "win_totals": [
+      {
+       "wins": 23,
+       "share": 0.0001
+      },
+      {
+       "wins": 26,
+       "share": 0.0004
+      },
+      {
+       "wins": 27,
+       "share": 0.0002
+      },
+      {
+       "wins": 28,
+       "share": 0.0008
+      },
+      {
+       "wins": 29,
+       "share": 0.002
+      },
+      {
+       "wins": 30,
+       "share": 0.0032
+      },
+      {
+       "wins": 31,
+       "share": 0.0076
+      },
+      {
+       "wins": 32,
+       "share": 0.0119
+      },
+      {
+       "wins": 33,
+       "share": 0.0157
+      },
+      {
+       "wins": 34,
+       "share": 0.0217
+      },
+      {
+       "wins": 35,
+       "share": 0.0297
+      },
+      {
+       "wins": 36,
+       "share": 0.0391
+      },
+      {
+       "wins": 37,
+       "share": 0.0521
+      },
+      {
+       "wins": 38,
+       "share": 0.0576
+      },
+      {
+       "wins": 39,
+       "share": 0.0753
+      },
+      {
+       "wins": 40,
+       "share": 0.0763
+      },
+      {
+       "wins": 41,
+       "share": 0.0813
+      },
+      {
+       "wins": 42,
+       "share": 0.082
+      },
+      {
+       "wins": 43,
+       "share": 0.0885
+      },
+      {
+       "wins": 44,
+       "share": 0.0802
+      },
+      {
+       "wins": 45,
+       "share": 0.0661
+      },
+      {
+       "wins": 46,
+       "share": 0.0563
+      },
+      {
+       "wins": 47,
+       "share": 0.0463
+      },
+      {
+       "wins": 48,
+       "share": 0.0332
+      },
+      {
+       "wins": 49,
+       "share": 0.0293
+      },
+      {
+       "wins": 50,
+       "share": 0.0184
+      },
+      {
+       "wins": 51,
+       "share": 0.0103
+      },
+      {
+       "wins": 52,
+       "share": 0.0067
+      },
+      {
+       "wins": 53,
+       "share": 0.0031
+      },
+      {
+       "wins": 54,
+       "share": 0.0027
+      },
+      {
+       "wins": 55,
+       "share": 0.0014
+      },
+      {
+       "wins": 56,
+       "share": 0.0003
+      },
+      {
+       "wins": 57,
+       "share": 0.0002
+      }
+     ],
+     "playoff_chance": 0.637,
+     "title_chance": 0.012,
+     "wins_change": 0.0,
+     "wins_change_error": 0.0,
+     "points_change": 0.0,
+     "points_change_low": 0.0,
+     "points_change_high": 0.0
+    },
+    {
+     "kind": "actual",
+     "mean_wins": 40.6,
+     "low_wins": 35,
+     "high_wins": 47,
+     "win_totals": [
+      {
+       "wins": 20,
+       "share": 0.0001
+      },
+      {
+       "wins": 25,
+       "share": 0.0003
+      },
+      {
+       "wins": 26,
+       "share": 0.0005
+      },
+      {
+       "wins": 27,
+       "share": 0.0006
+      },
+      {
+       "wins": 28,
+       "share": 0.0024
+      },
+      {
+       "wins": 29,
+       "share": 0.0035
+      },
+      {
+       "wins": 30,
+       "share": 0.0071
+      },
+      {
+       "wins": 31,
+       "share": 0.0117
+      },
+      {
+       "wins": 32,
+       "share": 0.0169
+      },
+      {
+       "wins": 33,
+       "share": 0.0246
+      },
+      {
+       "wins": 34,
+       "share": 0.0303
+      },
+      {
+       "wins": 35,
+       "share": 0.0418
+      },
+      {
+       "wins": 36,
+       "share": 0.0531
+      },
+      {
+       "wins": 37,
+       "share": 0.0611
+      },
+      {
+       "wins": 38,
+       "share": 0.0708
+      },
+      {
+       "wins": 39,
+       "share": 0.0807
+      },
+      {
+       "wins": 40,
+       "share": 0.081
+      },
+      {
+       "wins": 41,
+       "share": 0.0857
+      },
+      {
+       "wins": 42,
+       "share": 0.0841
+      },
+      {
+       "wins": 43,
+       "share": 0.0762
+      },
+      {
+       "wins": 44,
+       "share": 0.0634
+      },
+      {
+       "wins": 45,
+       "share": 0.0552
+      },
+      {
+       "wins": 46,
+       "share": 0.0448
+      },
+      {
+       "wins": 47,
+       "share": 0.0336
+      },
+      {
+       "wins": 48,
+       "share": 0.0256
+      },
+      {
+       "wins": 49,
+       "share": 0.0195
+      },
+      {
+       "wins": 50,
+       "share": 0.0102
+      },
+      {
+       "wins": 51,
+       "share": 0.0066
+      },
+      {
+       "wins": 52,
+       "share": 0.0039
+      },
+      {
+       "wins": 53,
+       "share": 0.0024
+      },
+      {
+       "wins": 54,
+       "share": 0.0013
+      },
+      {
+       "wins": 55,
+       "share": 0.0006
+      },
+      {
+       "wins": 56,
+       "share": 0.0004
+      }
+     ],
+     "playoff_chance": 0.553,
+     "title_chance": 0.007,
+     "wins_change": -1.11,
+     "wins_change_error": 0.01,
+     "points_change": -0.96,
+     "points_change_low": -1.4,
+     "points_change_high": -0.48
+    },
+    {
+     "kind": "alternative",
+     "mean_wins": 41.8,
+     "low_wins": 36,
+     "high_wins": 48,
+     "win_totals": [
+      {
+       "wins": 23,
+       "share": 0.0001
+      },
+      {
+       "wins": 26,
+       "share": 0.0003
+      },
+      {
+       "wins": 27,
+       "share": 0.0001
+      },
+      {
+       "wins": 28,
+       "share": 0.0009
+      },
+      {
+       "wins": 29,
+       "share": 0.0019
+      },
+      {
+       "wins": 30,
+       "share": 0.0032
+      },
+      {
+       "wins": 31,
+       "share": 0.0073
+      },
+      {
+       "wins": 32,
+       "share": 0.011
+      },
+      {
+       "wins": 33,
+       "share": 0.0153
+      },
+      {
+       "wins": 34,
+       "share": 0.0213
+      },
+      {
+       "wins": 35,
+       "share": 0.0289
+      },
+      {
+       "wins": 36,
+       "share": 0.0382
+      },
+      {
+       "wins": 37,
+       "share": 0.0507
+      },
+      {
+       "wins": 38,
+       "share": 0.0574
+      },
+      {
+       "wins": 39,
+       "share": 0.073
+      },
+      {
+       "wins": 40,
+       "share": 0.0768
+      },
+      {
+       "wins": 41,
+       "share": 0.081
+      },
+      {
+       "wins": 42,
+       "share": 0.0831
+      },
+      {
+       "wins": 43,
+       "share": 0.0877
+      },
+      {
+       "wins": 44,
+       "share": 0.081
+      },
+      {
+       "wins": 45,
+       "share": 0.0675
+      },
+      {
+       "wins": 46,
+       "share": 0.0572
+      },
+      {
+       "wins": 47,
+       "share": 0.0462
+      },
+      {
+       "wins": 48,
+       "share": 0.0342
+      },
+      {
+       "wins": 49,
+       "share": 0.0304
+      },
+      {
+       "wins": 50,
+       "share": 0.0189
+      },
+      {
+       "wins": 51,
+       "share": 0.0113
+      },
+      {
+       "wins": 52,
+       "share": 0.0071
+      },
+      {
+       "wins": 53,
+       "share": 0.003
+      },
+      {
+       "wins": 54,
+       "share": 0.0026
+      },
+      {
+       "wins": 55,
+       "share": 0.0019
+      },
+      {
+       "wins": 56,
+       "share": 0.0003
+      },
+      {
+       "wins": 57,
+       "share": 0.0002
+      }
+     ],
+     "playoff_chance": 0.641,
+     "title_chance": 0.012,
+     "wins_change": 0.09,
+     "wins_change_error": 0.003,
+     "points_change": 0.08,
+     "points_change_low": -0.46,
+     "points_change_high": 0.65
+    }
+   ],
+   "players": [
+    {
+     "name": "Dyson Daniels",
+     "position": "G",
+     "rating": 0.1,
+     "minutes": {
+      "no_trade": 33.9,
+      "actual": 29.6,
+      "alternative": 34.2
+     }
+    },
+    {
+     "name": "Jalen Johnson",
+     "position": "F",
+     "rating": 2.5,
+     "minutes": {
+      "no_trade": 32.3,
+      "actual": 28.2,
+      "alternative": 32.6
+     }
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "position": "F-C",
+     "rating": 2.7,
+     "minutes": {
+      "no_trade": 31.7,
+      "actual": 27.7,
+      "alternative": 32.1
+     }
+    },
+    {
+     "name": "Nickeil Alexander-Walker",
+     "position": "G",
+     "rating": -0.8,
+     "minutes": {
+      "no_trade": 31.6,
+      "actual": 27.6,
+      "alternative": 31.9
+     }
+    },
+    {
+     "name": "CJ McCollum",
+     "position": "G",
+     "rating": -0.7,
+     "minutes": {
+      "no_trade": null,
+      "actual": 27.2,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Vít Krejčí",
+     "position": "G",
+     "rating": 0.5,
+     "minutes": {
+      "no_trade": 23.0,
+      "actual": 20.1,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Zaccharie Risacher",
+     "position": "F",
+     "rating": -1.4,
+     "minutes": {
+      "no_trade": 22.3,
+      "actual": 19.5,
+      "alternative": 22.6
+     }
+    },
+    {
+     "name": "Alex Sarr",
+     "position": "C",
+     "rating": 0.7,
+     "minutes": {
+      "no_trade": null,
+      "actual": null,
+      "alternative": 20.2
+     }
+    },
+    {
+     "name": "Luke Kennard",
+     "position": "G",
+     "rating": -0.1,
+     "minutes": {
+      "no_trade": 17.5,
+      "actual": 15.3,
+      "alternative": 17.6
+     }
+    },
+    {
+     "name": "Mouhamed Gueye",
+     "position": "F",
+     "rating": -0.3,
+     "minutes": {
+      "no_trade": 11.1,
+      "actual": 9.7,
+      "alternative": 11.2
+     }
+    },
+    {
+     "name": "Asa Newell",
+     "position": "F",
+     "rating": -0.9,
+     "minutes": {
+      "no_trade": 10.1,
+      "actual": 8.8,
+      "alternative": 10.2
+     }
+    },
+    {
+     "name": "Kristaps Porziņģis",
+     "position": "F-C",
+     "rating": 2.2,
+     "minutes": {
+      "no_trade": 9.9,
+      "actual": 8.7,
+      "alternative": 10.1
+     }
+    },
+    {
+     "name": "Corey Kispert",
+     "position": "F",
+     "rating": -1.3,
+     "minutes": {
+      "no_trade": null,
+      "actual": 9.3,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Trae Young",
+     "position": "G",
+     "rating": -0.0,
+     "minutes": {
+      "no_trade": 7.1,
+      "actual": null,
+      "alternative": 7.2
+     }
+    },
+    {
+     "name": "Keaton Wallace",
+     "position": "G",
+     "rating": -1.5,
+     "minutes": {
+      "no_trade": 5.7,
+      "actual": 5.0,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Jamir Watkins",
+     "position": "F",
+     "rating": -1.5,
+     "minutes": {
+      "no_trade": null,
+      "actual": null,
+      "alternative": 5.1
+     }
+    },
+    {
+     "name": "RayJ Dennis",
+     "position": "G",
+     "rating": -2.1,
+     "minutes": {
+      "no_trade": 2.3,
+      "actual": 2.0,
+      "alternative": 2.4
+     }
+    },
+    {
+     "name": "Anthony Gill",
+     "position": "F",
+     "rating": -1.5,
+     "minutes": {
+      "no_trade": null,
+      "actual": null,
+      "alternative": 2.2
+     }
+    },
+    {
+     "name": "Caleb Houstan",
+     "position": "G",
+     "rating": -1.6,
+     "minutes": {
+      "no_trade": 1.1,
+      "actual": 1.0,
+      "alternative": null
+     }
+    },
+    {
+     "name": "N'Faly Dante",
+     "position": "C",
+     "rating": -1.3,
+     "minutes": {
+      "no_trade": 0.4,
+      "actual": 0.4,
+      "alternative": 0.4
+     }
+    }
+   ],
+   "alternative": {
+    "partner": "Washington Wizards",
+    "sends": [
+     "Vít Krejčí",
+     "Keaton Wallace",
+     "Caleb Houstan"
+    ],
+    "gets": [
+     "Anthony Gill",
+     "Alex Sarr",
+     "Jamir Watkins"
+    ],
+    "partner_points_change": 0.01
+   },
+   "search_gains": {
+    "integer_program": 0.08,
+    "greedy": 0.0,
+    "random": 0.0
+   }
+  },
+  {
+   "abbreviation": "WAS",
+   "name": "Washington Wizards",
+   "wins_before": 10,
+   "games_left": 46,
+   "real_wins": 17,
+   "later_trades": 1,
+   "scenarios": [
+    {
+     "kind": "no_trade",
+     "mean_wins": 23.6,
+     "low_wins": 18,
+     "high_wins": 29,
+     "win_totals": [
+      {
+       "wins": 11,
+       "share": 0.0007
+      },
+      {
+       "wins": 12,
+       "share": 0.0005
+      },
+      {
+       "wins": 13,
+       "share": 0.0019
+      },
+      {
+       "wins": 14,
+       "share": 0.0053
+      },
+      {
+       "wins": 15,
+       "share": 0.0125
+      },
+      {
+       "wins": 16,
+       "share": 0.0236
+      },
+      {
+       "wins": 17,
+       "share": 0.0333
+      },
+      {
+       "wins": 18,
+       "share": 0.047
+      },
+      {
+       "wins": 19,
+       "share": 0.0595
+      },
+      {
+       "wins": 20,
+       "share": 0.0715
+      },
+      {
+       "wins": 21,
+       "share": 0.0819
+      },
+      {
+       "wins": 22,
+       "share": 0.0879
+      },
+      {
+       "wins": 23,
+       "share": 0.0861
+      },
+      {
+       "wins": 24,
+       "share": 0.0839
+      },
+      {
+       "wins": 25,
+       "share": 0.0775
+      },
+      {
+       "wins": 26,
+       "share": 0.0762
+      },
+      {
+       "wins": 27,
+       "share": 0.063
+      },
+      {
+       "wins": 28,
+       "share": 0.0502
+      },
+      {
+       "wins": 29,
+       "share": 0.0386
+      },
+      {
+       "wins": 30,
+       "share": 0.0281
+      },
+      {
+       "wins": 31,
+       "share": 0.0221
+      },
+      {
+       "wins": 32,
+       "share": 0.0175
+      },
+      {
+       "wins": 33,
+       "share": 0.0108
+      },
+      {
+       "wins": 34,
+       "share": 0.0067
+      },
+      {
+       "wins": 35,
+       "share": 0.0063
+      },
+      {
+       "wins": 36,
+       "share": 0.0034
+      },
+      {
+       "wins": 37,
+       "share": 0.0021
+      },
+      {
+       "wins": 38,
+       "share": 0.0009
+      },
+      {
+       "wins": 39,
+       "share": 0.0003
+      },
+      {
+       "wins": 40,
+       "share": 0.0002
+      },
+      {
+       "wins": 41,
+       "share": 0.0003
+      },
+      {
+       "wins": 42,
+       "share": 0.0001
+      },
+      {
+       "wins": 43,
+       "share": 0.0001
+      }
+     ],
+     "playoff_chance": 0.002,
+     "title_chance": 0.0,
+     "wins_change": 0.0,
+     "wins_change_error": 0.0,
+     "points_change": 0.0,
+     "points_change_low": 0.0,
+     "points_change_high": 0.0
+    },
+    {
+     "kind": "actual",
+     "mean_wins": 23.7,
+     "low_wins": 18,
+     "high_wins": 30,
+     "win_totals": [
+      {
+       "wins": 11,
+       "share": 0.0007
+      },
+      {
+       "wins": 12,
+       "share": 0.0005
+      },
+      {
+       "wins": 13,
+       "share": 0.0019
+      },
+      {
+       "wins": 14,
+       "share": 0.0052
+      },
+      {
+       "wins": 15,
+       "share": 0.0123
+      },
+      {
+       "wins": 16,
+       "share": 0.0236
+      },
+      {
+       "wins": 17,
+       "share": 0.0323
+      },
+      {
+       "wins": 18,
+       "share": 0.047
+      },
+      {
+       "wins": 19,
+       "share": 0.0586
+      },
+      {
+       "wins": 20,
+       "share": 0.0703
+      },
+      {
+       "wins": 21,
+       "share": 0.0809
+      },
+      {
+       "wins": 22,
+       "share": 0.0885
+      },
+      {
+       "wins": 23,
+       "share": 0.0855
+      },
+      {
+       "wins": 24,
+       "share": 0.0843
+      },
+      {
+       "wins": 25,
+       "share": 0.0768
+      },
+      {
+       "wins": 26,
+       "share": 0.0774
+      },
+      {
+       "wins": 27,
+       "share": 0.0623
+      },
+      {
+       "wins": 28,
+       "share": 0.0511
+      },
+      {
+       "wins": 29,
+       "share": 0.0397
+      },
+      {
+       "wins": 30,
+       "share": 0.0293
+      },
+      {
+       "wins": 31,
+       "share": 0.022
+      },
+      {
+       "wins": 32,
+       "share": 0.0174
+      },
+      {
+       "wins": 33,
+       "share": 0.0114
+      },
+      {
+       "wins": 34,
+       "share": 0.0068
+      },
+      {
+       "wins": 35,
+       "share": 0.0064
+      },
+      {
+       "wins": 36,
+       "share": 0.0034
+      },
+      {
+       "wins": 37,
+       "share": 0.0024
+      },
+      {
+       "wins": 38,
+       "share": 0.001
+      },
+      {
+       "wins": 39,
+       "share": 0.0003
+      },
+      {
+       "wins": 40,
+       "share": 0.0002
+      },
+      {
+       "wins": 41,
+       "share": 0.0003
+      },
+      {
+       "wins": 42,
+       "share": 0.0001
+      },
+      {
+       "wins": 43,
+       "share": 0.0001
+      }
+     ],
+     "playoff_chance": 0.002,
+     "title_chance": 0.0,
+     "wins_change": 0.05,
+     "wins_change_error": 0.002,
+     "points_change": 0.01,
+     "points_change_low": -0.48,
+     "points_change_high": 0.45
+    },
+    {
+     "kind": "alternative",
+     "mean_wins": 23.7,
+     "low_wins": 18,
+     "high_wins": 30,
+     "win_totals": [
+      {
+       "wins": 11,
+       "share": 0.0007
+      },
+      {
+       "wins": 12,
+       "share": 0.0004
+      },
+      {
+       "wins": 13,
+       "share": 0.0019
+      },
+      {
+       "wins": 14,
+       "share": 0.0048
+      },
+      {
+       "wins": 15,
+       "share": 0.0117
+      },
+      {
+       "wins": 16,
+       "share": 0.0222
+      },
+      {
+       "wins": 17,
+       "share": 0.0328
+      },
+      {
+       "wins": 18,
+       "share": 0.0448
+      },
+      {
+       "wins": 19,
+       "share": 0.0578
+      },
+      {
+       "wins": 20,
+       "share": 0.0709
+      },
+      {
+       "wins": 21,
+       "share": 0.08
+      },
+      {
+       "wins": 22,
+       "share": 0.0873
+      },
+      {
+       "wins": 23,
+       "share": 0.086
+      },
+      {
+       "wins": 24,
+       "share": 0.0835
+      },
+      {
+       "wins": 25,
+       "share": 0.0783
+      },
+      {
+       "wins": 26,
+       "share": 0.0777
+      },
+      {
+       "wins": 27,
+       "share": 0.0639
+      },
+      {
+       "wins": 28,
+       "share": 0.0514
+      },
+      {
+       "wins": 29,
+       "share": 0.0394
+      },
+      {
+       "wins": 30,
+       "share": 0.03
+      },
+      {
+       "wins": 31,
+       "share": 0.0222
+      },
+      {
+       "wins": 32,
+       "share": 0.0186
+      },
+      {
+       "wins": 33,
+       "share": 0.0124
+      },
+      {
+       "wins": 34,
+       "share": 0.0068
+      },
+      {
+       "wins": 35,
+       "share": 0.0067
+      },
+      {
+       "wins": 36,
+       "share": 0.0034
+      },
+      {
+       "wins": 37,
+       "share": 0.0022
+      },
+      {
+       "wins": 38,
+       "share": 0.0011
+      },
+      {
+       "wins": 39,
+       "share": 0.0004
+      },
+      {
+       "wins": 40,
+       "share": 0.0001
+      },
+      {
+       "wins": 41,
+       "share": 0.0004
+      },
+      {
+       "wins": 42,
+       "share": 0.0001
+      },
+      {
+       "wins": 43,
+       "share": 0.0001
+      }
+     ],
+     "playoff_chance": 0.003,
+     "title_chance": 0.0,
+     "wins_change": 0.12,
+     "wins_change_error": 0.003,
+     "points_change": 0.12,
+     "points_change_low": -0.84,
+     "points_change_high": 1.06
+    }
+   ],
+   "players": [
+    {
+     "name": "CJ McCollum",
+     "position": "G",
+     "rating": -0.7,
+     "minutes": {
+      "no_trade": 29.6,
+      "actual": null,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Bub Carrington",
+     "position": "G",
+     "rating": -3.3,
+     "minutes": {
+      "no_trade": 25.5,
+      "actual": 29.6,
+      "alternative": 25.2
+     }
+    },
+    {
+     "name": "Kyshawn George",
+     "position": "F",
+     "rating": -1.6,
+     "minutes": {
+      "no_trade": 23.2,
+      "actual": 26.9,
+      "alternative": 22.9
+     }
+    },
+    {
+     "name": "Justin Champagnie",
+     "position": "G-F",
+     "rating": 1.7,
+     "minutes": {
+      "no_trade": 21.2,
+      "actual": 24.6,
+      "alternative": 21.0
+     }
+    },
+    {
+     "name": "Cason Wallace",
+     "position": "G",
+     "rating": -0.6,
+     "minutes": {
+      "no_trade": null,
+      "actual": null,
+      "alternative": 22.8
+     }
+    },
+    {
+     "name": "Ajay Mitchell",
+     "position": "G",
+     "rating": -0.1,
+     "minutes": {
+      "no_trade": null,
+      "actual": null,
+      "alternative": 22.1
+     }
+    },
+    {
+     "name": "Tre Johnson",
+     "position": "G",
+     "rating": -1.4,
+     "minutes": {
+      "no_trade": 19.1,
+      "actual": 22.1,
+      "alternative": 18.9
+     }
+    },
+    {
+     "name": "Alex Sarr",
+     "position": "C",
+     "rating": 0.7,
+     "minutes": {
+      "no_trade": 19.0,
+      "actual": 22.0,
+      "alternative": 18.8
+     }
+    },
+    {
+     "name": "Marvin Bagley III",
+     "position": "F",
+     "rating": 0.7,
+     "minutes": {
+      "no_trade": 15.8,
+      "actual": 18.3,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Bilal Coulibaly",
+     "position": "G",
+     "rating": -1.9,
+     "minutes": {
+      "no_trade": 15.8,
+      "actual": 18.3,
+      "alternative": 15.6
+     }
+    },
+    {
+     "name": "Khris Middleton",
+     "position": "F",
+     "rating": -1.2,
+     "minutes": {
+      "no_trade": 14.5,
+      "actual": 16.8,
+      "alternative": 14.3
+     }
+    },
+    {
+     "name": "Will Riley",
+     "position": "F",
+     "rating": -2.0,
+     "minutes": {
+      "no_trade": 10.9,
+      "actual": 12.7,
+      "alternative": 10.8
+     }
+    },
+    {
+     "name": "Jaylin Williams",
+     "position": "F",
+     "rating": 0.3,
+     "minutes": {
+      "no_trade": null,
+      "actual": null,
+      "alternative": 11.2
+     }
+    },
+    {
+     "name": "Cam Whitmore",
+     "position": "F",
+     "rating": -1.2,
+     "minutes": {
+      "no_trade": 9.5,
+      "actual": 11.0,
+      "alternative": 9.4
+     }
+    },
+    {
+     "name": "Corey Kispert",
+     "position": "F",
+     "rating": -1.3,
+     "minutes": {
+      "no_trade": 10.2,
+      "actual": null,
+      "alternative": 10.0
+     }
+    },
+    {
+     "name": "Tristan Vukcevic",
+     "position": "F",
+     "rating": -0.7,
+     "minutes": {
+      "no_trade": 8.8,
+      "actual": 10.2,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Trae Young",
+     "position": "G",
+     "rating": -0.0,
+     "minutes": {
+      "no_trade": null,
+      "actual": 7.9,
+      "alternative": null
+     }
+    },
+    {
+     "name": "Malaki Branham",
+     "position": "F",
+     "rating": -1.8,
+     "minutes": {
+      "no_trade": 5.8,
+      "actual": 6.8,
+      "alternative": 5.8
+     }
+    },
+    {
+     "name": "Jamir Watkins",
+     "position": "F",
+     "rating": -1.5,
+     "minutes": {
+      "no_trade": 4.8,
+      "actual": 5.6,
+      "alternative": 4.7
+     }
+    },
+    {
+     "name": "AJ Johnson",
+     "position": "G",
+     "rating": -3.2,
+     "minutes": {
+      "no_trade": 4.1,
+      "actual": 4.7,
+      "alternative": 4.0
+     }
+    },
+    {
+     "name": "Anthony Gill",
+     "position": "F",
+     "rating": -1.5,
+     "minutes": {
+      "no_trade": 2.1,
+      "actual": 2.4,
+      "alternative": 2.1
+     }
+    },
+    {
+     "name": "Sharife Cooper",
+     "position": "G",
+     "rating": -1.6,
+     "minutes": {
+      "no_trade": 0.3,
+      "actual": 0.3,
+      "alternative": 0.3
+     }
+    }
+   ],
+   "alternative": {
+    "partner": "Oklahoma City Thunder",
+    "sends": [
+     "CJ McCollum",
+     "Marvin Bagley III",
+     "Tristan Vukcevic"
+    ],
+    "gets": [
+     "Jaylin Williams",
+     "Cason Wallace",
+     "Ajay Mitchell"
+    ],
+    "partner_points_change": 0.02
+   },
+   "search_gains": {
+    "integer_program": 0.12,
+    "greedy": 0.07,
+    "random": 0.02
+   }
+  }
+ ]
+}

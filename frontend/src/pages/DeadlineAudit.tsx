@@ -1,10 +1,10 @@
-import type { Audit, AuditList, AuditSummary, Scenario, ScenarioKind, TeamAudit } from "../api/types";
+import type { Audit, AuditList, AuditSummary, ModelReport, Scenario, ScenarioKind, TeamAudit } from "../api/types";
 import { useJson } from "../api/useJson";
 import { LineupTable } from "../components/LineupTable";
 import { SearchRules } from "../components/SearchRules";
 import { TeamPanel } from "../components/TeamPanel";
 import { TradePicker } from "../components/TradePicker";
-import { formatCount, formatDate, formatSeason } from "../format";
+import { formatCount, formatDate, formatSeason, formatSeasons } from "../format";
 import { usePageTitle } from "../usePageTitle";
 import { NotFound } from "./NotFound";
 
@@ -69,7 +69,7 @@ function LaterTrades({ teams }: { teams: TeamAudit[] }) {
     .map((team) => (
       <li key={team.abbreviation}>
         The {team.name} made {team.later_trades} other {team.later_trades === 1 ? "trade" : "trades"} that day or
-        later, so their real finish is not a fair test of this one.
+        later. Those are left out of every version, so the team's real finish is not a fair test of this one.
       </li>
     ));
 }
@@ -79,6 +79,21 @@ function Finding({ audit }: { audit: Audit }) {
     <p className="finding">
       With the trade, the model estimates {byWinsChange(audit.teams).map(changeInWords).join(" and ")} by the end of
       the {formatSeason(audit.season)} season. {alternativesInWords(audit.teams)}
+    </p>
+  );
+}
+
+/** Says how trade estimates did in the final test, next to every one of them. */
+function Warning() {
+  const report = useJson<ModelReport>("model_report.json");
+  const test = report.status === "ready" ? report.content.final_test : null;
+  return (
+    <p className="warning">
+      <strong>Do not read this as a forecast.</strong>{" "}
+      {test
+        ? `We tested estimates like these on ${test.trade_check.team_trades} cases from ${formatSeasons(test.seasons)}, and they failed: only ${(test.trade_check.right_direction * 100).toFixed(0)}% got the direction right.`
+        : "Estimates like these failed our final test."}{" "}
+      The <a href="#/model">model report</a> has the details.
     </p>
   );
 }
@@ -99,6 +114,9 @@ function AuditDetails({ audit }: { audit: Audit }) {
       <section className="reading-notes">
         <h2>What to keep in mind</h2>
         <ul>
+          {audit.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
           <li>
             Each version is {formatCount(audit.simulated_seasons)} simulated seasons, with the same luck in all of
             them. At least four in five fall inside the wins range. Differences are worked out before rounding.
@@ -122,9 +140,6 @@ function AuditDetails({ audit }: { audit: Audit }) {
           <li>Playoff chances split equal records at random, because the real tie-breaks are not modelled.</li>
           <MissedRange teams={teams} />
           <LaterTrades teams={teams} />
-          {audit.notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
           {audit.includes_draft_picks && (
             <li>
               Draft picks changed hands too. They have no effect on this season, so they are not valued here. They are
@@ -134,11 +149,6 @@ function AuditDetails({ audit }: { audit: Audit }) {
           <li>This is a comparison of model estimates. It does not show that either front office was right or wrong.</li>
         </ul>
       </section>
-
-      <p>
-        How far can these numbers be trusted? The <a href="#/model">model report</a> compares the model's forecasts with
-        real results and with simpler models.
-      </p>
 
       <SearchRules teams={teams} />
 
@@ -172,6 +182,7 @@ function AuditPage({ list, chosen }: { list: AuditList; chosen: AuditSummary }) 
             {chosen.is_development && ". Worked example: the model was set up using this season, so it is not a test."}
           </p>
           {audit.status === "ready" && <Finding audit={audit.content} />}
+          {audit.status === "ready" && <Warning />}
           {audit.status === "loading" && <p className="finding">Loading the audit</p>}
           {audit.status === "failed" && (
             <p className="finding">This audit did not load. Check your connection and reload the page.</p>
@@ -183,6 +194,12 @@ function AuditPage({ list, chosen }: { list: AuditList; chosen: AuditSummary }) 
       {audit.status === "ready" && <AuditDetails audit={audit.content} />}
     </>
   );
+}
+
+/** The site opens on the trade with the largest estimated effect, not counting the worked example. */
+function mostChanged(audits: AuditSummary[]): AuditSummary | undefined {
+  const size = (audit: AuditSummary) => audit.teams.reduce((sum, team) => sum + Math.abs(team.wins_change), 0);
+  return audits.filter((audit) => !audit.is_development).sort((a, b) => size(b) - size(a))[0];
 }
 
 function ListStatus({ message }: { message: string }) {
@@ -198,7 +215,7 @@ export function DeadlineAudit({ dealId }: { dealId: string | null }) {
   }
 
   const { audits } = list.content;
-  const chosen = dealId === null ? audits[0] : audits.find((audit) => audit.deal_id === dealId);
+  const chosen = dealId === null ? mostChanged(audits) : audits.find((audit) => audit.deal_id === dealId);
   if (!chosen) return <NotFound title="Trade not found" message="There is no audit of this trade." />;
   return <AuditPage list={list.content} chosen={chosen} />;
 }

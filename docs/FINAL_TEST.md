@@ -30,8 +30,8 @@ commit that adds the result, `data/results/final_test.json`.
    season share games, so the 90 cases are not independent. There is no pass mark: both shares are published.
 6. **Trade estimates:** the slope of real change on predicted change, over every trade that applies to that morning's
    rosters. A trade counts if it was made on day 30 or later, and a team counts if it played at least 15 games
-   before it (from day 10) and 10 after. With about 150 cases it is weak evidence. It may show that the estimates carry some signal, but not
-   how large the effect is.
+   before it (from day 10) and 10 after. With about 150 cases it is weak evidence. It may show that the estimates
+   carry some signal, but not how large the effect is.
 
 ## Running it
 
@@ -46,3 +46,35 @@ beside it.
 - The file has no neutral-site mark, so the few neutral games keep a home advantage.
 - The list of trades keeps deals as they were announced. Mark Williams to the Lakers in February 2025 was cancelled
   two days later. It is not scored as a trade, but rosters that week still show it.
+
+## What happened
+
+Added after the test was run on commit `f3e6007`. Nothing in the model was changed because of it.
+
+- **Ridge against Elo:** log loss 0.6057 against 0.6073 over 3,023 games. The gap is 0.0016, with a 90% range of
+  -0.0021 to 0.0054, so the test cannot separate them. Game Score and XGBoost are also too close to call.
+- **Wins range:** it held the real total in 76 of 90 cases from 30 days before the deadline (84%, expected 84%), and in
+  70 of 90 from the day after it (78%, expected 85%).
+- **Trade estimates failed.** Over 152 cases, margins moved 0.80 points the opposite way for each point predicted, with
+  a 90% range of -1.69 to 0.00. The direction was right in 41% of cases.
+
+### Looking for reasons, after seeing the result
+
+These checks were not planned, so they are clues and not tests.
+
+- The result was worked out again from the raw files with separate code. All 452 cases since 2016-17 match.
+- If the estimates were right on average, a result this bad would almost never come up by chance. If they said nothing
+  at all, it would come up about one time in twenty. So the estimates showed no value in these seasons, but it is not
+  shown that they point the wrong way.
+- Four trades were skipped because one of their players moved twice that day, the Siakam and Butler trades among them.
+  Adding same-day trades together brings the slope to -0.31 (-1.03 to 0.41). That is still no evidence that the
+  estimates work.
+- Teams losing on purpose, later trades and arrivals who did not play do not explain it.
+- Wrong guesses about minutes explain only part of it. With the minutes players really went on to play, margins did
+  follow the ratings (slope 1.29). But even allowing for who played, margins still moved against the estimates, and we
+  do not know why.
+
+### Correction
+
+- The rules above say that a trade counts from day 30. The code counts 30 days from the first game with features, which
+  is day 10, so trades counted from day 40. No trade in the test seasons fell between the two.

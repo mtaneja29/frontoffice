@@ -71,6 +71,15 @@ export function FinalResults({ test }: { test: FinalTest | null }) {
         does our model beat Elo? <strong>{againstEloInWords(test.models)}</strong> {othersInWords(test.models)}{" "}
         {lowestInWords(test.models)}
       </p>
+      <p className="section-intro">
+        That is about predicting games. What a trade changes was tested too
+        {test.trade_check.slope < 0 && (
+          <>
+            , and <strong>there the model failed</strong>
+          </>
+        )}
+        . The next section has the details.
+      </p>
       <div className="table-scroll score-table">
         <ModelScores models={test.models} lastHeading="Gap to our model" lastCell={(model) => <Gap model={model} />} />
         <p className="source">

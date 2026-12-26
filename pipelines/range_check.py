@@ -13,23 +13,23 @@ import pandas as pd
 from model.as_of import as_of, season_start
 from model.rosters import roster_on
 from model.simulate import STRENGTH_DRIFT
-from model.team_strength import MarginModel, player_pool, running_adjustments
+from model.team_strength import MarginModel, player_pool
 from model.win_prob import WinCurve
 from pipelines.audit import (
     RANGE_PERCENTILES,
     SeasonSetup,
+    adjustments_before,
     lineups_by_team,
     make_draws,
     simulate_version,
     team_strengths,
     wins_before,
 )
-from pipelines.backtest import REPORT_FILE, model_margins
+from pipelines.backtest import REPORT_FILE
 from pipelines.features import (
     CALIBRATION_SEASON,
     TRAIN_SEASONS,
     VALIDATION_SEASON,
-    read_season_features,
 )
 from pipelines.league import load_league, read_table
 from pipelines.roster_check import DEADLINES
@@ -73,9 +73,7 @@ def prepare_season(season: int, days_from_deadline: int) -> tuple[SeasonSetup, n
     roster = roster_on(snapshot)
     team_ids = [int(team_id) for team_id in sorted(roster["team_id"].unique())]
 
-    earlier = read_season_features(season)
-    earlier = earlier[earlier["game_date"] < start]
-    _, adjustments = running_adjustments(earlier, model_margins(model, earlier))
+    adjustments = adjustments_before(season, start, model)
     pool = player_pool(snapshot)
     teams = read_table("teams").set_index("team_id")
     setup = SeasonSetup(

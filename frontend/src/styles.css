@@ -195,6 +195,14 @@ summary {
   color: var(--accent-dark);
 }
 
+.warning {
+  max-width: 44rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--accent-tint);
+  border-left: 3px solid var(--accent);
+}
+
 .team-panels,
 .lineups {
   display: grid;
@@ -416,6 +424,10 @@ td.numeric {
 }
 
 @media (max-width: 30rem) {
+  td.interval {
+    white-space: normal;
+  }
+
   .site-header {
     flex-wrap: wrap;
     row-gap: 0.25rem;
