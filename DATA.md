@@ -13,7 +13,28 @@ Statistics: [NBA.com](https://www.nba.com). Data: [SportsDataverse](https://gith
 
 **Permitted use.** NBA.com's terms limit its statistics to news reporting or private, non-commercial use, with
 attribution, and restrict sites that offer a comprehensive, regularly updated statistics database. This project
-is non-commercial and publishes only its own model results: no box scores, game logs, logos or player photos.
+is non-commercial and publishes its own model results, with the names, records and schedule needed to read
+them: no box scores, game logs, logos or player photos.
+
+## Published files
+
+`python -m pipelines.league_day` works these out from the sources above, using only games and moves from before
+5 February 2026, the morning of that season's trade deadline. The exceptions are the remaining schedule and the
+listed positions, which the source records at the end of a season. The files are saved once and are not updated.
+
+| File | Used by | Contents |
+|---|---|---|
+| `frontend/public/data/league.json` | Players page and Trade lab | Teams with their records. For each player: name, position, team, our rating and its range, expected minutes, share of games played, two made-up prices, and his percentiles in eight skills. |
+| `backend/data/league_day.json` | Live simulator | The remaining schedule, team strength adjustments, and for each player his recent minutes, share of games played and estimated value, with 100 refits of that value. |
+| `frontend/public/data/lab_example.json` | Trade lab | One finished simulation, the same trade and numbers as audit 2025042. |
+
+Records, names, positions and the schedule are facts from the sources. The only playing statistics given as
+numbers are a player's average minutes over his last ten games, the share of games he played, and the two
+multiplied together (expected minutes). Shooting, rebounding and the rest appear only as percentiles, but the
+blended rates behind a player's rating can be worked back from the refits and the published weights. Those
+rates mix two seasons and are pulled towards replacement level, so they are not his real averages. The
+ratings, values and ranges are this project's own estimates, and the prices are not salaries. The remaining
+schedule is the one that was played, so postponed games sit on their later dates.
 
 ## Known quirks
 
