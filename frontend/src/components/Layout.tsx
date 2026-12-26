@@ -29,6 +29,12 @@ export function Layout({ page, children }: Props) {
           <a href="#/" aria-current={page === "audit" ? "page" : undefined}>
             Deadline audit
           </a>
+          <a href="#/lab" aria-current={page === "lab" ? "page" : undefined}>
+            Trade lab
+          </a>
+          <a href="#/players" aria-current={page === "players" ? "page" : undefined}>
+            Players
+          </a>
           <a href="#/model" aria-current={page === "model" ? "page" : undefined}>
             Model report
           </a>
