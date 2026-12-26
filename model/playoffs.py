@@ -59,12 +59,16 @@ def seed_conference(
 ) -> np.ndarray:
     """Return a conference's eight playoff teams by seed, one row per season.
 
+    strength has one row per season and one column per team.
+
     The top six go straight in. Seventh hosts eighth for the seventh seed. The loser then
     hosts the winner of ninth against tenth for the last place.
     """
 
+    season = np.arange(len(order))
+
     def winner(host: np.ndarray, visitor: np.ndarray, draw: np.ndarray) -> np.ndarray:
-        margin = home_advantage + strength[host] - strength[visitor]
+        margin = home_advantage + strength[season, host] - strength[season, visitor]
         return np.where(draw < win_prob(curve, margin), host, visitor)
 
     ranking = np.argsort(-order[:, members], axis=1)
@@ -86,19 +90,23 @@ def simulate_playoffs(
 ) -> PlayoffOdds:
     """Seed both conferences, play the bracket and return who got in and who won it all.
 
+    strength has one row per season, because a team can turn out better in one than in another.
     Equal records are split at random. The real tie-breaks need head-to-head results.
     """
     order = wins + draws.ties
+    season = np.arange(len(wins))
 
     def series_winner(better: np.ndarray, other: np.ndarray, luck: np.ndarray) -> np.ndarray:
-        gap = (strength[better] - strength[other])[:, None]
-        margin = gap + np.where(BETTER_SEED_AT_HOME, home_advantage, -home_advantage)
+        gap = (strength[season, better] - strength[season, other])[:, None]
+        # The curve is for the home team, so a road game is one minus the host's chance.
+        at_home = win_prob(curve, home_advantage + gap)
+        on_the_road = 1 - win_prob(curve, home_advantage - gap)
+        chance = np.where(BETTER_SEED_AT_HOME, at_home, on_the_road)
         # Playing all seven games gives the same winner as stopping at four wins.
-        games_won = (luck < win_prob(curve, margin)).sum(axis=1)
+        games_won = (luck < chance).sum(axis=1)
         return np.where(games_won * 2 > SERIES_GAMES, better, other)
 
     made_playoffs = np.zeros(wins.shape, dtype=bool)
-    season = np.arange(len(wins))
     champions = []
     for conference, members in enumerate((np.flatnonzero(is_east), np.flatnonzero(~is_east))):
         seeds = seed_conference(

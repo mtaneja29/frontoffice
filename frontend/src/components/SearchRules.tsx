@@ -11,16 +11,19 @@ const SEARCH_ORDER: SearchName[] = ["integer_program", "greedy", "random"];
 export function SearchRules({ teams }: { teams: TeamAudit[] }) {
   return (
     <section>
-      <h2>How the alternatives were found</h2>
+      <h2>How alternatives were searched for</h2>
       <p className="section-intro">
-        Each team's alternative is the best trade found with any of the other 29 teams under these rules. Trades are
+        Each team's alternative is the best trade found with any of the other 29 teams under these rules. Three searches look for
+        it: an integer program, which picks players by solving a set of yes-or-no choices, and two simpler ones to compare
+        it with. Now and then a simpler one wins, because the program works from a close estimate of each player's worth. Trades are
         ranked by team strength, not by playoff or title chances. The top three are then simulated, and the one with
         the most wins is shown.
       </p>
       <ul className="rules">
         <li>The partner must not get weaker, by the model's central estimate.</li>
         <li>One to three players move each way, in equal numbers.</li>
-        <li>Each team keeps its highest-rated player among those projected for 20 minutes or more.</li>
+        <li>Each team keeps its highest-rated player among those who usually play 20 minutes or more.</li>
+        <li>Players who have not played for 30 days are left out, because they are probably hurt.</li>
         <li>Both sides send the same playing time, to within 3 minutes a game.</li>
         <li>
           Prices must roughly match under two made-up price lists, one based on playing time and one on last season's
@@ -28,7 +31,7 @@ export function SearchRules({ teams }: { teams: TeamAudit[] }) {
         </li>
       </ul>
       <p className="section-intro">
-        Gains are small because, in this model, a trade mostly moves strength from one team to the other. A team that
+        Gains are small, and sometimes nothing is found, because in this model a trade mostly moves strength from one team to the other. A team that
         improves a lot usually needs a partner willing to get worse now, often in return for draft picks.
       </p>
       <div className="table-scroll score-table">

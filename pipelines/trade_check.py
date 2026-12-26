@@ -16,7 +16,7 @@ from pipelines.features import (
     CALIBRATION_SEASON,
     TRAIN_SEASONS,
     VALIDATION_SEASON,
-    read_features,
+    read_season_features,
 )
 from pipelines.league import load_league
 
@@ -55,8 +55,7 @@ def season_trades(season: int) -> pd.DataFrame:
     league = load_league()
     model = json.loads(REPORT_FILE.read_text(encoding="utf-8"))["margin_model"]
     weights = pd.Series(model["weights"])[STATS]
-    games = read_features()
-    games = games[games["season"] == season]
+    games = read_season_features(season)
     margins = adjusted_margins(games, model["home_advantage"])
     first_day = games["game_date"].min() + pd.Timedelta(days=FIRST_TRADE_DAY)
 

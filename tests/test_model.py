@@ -7,7 +7,7 @@ import pytest
 from model.elo import elo_gaps
 from model.minutes import playing_time, project_minutes
 from model.player_value import GAME_SCORE_WEIGHTS, STATS, count_events, player_rates, rate_players
-from model.simulate import season_draws, simulate_wins, standard_error
+from model.simulate import season_draws, simulate_wins, standard_error, strength_drift
 from model.team_strength import PlayerPool, running_adjustments, team_rates
 from model.win_prob import WinCurve, brier_score, log_losses, win_prob
 
@@ -187,3 +187,19 @@ def test_better_odds_never_cost_a_win_under_shared_draws():
 def test_standard_error_by_hand():
     # The sample deviation of 1, 2, 3, 4 is 1.29099, over the square root of 4.
     assert standard_error(np.array([1, 2, 3, 4])) == pytest.approx(0.6455, abs=1e-4)
+
+
+def test_strength_drift_has_the_stated_size_and_repeats():
+    drift = strength_drift(1, 20_000, 4, typical=3.0)
+    assert drift.shape == (20_000, 4)
+    assert drift.mean(axis=0) == pytest.approx(np.zeros(4), abs=0.1)
+    assert drift.std(axis=0) == pytest.approx(np.full(4, 3.0), abs=0.1)
+    assert (drift == strength_drift(1, 20_000, 4, typical=3.0)).all()
+
+
+def test_each_simulated_season_can_have_its_own_probabilities():
+    draws = np.array([[0.5], [0.5]])
+    probability = np.array([[0.9], [0.1]])
+    wins = simulate_wins(probability, HOME[:1], AWAY[:1], np.zeros(2, int), draws)
+    # The home team wins the first season only.
+    assert wins[:, HOME[0]].tolist() == [1, 0]

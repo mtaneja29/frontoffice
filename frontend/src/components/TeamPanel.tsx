@@ -110,9 +110,9 @@ export function TeamPanel({ team, snapshotDate, axis }: Props) {
                 <tr key={scenario.kind}>
                   <VersionName {...SCENARIOS[scenario.kind]} />
                   <td className="numeric">{formatSigned(scenario.wins_change)}</td>
-                  <td className="numeric">{formatSigned(scenario.points_change)}</td>
-                  <td className="numeric">
-                    {formatSigned(scenario.points_change_low)} to {formatSigned(scenario.points_change_high)}
+                  <td className="numeric">{formatSigned(scenario.points_change, 2)}</td>
+                  <td className="numeric interval">
+                    {formatSigned(scenario.points_change_low, 2)} to {formatSigned(scenario.points_change_high, 2)}
                   </td>
                 </tr>
               ))}

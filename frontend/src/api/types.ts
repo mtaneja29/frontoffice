@@ -45,6 +45,8 @@ export interface TeamAudit {
   wins_before: number;
   games_left: number;
   real_wins: number;
+  /** The team's other trades on the trade date or later in the regular season. */
+  later_trades: number;
   scenarios: Scenario[];
   /** Null when no trade followed the rules and helped. */
   alternative: Alternative | null;
@@ -53,12 +55,71 @@ export interface TeamAudit {
   players: PlayerRow[];
 }
 
+export interface Audit {
+  title: string;
+  notes: string[];
+  /** True for the trade used to build the audit, whose season also helped set up the model. */
+  is_development: boolean;
+  deal_id: string;
+  season: number;
+  trade_date: string;
+  simulated_seasons: number;
+  includes_draft_picks: boolean;
+  teams: TeamAudit[];
+}
+
+export interface AuditSummary {
+  deal_id: string;
+  title: string;
+  season: number;
+  trade_date: string;
+  is_development: boolean;
+  /** The change is the real trade against no trade. */
+  teams: { abbreviation: string; name: string; wins_change: number }[];
+}
+
+export interface AuditList {
+  rules: string[];
+  considered: number;
+  /** Newest first, with the development trade last. */
+  audits: AuditSummary[];
+}
+
 export type ModelName = "ridge" | "elo" | "game_score" | "xgboost" | "home_team_only";
 
 export interface ModelScore {
   name: ModelName;
   log_loss: number;
+  brier: number;
   accuracy: number;
+}
+
+export interface ValidationScore extends ModelScore {
+  next_season_log_loss: number;
+}
+
+export interface FinalScore extends ModelScore {
+  /** Log loss minus the ridge model's, with a 90% range. Above zero is worse than ridge. */
+  log_loss_above_chosen: { mean: number; low: number; high: number };
+  by_season: Record<string, { games: number; log_loss: number; accuracy: number }>;
+}
+
+/** Games grouped by the home team's predicted chance, and how often the home team won. */
+export interface CalibrationGroup {
+  games: number;
+  predicted: number;
+  won: number;
+}
+
+/** How often a team's real wins landed inside the range the model gave. */
+export interface RangeCheck {
+  /** When the seasons were simulated from: -30 is a month before the trade deadline, 1 the day after it. */
+  days_from_deadline: number;
+  team_seasons: number;
+  inside: number;
+  share: number;
+  expected_share: number;
+  seasons: number[];
 }
 
 /** How many real points came with each point the model predicted, over many trades. */
@@ -73,19 +134,50 @@ export interface TradeCheck {
   high: number;
 }
 
-export interface Audit {
-  title: string;
-  notes: string[];
-  deal_id: string;
-  season: number;
-  trade_date: string;
-  simulated_seasons: number;
-  includes_draft_picks: boolean;
-  teams: TeamAudit[];
-  backtest: {
-    validation_season: number;
-    validation_games: number;
-    models: ModelScore[];
-    trade_check: { training: TradeCheck; later: TradeCheck; all: TradeCheck };
+export type StatName =
+  | "two_made"
+  | "three_made"
+  | "free_throw_made"
+  | "field_goal_missed"
+  | "free_throw_missed"
+  | "oreb"
+  | "dreb"
+  | "ast"
+  | "stl"
+  | "blk"
+  | "tov"
+  | "pf";
+
+export interface StatWeight {
+  stat: StatName;
+  points: number;
+  low: number;
+  high: number;
+}
+
+export interface FinalTest {
+  seasons: number[];
+  games: number;
+  models: FinalScore[];
+  calibration_table: CalibrationGroup[];
+  range_check: RangeCheck[];
+  trade_check: TradeCheck;
+}
+
+export interface ModelReport {
+  train: { seasons: number[]; games: number };
+  validation: {
+    season: number;
+    games: number;
+    models: ValidationScore[];
+    calibration_table: CalibrationGroup[];
   };
+  calibration_season: number;
+  calibration_games: number;
+  home_advantage: number;
+  weights: StatWeight[];
+  trade_check: { training: TradeCheck; later: TradeCheck; all: TradeCheck };
+  development_range_check: RangeCheck[];
+  /** Null until the test seasons have been used. */
+  final_test: FinalTest | null;
 }

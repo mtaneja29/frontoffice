@@ -2,6 +2,12 @@
 
 import numpy as np
 
+# How far a team's strength typically moves after the day of the simulation, in points per game.
+# Injuries, form and later trades all move it. Chosen by simulating the training seasons, where
+# it scored best and made the wins range hold about as often as it should. Values from 2.5 to 3.5
+# did almost as well. The comparison is in pipelines/range_check.py.
+STRENGTH_DRIFT = 3.0
+
 
 def season_draws(seed: int, seasons: int, games: int) -> np.ndarray:
     """Draw one random number per game per simulated season.
@@ -10,6 +16,15 @@ def season_draws(seed: int, seasons: int, games: int) -> np.ndarray:
     versions comes from the trade and not from luck.
     """
     return np.random.default_rng(seed).random((seasons, games), dtype=np.float32)
+
+
+def strength_drift(
+    seed: int, seasons: int, teams: int, typical: float = STRENGTH_DRIFT
+) -> np.ndarray:
+    """Draw how much better or worse each team turns out to be in each simulated season."""
+    # The extra 2 keeps these apart from the game and playoff draws made with the same seed.
+    rng = np.random.default_rng([seed, 2])
+    return typical * rng.standard_normal((seasons, teams), dtype=np.float32)
 
 
 def simulate_wins(
@@ -21,7 +36,8 @@ def simulate_wins(
 ) -> np.ndarray:
     """Return final wins with one row per simulated season and one column per team.
 
-    home_team and away_team hold each game's column in wins_so_far.
+    home_team and away_team hold each game's column in wins_so_far. The probabilities have one
+    column per game, and either one row in all or one row per simulated season.
     """
     games = np.arange(len(home_team))
     is_home = np.zeros((len(games), len(wins_so_far)), dtype=np.float32)

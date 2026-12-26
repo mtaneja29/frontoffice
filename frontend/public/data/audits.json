@@ -1,0 +1,203 @@
+{
+ "rules": [
+  "The trade was made in the 30 days up to and including the 2024, 2025 or 2026 deadline.",
+  "Exactly two teams took part, at least one player went each way, and the trade was not voided.",
+  "The trade file lists at most one draft row, and no more than one first-round pick changed hands in the reported terms. A right to swap picks is not counted as a pick.",
+  "Every traded player was on the team that sent him in that morning's rosters.",
+  "In the next 14 days, each traded player's first game or inactive listing was with his new team, unless he had moved again, and each team had at least one new player listed.",
+  "From the trades left, the three in each season that moved the most usual minutes. A player's usual minutes are his average over his last 10 games times the share of games he has played."
+ ],
+ "considered": 71,
+ "audits": [
+  {
+   "deal_id": "2025042",
+   "title": "Ayo Dosunmu for Rob Dillingham",
+   "season": 2026,
+   "trade_date": "2026-02-05",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "CHI",
+     "name": "Chicago Bulls",
+     "wins_change": -0.13
+    },
+    {
+     "abbreviation": "MIN",
+     "name": "Minnesota Timberwolves",
+     "wins_change": -0.14
+    }
+   ]
+  },
+  {
+   "deal_id": "2025026",
+   "title": "James Harden for Darius Garland",
+   "season": 2026,
+   "trade_date": "2026-02-04",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "CLE",
+     "name": "Cleveland Cavaliers",
+     "wins_change": 1.01
+    },
+    {
+     "abbreviation": "LAC",
+     "name": "LA Clippers",
+     "wins_change": -1.56
+    }
+   ]
+  },
+  {
+   "deal_id": "2025019",
+   "title": "CJ McCollum for Trae Young",
+   "season": 2026,
+   "trade_date": "2026-01-09",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "ATL",
+     "name": "Atlanta Hawks",
+     "wins_change": -1.11
+    },
+    {
+     "abbreviation": "WAS",
+     "name": "Washington Wizards",
+     "wins_change": 0.05
+    }
+   ]
+  },
+  {
+   "deal_id": "2024040",
+   "title": "Bogdan Bogdanović for Terance Mann",
+   "season": 2025,
+   "trade_date": "2025-02-06",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "ATL",
+     "name": "Atlanta Hawks",
+     "wins_change": -0.39
+    },
+    {
+     "abbreviation": "LAC",
+     "name": "LA Clippers",
+     "wins_change": 0.38
+    }
+   ]
+  },
+  {
+   "deal_id": "2024039",
+   "title": "De'Andre Hunter for Caris LeVert",
+   "season": 2025,
+   "trade_date": "2025-02-06",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "ATL",
+     "name": "Atlanta Hawks",
+     "wins_change": -0.83
+    },
+    {
+     "abbreviation": "CLE",
+     "name": "Cleveland Cavaliers",
+     "wins_change": 1.02
+    }
+   ]
+  },
+  {
+   "deal_id": "2024021",
+   "title": "Drew Eubanks for Mo Bamba",
+   "season": 2025,
+   "trade_date": "2025-02-01",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "LAC",
+     "name": "LA Clippers",
+     "wins_change": -0.24
+    },
+    {
+     "abbreviation": "UTA",
+     "name": "Utah Jazz",
+     "wins_change": 0.07
+    }
+   ]
+  },
+  {
+   "deal_id": "2023036",
+   "title": "Bojan Bogdanovic for Quentin Grimes",
+   "season": 2024,
+   "trade_date": "2024-02-08",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "DET",
+     "name": "Detroit Pistons",
+     "wins_change": -0.96
+    },
+    {
+     "abbreviation": "NYK",
+     "name": "New York Knicks",
+     "wins_change": 0.61
+    }
+   ]
+  },
+  {
+   "deal_id": "2023028",
+   "title": "Terry Rozier for Kyle Lowry",
+   "season": 2024,
+   "trade_date": "2024-01-23",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "CHA",
+     "name": "Charlotte Hornets",
+     "wins_change": -0.29
+    },
+    {
+     "abbreviation": "MIA",
+     "name": "Miami Heat",
+     "wins_change": 0.29
+    }
+   ]
+  },
+  {
+   "deal_id": "2023024",
+   "title": "Isaiah Livers for Mike Muscala",
+   "season": 2024,
+   "trade_date": "2024-01-14",
+   "is_development": false,
+   "teams": [
+    {
+     "abbreviation": "DET",
+     "name": "Detroit Pistons",
+     "wins_change": 0.21
+    },
+    {
+     "abbreviation": "WAS",
+     "name": "Washington Wizards",
+     "wins_change": -0.3
+    }
+   ]
+  },
+  {
+   "deal_id": "2022093",
+   "title": "Kyrie Irving to Dallas",
+   "season": 2023,
+   "trade_date": "2023-02-06",
+   "is_development": true,
+   "teams": [
+    {
+     "abbreviation": "BKN",
+     "name": "Brooklyn Nets",
+     "wins_change": -1.32
+    },
+    {
+     "abbreviation": "DAL",
+     "name": "Dallas Mavericks",
+     "wins_change": 1.29
+    }
+   ]
+  }
+ ]
+}

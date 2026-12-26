@@ -42,8 +42,8 @@ class Trade:
 class TradeMarket:
     """Every team's players on one date, with what a trade would do to both sides.
 
-    players needs team_id, recent_minutes, availability, value (points per 48 minutes) and
-    both price lists, indexed by player_id.
+    players needs team_id, recent_minutes, availability, value (points per 48 minutes),
+    played_lately and both price lists, indexed by player_id.
     """
 
     def __init__(self, players: pd.DataFrame, replacement: float):
@@ -55,6 +55,7 @@ class TradeMarket:
         self._recent = players["recent_minutes"].to_numpy()
         self._availability = players["availability"].to_numpy()
         self._value = players["value"].to_numpy()
+        self._played_lately = players["played_lately"].to_dict()
         self._rules = {rule: self.players[rule].to_dict() for rule in [*PRICE_LISTS, "usual"]}
         self.rosters = {
             int(team_id): list(members.index) for team_id, members in players.groupby("team_id")
@@ -97,8 +98,12 @@ class TradeMarket:
         return balanced and abs(sent["usual"] - got["usual"]) <= MINUTES_ALLOWANCE
 
     def tradable(self, team_id: int) -> list[int]:
-        """Return the players a team may send: everyone but its best starter."""
-        return [player for player in self.rosters[team_id] if player != self.kept[team_id]]
+        """Return the players a team may send: all who played lately but its best starter."""
+        return [
+            player
+            for player in self.rosters[team_id]
+            if self._played_lately[player] and player != self.kept[team_id]
+        ]
 
     def worth(self, player_id: int, team_id: int) -> float:
         """Return what a player adds to a team, compared with sharing out his minutes.
