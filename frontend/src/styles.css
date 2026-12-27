@@ -60,6 +60,7 @@ a {
 
 .wordmark {
   font-size: 1.5rem;
+  text-decoration: none;
 }
 
 .site-header nav {
@@ -141,7 +142,7 @@ main > * {
   font-size: 0.875rem;
 }
 
-.picker table {
+.trade-table {
   font-size: 0.875rem;
 }
 
@@ -157,8 +158,8 @@ main > * {
   margin-top: 0.5rem;
 }
 
-.picker th,
-.picker td {
+.trade-table th,
+.trade-table td {
   padding-block: 0.25rem;
 }
 

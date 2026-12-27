@@ -1,0 +1,60 @@
+import type { Audit, AuditList, ModelReport } from "../api/types";
+import { useJson } from "../api/useJson";
+import { REPO_URL, SiteFooter } from "../components/SiteFooter";
+import { usePageTitle } from "../usePageTitle";
+import { HowFarToTrustIt } from "./landing/HowFarToTrustIt";
+import { HowItWorks } from "./landing/HowItWorks";
+import { Opening } from "./landing/Opening";
+import { ThreeVersions } from "./landing/ThreeVersions";
+import { WhatYouCanDo } from "./landing/WhatYouCanDo";
+import "./landing.css";
+
+/** James Harden to Cleveland. */
+const EXAMPLE_FILE = "audits/2025026.json";
+
+function Closing() {
+  return (
+    <section className="landing-section text-and-table">
+      <h2>A project by Mrigaj Taneja</h2>
+      <div>
+        <p>
+          The model is written in Python with NumPy and fitted with scikit-learn, the trade search uses OR-Tools, and
+          the site is React and TypeScript.
+        </p>
+        <div className="ways-on">
+          <a className="main-button" href="#/audits">
+            Explore the trades
+          </a>
+          <a href={REPO_URL}>See the code on GitHub</a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The front door: explains the project before anyone meets the trades. It has no tabs, only a way in. */
+export function Landing() {
+  usePageTitle("NBA deadline trades, simulated");
+  const audit = useJson<Audit>(EXAMPLE_FILE);
+  const list = useJson<AuditList>("audits.json");
+  const report = useJson<ModelReport>("model_report.json");
+  return (
+    <div className="landing">
+      <header className="site-header">
+        <span className="wordmark">FrontOffice</span>
+        <a className="repo-link" href={REPO_URL}>
+          Code on GitHub
+        </a>
+      </header>
+      <main tabIndex={-1}>
+        <Opening audit={audit} />
+        <ThreeVersions audit={audit} />
+        <HowItWorks />
+        <WhatYouCanDo list={list} />
+        <HowFarToTrustIt report={report} />
+        <Closing />
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}
