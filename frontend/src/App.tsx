@@ -1,5 +1,6 @@
 import { Layout } from "./components/Layout";
 import { DeadlineAudit } from "./pages/DeadlineAudit";
+import { Landing } from "./pages/Landing";
 import { ModelReport } from "./pages/ModelReport";
 import { NotFound } from "./pages/NotFound";
 import { Players } from "./pages/Players";
@@ -8,6 +9,7 @@ import { useRoute } from "./useRoute";
 
 export function App() {
   const route = useRoute();
+  if (route.page === "landing") return <Landing />;
   return (
     <Layout page={route.page}>
       {route.page === "audit" && <DeadlineAudit dealId={route.dealId} />}

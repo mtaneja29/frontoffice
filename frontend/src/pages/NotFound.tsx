@@ -6,7 +6,7 @@ export function NotFound({ title, message }: { title: string; message: string })
     <div className="page-title">
       <h1>{title}</h1>
       <p className="finding">
-        {message} <a href="#/">Go to the newest audit</a>
+        {message} <a href="#/audits">Go to the deadline audit</a>
       </p>
     </div>
   );
