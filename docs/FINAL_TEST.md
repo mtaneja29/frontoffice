@@ -53,14 +53,14 @@ Added after the test was run on commit `f3e6007`. Nothing in the model was chang
 
 - **Ridge against Elo:** log loss 0.6057 against 0.6073 over 3,023 games. The gap is 0.0016, with a 90% range of
   -0.0021 to 0.0054, so the test cannot separate them. Game Score and XGBoost are also too close to call.
-- **Wins range:** it held the real total in 76 of 90 cases from 30 days before the deadline (84%, expected 84%), and in
+- **Wins range:** it held the real total in 76 of 90 cases from 30 days before the deadline (84%, expected 83%), and in
   70 of 90 from the day after it (78%, expected 85%).
 - **Trade estimates failed.** Over 152 cases, margins moved 0.80 points the opposite way for each point predicted, with
   a 90% range of -1.69 to 0.00. The direction was right in 41% of cases.
 
 ### Looking for reasons, after seeing the result
 
-These checks were not planned, so they are clues and not tests.
+These checks were not planned, so they are clues and not tests. Their scripts are not in this repository.
 
 - The result was worked out again from the raw files with separate code. All 452 cases since 2016-17 match.
 - If the estimates were right on average, a result this bad would almost never come up by chance. If they said nothing

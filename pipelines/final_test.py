@@ -11,13 +11,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from model.elo import elo_gaps
 from model.team_strength import MarginModel
 from model.win_prob import WinCurve, log_losses, win_prob
 from pipelines.backtest import (
     CHOSEN,
     REPORT_FILE,
     calibration_table,
+    elo_before_games,
     fit_signals,
     fit_win_curve,
     is_scored,
@@ -79,13 +79,6 @@ def load_games(is_final: bool) -> pd.DataFrame:
     if not TEST_FEATURES_FILE.exists():
         raise SystemExit("Build the test seasons first: python -m pipelines.features --test")
     return pd.concat([read_features(), read_test_features()], ignore_index=True)
-
-
-def elo_before_games(all_games: pd.DataFrame, games: pd.DataFrame) -> np.ndarray:
-    """Return the Elo gap before each game. Ratings run through every earlier game in order."""
-    in_order = all_games[all_games["season"] <= games["season"].max()]
-    in_order = in_order.sort_values(["game_date", "game_id"], ignore_index=True)
-    return games["game_id"].map(pd.Series(elo_gaps(in_order), index=in_order["game_id"])).to_numpy()
 
 
 def check_complete(games: pd.DataFrame, elo: np.ndarray, seasons: list[int]) -> None:

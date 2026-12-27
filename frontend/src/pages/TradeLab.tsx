@@ -162,7 +162,12 @@ export function TradeLab() {
   useEffect(wakeServer, []);
 
   if (league.status === "failed") {
-    return <p className="status">The players did not load. Check your connection and reload the page.</p>;
+    return (
+      <>
+        <h1>Trade lab</h1>
+        <p className="status">The players did not load. Check your connection and reload the page.</p>
+      </>
+    );
   }
   if (league.status === "loading" || example.status === "loading") {
     return <p className="status">Loading the Trade lab</p>;

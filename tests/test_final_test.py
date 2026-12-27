@@ -7,7 +7,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from model.player_value import STATS
+from model.player_value import (
+    LAST_SEASON_WEIGHT,
+    PRIOR_MINUTES,
+    REPLACEMENT_MINUTES_PER_GAME,
+    STATS,
+)
+from model.playing_time import RECENT_GAMES
+from model.simulate import STRENGTH_DRIFT
+from model.team_strength import ADJUSTMENT_PRIOR_GAMES
 from pipelines import final_test
 from pipelines.backtest import loss_gap_range
 from pipelines.final_test import (
@@ -22,7 +30,7 @@ from pipelines.final_test import (
     score_models,
 )
 from pipelines.range_check import range_score, summarise_ranges, wins_range
-from pipelines.report_page import final_test_section, model_rows, weight_rows
+from pipelines.report_page import model_rows, weight_rows
 
 TRAIN, CURVE, TEST = [2017, 2018], 2019, [2020]
 
@@ -204,8 +212,9 @@ def test_range_score_by_hand():
     assert range_score(np.array([40, 40]), 43) == 3
 
 
-def test_the_page_shows_no_final_test_until_there_is_one(tmp_path):
-    assert final_test_section(tmp_path / "final_test.json") is None
+def test_the_settings_are_the_ones_the_final_test_was_run_with():
+    assert (PRIOR_MINUTES, LAST_SEASON_WEIGHT, REPLACEMENT_MINUTES_PER_GAME) == (2000, 0.5, 12)
+    assert (RECENT_GAMES, ADJUSTMENT_PRIOR_GAMES, STRENGTH_DRIFT) == (10, 30, 3.0)
 
 
 def test_the_page_lists_the_published_models_only():

@@ -50,7 +50,7 @@ function TestResults({ test }: { test: FinalTest }) {
 }
 
 export function HowFarToTrustIt({ report }: { report: Loaded<ModelReport> }) {
-  // The final test is null until the test seasons have been used.
+  // Null while the report loads, or if it does not load.
   const test = report.status === "ready" ? report.content.final_test : null;
   return (
     <section className="landing-section text-and-table">

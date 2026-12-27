@@ -201,14 +201,17 @@ def fold_losses(games: pd.DataFrame, elo: np.ndarray) -> dict[str, float]:
     return pd.DataFrame(losses).mean().round(4).to_dict()
 
 
+def elo_before_games(all_games: pd.DataFrame, games: pd.DataFrame) -> np.ndarray:
+    """Return the Elo gap before each game. Ratings run through every earlier game in order."""
+    in_order = all_games[all_games["season"] <= games["season"].max()]
+    in_order = in_order.sort_values(["game_date", "game_id"], ignore_index=True)
+    return games["game_id"].map(pd.Series(elo_gaps(in_order), index=in_order["game_id"])).to_numpy()
+
+
 def main() -> None:
     """Compare the models, calibrate the chosen one and save the report."""
     games = read_features()
-    all_games = load_league().games
-    all_games = all_games[all_games["season"] <= CALIBRATION_SEASON]
-    all_games = all_games.sort_values(["game_date", "game_id"], ignore_index=True)
-    elo_by_game = pd.Series(elo_gaps(all_games), index=all_games["game_id"])
-    elo = games["game_id"].map(elo_by_game).to_numpy()
+    elo = elo_before_games(load_league().games, games)
     home_won = (games["margin"] > 0).to_numpy()
 
     check_rows = is_scored(games, [VALIDATION_SEASON])

@@ -85,8 +85,8 @@ export function largestMissInWords(groups: CalibrationGroup[]): string {
 
 /** Compares how often the range held with how often the model expected it to. */
 export function rangeInWords(check: RangeCheck): string {
-  const count = `${check.inside} of ${check.team_seasons} team seasons, or ${asPercent(check.share)}, finished inside their range`;
-  return `${count}. The model expected ${asPercent(check.expected_share)}.`;
+  const count = `${check.inside} of ${check.team_seasons} team seasons, or ${(check.share * 100).toFixed(1)}%, finished inside their range`;
+  return `${count}. The model expected ${(check.expected_share * 100).toFixed(1)}%.`;
 }
 
 export function startInWords(check: RangeCheck): string {

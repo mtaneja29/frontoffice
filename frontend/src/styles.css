@@ -301,6 +301,8 @@ td.numeric {
   width: 0.75rem;
   height: 0.75rem;
   margin-right: 0.5rem;
+  /* Browsers leave out background colours when printing, and this one is the key to the charts. */
+  print-color-adjust: exact;
 }
 
 .table-scroll {

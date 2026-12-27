@@ -1,4 +1,4 @@
--- Clean source tables. Model results get their own tables when a phase needs them.
+-- The clean source tables, with the same columns as the CSV files in data/clean.
 DROP TABLE IF EXISTS transactions, inactive_players, player_games, games, positions,
     players, teams;
 

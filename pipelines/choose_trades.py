@@ -116,8 +116,9 @@ def later_games_problem(
             teams_seen.add(seen.team_id)
         elif not moved_again(league, deal, seen.player_id, seen.game_date):
             return f"{names[seen.player_id]} was next listed with {places[seen.team_id]}."
-    for team_id in sorted(set(new_team) - teams_seen):
-        return f"No player going to {places[team_id]} was listed there in the next 14 days."
+    teams_unseen = sorted(set(new_team) - teams_seen)
+    if teams_unseen:
+        return f"No player going to {places[teams_unseen[0]]} was listed there in the next 14 days."
     return None
 
 

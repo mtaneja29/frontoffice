@@ -81,6 +81,16 @@ def test_availability_starts_again_with_a_new_team():
     assert time.at[1, "availability"] == pytest.approx(2 / 3)
 
 
+def test_recent_minutes_are_the_last_ten_games_of_this_season():
+    dates = pd.date_range("2023-01-01", periods=12)
+    minutes = [40] * 2 + [20] * 10
+    games = [played(1, 2023, one, date=date) for one, date in zip(minutes, dates, strict=True)]
+    games += [played(2, 2022, 48, date="2022-01-01"), played(2, 2023, 10, date="2023-01-12")]
+    # Player 1's two 40-minute games are his oldest. Player 2's 48 minutes were last season.
+    recent = playing_time(FakeSnapshot(games))["recent_minutes"]
+    assert recent.to_dict() == {1: 20, 2: 10}
+
+
 def test_minutes_scale_to_240():
     minutes = project_minutes(np.full(10, 30.0), np.ones(10))
     assert minutes == pytest.approx(np.full(10, 24.0))

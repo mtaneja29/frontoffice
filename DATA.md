@@ -2,7 +2,8 @@
 
 Raw files are never committed. `python -m pipelines.download` fetches them, and
 [data/manifest.csv](data/manifest.csv) records each file's address, size, SHA-256 hash and download date.
-The download stops if a file no longer matches its recorded hash.
+The download stops if a file no longer matches its recorded hash. The one exception is the NBA.com trades file, which
+grows with every signing. Later rows do not change the audits, because each uses only what was known on its date.
 
 | Source | Files | Version | Terms |
 |---|---|---|---|
@@ -46,7 +47,7 @@ schedule is the one that was played, so postponed games sit on their later dates
 - Two trades are listed twice because they were reworked (James Harden 2021, Bol Bol 2022). `is_superseded` marks the first listing.
 - A few trades were cancelled later with no reversal in the file (Mark Williams to the Lakers, 2025), and a few
   real moves are missing. `is_superseded` marks the Williams trade too. Every audited trade is therefore checked against later games.
-- Some players were traded twice in one day. Five deadline deals (2018113, 2023027, 2024031, 2025030, 2025044)
+- Some players were traded twice in one day. Five deals made in the 30 days up to a deadline (2018113, 2023027, 2024031, 2025030, 2025044)
   cannot be applied to that morning's rosters, so they are not audited.
 - Rosters are incomplete in the first weeks of a season, before every player has appeared somewhere.
 - Schedules are as played, so 2019-20 lists only the games that took place.

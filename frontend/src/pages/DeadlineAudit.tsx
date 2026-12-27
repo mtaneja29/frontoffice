@@ -152,7 +152,7 @@ function AuditPage({ list, chosen }: { list: AuditList; chosen: AuditSummary }) 
   );
 }
 
-/** The site opens on the trade with the largest estimated effect, not counting the worked example. */
+/** With no trade in the address, the page shows the largest estimated effect, not counting the worked example. */
 function mostChanged(audits: AuditSummary[]): AuditSummary | undefined {
   const size = (audit: AuditSummary) => audit.teams.reduce((sum, team) => sum + Math.abs(team.wins_change), 0);
   return audits.filter((audit) => !audit.is_development).sort((a, b) => size(b) - size(a))[0];
@@ -160,7 +160,12 @@ function mostChanged(audits: AuditSummary[]): AuditSummary | undefined {
 
 function ListStatus({ message }: { message: string }) {
   usePageTitle("Deadline audit");
-  return <p className="status">{message}</p>;
+  return (
+    <>
+      <h1>Deadline audit</h1>
+      <p className="status">{message}</p>
+    </>
+  );
 }
 
 export function DeadlineAudit({ dealId }: { dealId: string | null }) {

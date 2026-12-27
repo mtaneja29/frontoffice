@@ -44,13 +44,13 @@ from pipelines.features import (
     TRAIN_SEASONS,
     VALIDATION_SEASON,
 )
-from tests.conftest import BEN, DEE
+from tests.conftest import ANN, BEN, BULLS, CAM, DEE, HAWKS
+from tests.test_as_of import with_scrambled_future
 
 BOX_SCORE = ["fgm", "fga", "fg3m", "ftm", "fta", "oreb", "dreb", "ast", "stl", "blk", "tov", "pf"]
 TRADE_DATE = pd.Timestamp("2023-02-06")
 MODEL = MarginModel(home_advantage=2.0, weights={})
 CURVE = WinCurve(intercept=0.0, slope=0.1)
-HAWKS, BULLS = 1, 2
 # Strengths by team column, so the Hawks come first.
 BEFORE, AFTER = np.array([50.0, 50.0]), np.array([60.0, 50.0])
 
@@ -245,6 +245,50 @@ def test_the_guard_runs_before_anything_about_the_trade_is_worked_out(tmp_path, 
     league = League(None, None, None, feed, None)
     with pytest.raises(SystemExit, match="Season 2024 is a test season"):
         prepare_trade(league, "2023999", MODEL, CURVE)
+
+
+def test_a_trade_morning_knows_nothing_from_its_own_day_on(league, monkeypatch):
+    trade_date = pd.Timestamp("2023-01-15")
+    # A game on the trade day itself, and a cup game, which does not count as a win.
+    league.games.loc[league.games["game_id"] == "g3", "game_date"] = trade_date
+    league.player_games.loc[league.player_games["game_id"] == "g3", "game_date"] = trade_date
+    cup = league.games.iloc[[0]].assign(
+        game_id="cup", season_type="nba-cup", game_date=pd.Timestamp("2023-01-05")
+    )
+    league = replace(league, games=pd.concat([league.games, cup], ignore_index=True))
+    # The one game the team adjustments learn from: the Hawks beat the Bulls by 33 at home.
+    features_table = pd.DataFrame(0.0, index=[0], columns=STATS).assign(
+        season=2023,
+        home_team_id=HAWKS,
+        away_team_id=BULLS,
+        margin=33.0,
+        game_date=pd.Timestamp("2023-01-10"),
+    )
+    tables = {
+        "teams": pd.DataFrame({"team_id": [HAWKS, BULLS], "conference": ["East", "West"]}),
+        "players": pd.DataFrame({"player_id": [ANN, BEN, CAM, DEE], "name": list("ABCD")}),
+    }
+    monkeypatch.setattr(audit, "read_season_features", lambda season: features_table)
+    monkeypatch.setattr(audit, "read_table", lambda name: tables[name])
+    no_weights = MarginModel(2.0, dict.fromkeys(STATS, 0.0))
+
+    before = prepare_trade(league, "d1", no_weights, CURVE)
+    assert before.setup.wins_so_far.tolist() == [2, 0]
+    assert before.setup.is_east.tolist() == [True, False]
+    # Weights are zero, so only the adjustment is left: (33 - 2) / 31 = 1 point each way,
+    # and it stays with the team when players move.
+    for version in before.versions.values():
+        assert version.strength == pytest.approx({HAWKS: 1.0, BULLS: -1.0})
+
+    future = with_scrambled_future(league, trade_date)
+    # The trade itself has to stay as it was.
+    until_trade = league.transactions["transaction_date"] <= trade_date
+    future.transactions.loc[until_trade] = league.transactions[until_trade]
+    after = prepare_trade(future, "d1", no_weights, CURVE)
+    assert after.setup.wins_so_far.tolist() == [2, 0]
+    for kind, version in before.versions.items():
+        for team_id, minutes in version.lineups.items():
+            pd.testing.assert_series_equal(minutes, after.versions[kind].lineups[team_id])
 
 
 def test_index_is_newest_first_with_the_development_trade_last():

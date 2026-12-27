@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:server": "vite --mode server",
+    "dev:server": "vite --mode server --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --test"

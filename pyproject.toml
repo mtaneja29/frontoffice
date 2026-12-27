@@ -6,7 +6,15 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["numpy"]
 
 [dependency-groups]
-pipelines = ["pandas", "psycopg[binary]", "scikit-learn", "xgboost-cpu", "ortools"]
+pipelines = [
+    "pandas",
+    "psycopg[binary]",
+    "scikit-learn",
+    # The smaller build has no ready-made version for a Mac.
+    "xgboost-cpu; sys_platform != 'darwin'",
+    "xgboost; sys_platform == 'darwin'",
+    "ortools",
+]
 server = ["fastapi", "uvicorn"]
 dev = ["pytest", "ruff", "httpx2"]
 

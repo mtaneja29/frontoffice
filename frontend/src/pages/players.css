@@ -79,6 +79,15 @@
   .player-charts .player-percentiles {
     grid-column: 2;
   }
+
+  /* Players under the minutes cut have no radar, so its column would stay empty. */
+  .player-charts:not(:has(.player-radar)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .player-charts:not(:has(.player-radar)) > * {
+    grid-column: 1;
+  }
 }
 
 .player-percentiles {
@@ -244,7 +253,26 @@ th.percentile-player {
   display: none;
 }
 
+@media (max-width: 52rem) {
+  .player-table thead th,
+  .player-table td.interval {
+    white-space: normal;
+  }
+}
+
+/* The longest names would run into their numbers. */
+@media (max-width: 22.5rem) {
+  .player-ratings .chart-name,
+  .player-ratings .chart-label {
+    font-size: 0.65rem;
+  }
+}
+
 @media (max-width: 40rem) {
+  .radar .chart-tick {
+    font-size: 13px;
+  }
+
   .wide-only {
     display: none;
   }
@@ -279,14 +307,6 @@ th.percentile-player {
 
   .player-table th[scope="row"] {
     padding-left: 0.5rem;
-  }
-
-  .player-table td.interval {
-    white-space: normal;
-  }
-
-  .player-table thead th {
-    white-space: normal;
   }
 
   .player-filters label {
