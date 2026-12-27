@@ -240,7 +240,7 @@ export interface TradeSide {
   sends: number[];
 }
 
-/** What the live simulator is sent. */
+/** What the simulator is sent. */
 export interface TradeRequest {
   sides: [TradeSide, TradeSide];
 }
@@ -250,7 +250,7 @@ export type WhatIfTeam = Pick<
   "abbreviation" | "name" | "wins_before" | "games_left" | "scenarios" | "players"
 >;
 
-/** What the live simulator answers, with the versions "no_trade" and "your_trade". */
+/** What the simulator answers, with the versions "no_trade" and "your_trade". */
 export interface WhatIf {
   trade_date: string;
   simulated_seasons: number;
@@ -258,7 +258,7 @@ export interface WhatIf {
   teams: [WhatIfTeam, WhatIfTeam];
 }
 
-/** A finished simulation saved with the site, for when the simulator is asleep or down. */
+/** A finished simulation saved with the site, shown first and when the simulator cannot run. */
 export interface SavedExample {
   request: TradeRequest;
   result: WhatIf;

@@ -4,13 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "vite --mode server",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.0",
     "@fontsource/ibm-plex-mono": "^6.0.0",
     "@fontsource/ibm-plex-sans": "^6.0.0",
+    "pyodide": "314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

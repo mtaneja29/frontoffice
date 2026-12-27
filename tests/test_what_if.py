@@ -1,4 +1,4 @@
-"""Tests of the live simulator on a made-up league. Expected values are worked out by hand."""
+"""Tests of the Trade lab simulator on a made-up league. Expected values are worked out by hand."""
 
 import subprocess
 import sys

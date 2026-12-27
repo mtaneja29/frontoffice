@@ -1,7 +1,7 @@
 """Save the league as it stood on the morning of the 2026 trade deadline, for the site.
 
-The Players page and the Trade lab read league.json, the live simulator reads league_day.json,
-and lab_example.json is one finished simulation for when the simulator cannot be reached.
+The Players page and the Trade lab read league.json, the simulator reads league_day.json,
+and lab_example.json is one finished simulation to show before a visitor simulates one.
 """
 
 import json
@@ -224,7 +224,7 @@ def league_page(morning: LeagueMorning) -> dict:
 
 
 def simulator_day(morning: LeagueMorning) -> dict:
-    """Build what the live simulator needs. Teams are named by their place in the list."""
+    """Build what the simulator needs. Teams are named by their place in the list."""
     snapshot, pool, curve = morning.snapshot, morning.pool, morning.curve
     place = {team_id: index for index, team_id in enumerate(morning.teams.index)}
     fixtures = snapshot.fixtures
@@ -272,7 +272,7 @@ def simulator_day(morning: LeagueMorning) -> dict:
 
 
 def simulate_example(day: LeagueDay) -> dict:
-    """Simulate the example trade as the server would, and keep the request with the answer."""
+    """Simulate the example trade as the Trade lab would, and keep the request with the answer."""
     trade = EXAMPLE_TRADE
     return {
         "request": {

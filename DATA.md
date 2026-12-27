@@ -25,7 +25,7 @@ listed positions, which the source records at the end of a season. The files are
 | File | Used by | Contents |
 |---|---|---|
 | `frontend/public/data/league.json` | Players page and Trade lab | Teams with their records. For each player: name, position, team, our rating and its range, expected minutes, share of games played, two made-up prices, and his percentiles in eight skills. |
-| `backend/data/league_day.json` | Live simulator | The remaining schedule, team strength adjustments, and for each player his recent minutes, share of games played and estimated value, with 100 refits of that value. |
+| `backend/data/league_day.json` | Trade lab simulator, in the browser or on a server | The remaining schedule, team strength adjustments, and for each player his recent minutes, share of games played and estimated value, with 100 refits of that value. |
 | `frontend/public/data/lab_example.json` | Trade lab | One finished simulation, the same trade and numbers as audit 2025042. |
 
 Records, names, positions and the schedule are facts from the sources. The only playing statistics given as

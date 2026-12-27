@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  /** Address of the live simulator. Left out of a build that has none. */
+  /** Address of a simulator server. Left out of the published site, which simulates in the browser. */
   readonly VITE_API_URL?: string;
 }
