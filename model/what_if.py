@@ -1,6 +1,6 @@
 """Simulate one trade that a visitor makes up, from a saved morning of the league.
 
-Uses NumPy only, because the live server imports it.
+Uses NumPy only, because it also runs in the browser and on a small server.
 """
 
 from dataclasses import dataclass

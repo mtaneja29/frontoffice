@@ -1,6 +1,6 @@
 """Play out the rest of a season for two versions of the rosters, and summarise the difference.
 
-Uses NumPy only, because the live server imports it.
+Uses NumPy only, because it also runs in the browser and on a small server.
 """
 
 from dataclasses import dataclass

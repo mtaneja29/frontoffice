@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { isConnected, wakeSimulator } from "../api/simulator";
 import type { League, SavedExample, TradeRequest, TradeSide } from "../api/types";
 import { useJson } from "../api/useJson";
 import { RosterPicker } from "../components/RosterPicker";
@@ -8,6 +7,7 @@ import { TradeResult, type ShownResult } from "../components/TradeResult";
 import { TradeSlip } from "../components/TradeSlip";
 import { formatDate, formatSeason } from "../format";
 import { MOST_PLAYERS_SENT, isComplete, isSameTrade, teamOf } from "../labTrade";
+import { wakeServer } from "../simulator";
 import { usePageTitle } from "../usePageTitle";
 import { useSimulation } from "../useSimulation";
 import "./trade-lab.css";
@@ -49,7 +49,7 @@ function hintFor(league: League, { trade, shown }: Session): string {
     return "This trade has not been simulated yet. The result further down is for another one.";
   }
   return shown.isExample
-    ? "This is the saved example, and its result is further down. Change the teams or players to try your own."
+    ? "This trade is the saved example, and its result is already further down. Change the teams or players to try your own."
     : "The result further down is for this trade.";
 }
 
@@ -109,8 +109,8 @@ function LabPage({ league, example }: { league: League; example: SavedExample | 
           Rosters on the morning of {formatDate(league.as_of_date)}, before that day's trades
         </p>
         <p className="finding">
-          Swap up to {MOST_PLAYERS_SENT} players each way between two teams and see what the model makes of the rest of
-          the {formatSeason(league.season)} season. Use it to explore the model, not to predict a trade: estimates like
+          Tick up to {MOST_PLAYERS_SENT} players on each of two teams, then press “Simulate this trade” to see what the
+          model makes of the rest of the {formatSeason(league.season)} season. Use it to explore the model, not to predict a trade: estimates like
           these <a href="#/model">failed our final test</a>.
         </p>
         <p className="lab-limits">
@@ -135,19 +135,12 @@ function LabPage({ league, example }: { league: League; example: SavedExample | 
           onChange={(side) => change([first, side])}
         />
         <TradeSlip league={league} trade={trade} headingRef={slipHeading}>
-          {isConnected ? (
-            <SimulationControls
-              trade={trade}
-              simulation={simulation}
-              hint={hintFor(league, session)}
-              onShowResult={goToResult}
-            />
-          ) : (
-            <p className="notice">
-              Live simulation is not connected yet, so only the saved example has a result. You can still build a trade
-              and see how the two sides compare.
-            </p>
-          )}
+          <SimulationControls
+            trade={trade}
+            simulation={simulation}
+            hint={hintFor(league, session)}
+            onShowResult={goToResult}
+          />
           {example && (isOutdated || !shown?.isExample) && (
             <button type="button" className="plain-button" onClick={returnToExample}>
               Go back to the saved example
@@ -166,7 +159,7 @@ export function TradeLab() {
   usePageTitle("Trade lab");
   const league = useJson<League>("league.json");
   const example = useJson<SavedExample>("lab_example.json");
-  useEffect(wakeSimulator, []);
+  useEffect(wakeServer, []);
 
   if (league.status === "failed") {
     return <p className="status">The players did not load. Check your connection and reload the page.</p>;

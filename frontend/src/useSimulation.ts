@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { SimulatorError, simulateTrade, type Stage } from "./api/simulator";
 import type { TradeRequest, WhatIf } from "./api/types";
+import { SimulatorError, simulateTrade, type Stage } from "./simulator";
 
 /** The latest simulation asked for, and how far it has got. */
 export type Run =
   | { status: "idle" }
-  | { status: Stage | "finished"; trade: TradeRequest }
+  | { status: Stage; trade: TradeRequest }
+  | { status: "finished"; trade: TradeRequest }
   | { status: "failed"; trade: TradeRequest; message: string };
 
 export interface Simulation {

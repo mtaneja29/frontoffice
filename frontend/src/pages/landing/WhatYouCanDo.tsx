@@ -1,5 +1,4 @@
 import type { AuditList } from "../../api/types";
-import { isConnected } from "../../api/simulator";
 import type { Loaded } from "../../api/useJson";
 import { TradeTable } from "../../components/TradeTable";
 import playersPhoneImage from "../../images/players-phone.webp";
@@ -71,10 +70,8 @@ function TradeLab() {
       <div className="landing-text">
         <h3>Trade lab: build your own</h3>
         <p>
-          Swap up to five players each way between two teams. The site checks the deal against its own simple rules, with
-          made-up prices, not real salaries.
-          {!isConnected &&
-            " You can build a trade and check it, but for now only one saved example has simulated results."}
+          Swap up to five players each way between two teams and simulate the rest of the season with and without the
+          trade. The site also checks the deal against its own simple rules, with made-up prices, not real salaries.
         </p>
         <a href="#/lab">Open the Trade lab</a>
       </div>

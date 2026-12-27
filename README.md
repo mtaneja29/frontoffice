@@ -28,10 +28,12 @@ that the audit was built on.
 ## Build your own trade
 
 The Trade lab puts you on the morning of the 5 February 2026 deadline. Pick up to five players from each of two teams
-and a small server simulates the rest of the season with and without your trade. It runs the same code as the audits.
-One of the audited trades was made that very day, and a [test](tests/test_league_day.py) checks that the simulator
-repeats its published numbers exactly. The server is not hosted yet, so on the live site the page shows a saved
-example.
+and the site simulates the rest of the season with and without your trade. The published site needs no server for this.
+The first simulation downloads Python and NumPy into your browser with [Pyodide](https://pyodide.org), about 9 MB, and
+runs the same simulation code as the audits on your own device.
+
+One of the audited trades was made that very day. A [test](tests/test_league_day.py) checks that the simulator repeats
+its published numbers exactly, and [another](frontend/tests/python.test.js) checks that Pyodide gives the same numbers.
 
 The Players page holds the ratings behind all of this, for the 495 players who had appeared by that morning, with a
 radar to compare two of them.
@@ -110,11 +112,14 @@ npm ci
 npm run dev
 ```
 
-The Trade lab looks for its simulator on port 8010:
+The Trade lab can also use a FastAPI server instead of the browser. The published site does not need it:
 
 ```
 uv run uvicorn backend.main:app --port 8010
+npm run dev:server                       # in frontend/, instead of npm run dev
 ```
+
+`npm test` in `frontend/` tests the in-browser simulator. It downloads NumPy for Pyodide the first time.
 
 To use Postgres instead of the CSV files, copy `.env.example` to `.env` and set a password in both lines, then:
 
@@ -130,8 +135,8 @@ uv run --env-file .env python -m pipelines.roster_check
 |---|---|
 | `model/` | The maths. Lineups and ratings start from `as_of.py`, which returns only what was known on a date. |
 | `pipelines/` | Offline jobs: download, clean, score the model and audit the trades. |
-| `backend/` | The FastAPI server behind the Trade lab. It checks a trade, calls `model/` and returns the result. |
-| `frontend/` | The React and TypeScript site. It reads saved JSON, and only the Trade lab calls the server. |
+| `backend/` | An optional FastAPI server for the Trade lab. It checks a trade, calls `model/` and returns the result. |
+| `frontend/` | The React and TypeScript site. It reads saved JSON, and the Trade lab runs `model/` in the browser. |
 | `tests/` | Tests on a small made-up league whose answers can be worked out by hand. |
 
 Sources, terms and known data problems are in [DATA.md](DATA.md).
@@ -144,3 +149,6 @@ NBA, its teams or SportsDataverse. Statistics come from [NBA.com](https://www.nb
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cleaned and modified here). Raw data is not
 included, and NBA.com's terms apply to the underlying statistics. Team names are used only for identification.
 Not for betting use.
+
+The in-browser simulator uses [Pyodide](https://github.com/pyodide/pyodide) ([MPL 2.0](https://www.mozilla.org/MPL/2.0/)),
+unmodified. Its loader is part of the built site, and its large files come from jsDelivr.

@@ -1,6 +1,6 @@
 """Search for trades that strengthen one team without weakening its partner.
 
-Uses OR-Tools, so this module runs offline only. The live server must not import it.
+Uses OR-Tools, so this module runs offline only. The live simulator must not import it.
 """
 
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-"""The Trade lab's web server: check a proposed trade, simulate it and send back the result."""
+"""An optional web server for the Trade lab: check a trade, simulate it and send it back."""
 
 import json
 from collections.abc import AsyncIterator

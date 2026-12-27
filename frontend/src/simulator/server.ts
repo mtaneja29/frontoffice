@@ -1,9 +1,8 @@
-import type { TradeRequest, WhatIf, WhatIfTeam } from "./types";
+import type { TradeRequest, WhatIf, WhatIfTeam } from "../api/types";
+import { SimulatorError, type Simulate } from "./common";
 
-const SERVER_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
-
-/** False when the site was built without the address of a simulator. */
-export const isConnected = Boolean(SERVER_URL);
+/** Undefined when the site was built without a server, as the published one is. */
+export const SERVER_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
 
 /** A free host may put a quiet server to sleep, and take about a minute to wake it. */
 const WAKE_LIMIT_MS = 90_000;
@@ -12,11 +11,6 @@ const SIMULATION_LIMIT_MS = 120_000;
 const RETRY_PAUSE_MS = 3_000;
 /** What the host may answer for a server that is still starting. */
 const GATEWAY_ERRORS = [502, 503, 504];
-
-export type Stage = "waking" | "simulating";
-
-/** A failure whose message is written for the visitor. */
-export class SimulatorError extends Error {}
 
 interface Answer {
   status: number;
@@ -96,16 +90,12 @@ async function askForResult(trade: TradeRequest, signal: AbortSignal): Promise<W
 }
 
 /** Sends one request so that a sleeping server starts to wake. The answer does not matter. */
-export function wakeSimulator(): void {
-  if (isConnected) void ask("/health", { signal: limitedTo(WAKE_LIMIT_MS) });
+export function wakeServer(): void {
+  if (SERVER_URL) void ask("/health", { signal: limitedTo(WAKE_LIMIT_MS) });
 }
 
-/** Waits for the server to wake, then has it simulate the trade. Throws a SimulatorError if that fails. */
-export async function simulateTrade(
-  trade: TradeRequest,
-  signal: AbortSignal,
-  onStage: (stage: Stage) => void,
-): Promise<WhatIf> {
+/** Waits for the server to wake, then has it simulate the trade. */
+export const simulateOnServer: Simulate = async (trade, signal, onStage) => {
   // The second try is for a server that stopped or restarted just after it said it was awake.
   for (let attempt = 1; attempt <= 2; attempt++) {
     onStage("waking");
@@ -115,4 +105,4 @@ export async function simulateTrade(
     if (result) return result;
   }
   throw new SimulatorError("The simulator is awake but failed on this trade. Try again, or try another trade.");
-}
+};
