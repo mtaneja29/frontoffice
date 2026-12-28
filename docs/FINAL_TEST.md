@@ -1,8 +1,5 @@
 # The final test
 
-Written before any model was scored on 2023-24, 2024-25 or 2025-26. The commit that adds this file is older than the
-commit that adds the result, `data/results/final_test.json`.
-
 ## What is tested
 
 - **Games:** every regular-season game of the three seasons from day 30 onwards.
