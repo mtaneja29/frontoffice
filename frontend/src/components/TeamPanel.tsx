@@ -4,6 +4,7 @@ import { DotInterval } from "../charts/DotInterval";
 import { Histogram } from "../charts/Histogram";
 import { formatDate, formatPercent, formatSigned } from "../format";
 import { SCENARIOS } from "../scenarios";
+import "./team-panel.css";
 
 interface Props {
   team: WhatIfTeam;
@@ -12,7 +13,7 @@ interface Props {
   axis: { min: number; max: number };
   /** Left out for a trade that never happened. */
   realWins?: number;
-  /** Shown between the tables and the charts. */
+  /** Shown under the tables, above the charts. */
   children?: ReactNode;
 }
 
@@ -35,7 +36,7 @@ export function TeamPanel({ team, snapshotDate, axis, realWins, children }: Prop
   const spoken = rows.map((row) => `${row.label}: ${row.value} wins on average, range ${row.low} to ${row.high}`);
   const marker = realWins === undefined ? undefined : { label: `Really won ${realWins}`, value: realWins };
   return (
-    <section className="panel" aria-labelledby={`team-${team.abbreviation}`}>
+    <section className="panel team-panel" aria-labelledby={`team-${team.abbreviation}`}>
       <header className="panel-header">
         <h2 id={`team-${team.abbreviation}`}>{team.name}</h2>
         <p>
@@ -44,75 +45,76 @@ export function TeamPanel({ team, snapshotDate, axis, realWins, children }: Prop
         </p>
       </header>
 
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Version</th>
-              <th scope="col" className="numeric">
-                Wins
-              </th>
-              <th scope="col" className="numeric">
-                Range
-              </th>
-              <th scope="col" className="numeric">
-                Playoffs
-              </th>
-              <th scope="col" className="numeric">
-                Title
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {team.scenarios.map((scenario) => (
-              <tr key={scenario.kind}>
-                <VersionName {...SCENARIOS[scenario.kind]} />
-                <td className="numeric">{scenario.mean_wins.toFixed(1)}</td>
-                <td className="numeric">
-                  {scenario.low_wins}–{scenario.high_wins}
-                </td>
-                <td className="numeric">{formatPercent(scenario.playoff_chance)}</td>
-                <td className="numeric">{formatPercent(scenario.title_chance)}</td>
+      <div className="team-numbers">
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Version</th>
+                <th scope="col" className="numeric">
+                  Wins
+                </th>
+                <th scope="col" className="numeric">
+                  Range
+                </th>
+                <th scope="col" className="numeric">
+                  Playoffs
+                </th>
+                <th scope="col" className="numeric">
+                  Title
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Against no trade</th>
-              <th scope="col" className="numeric">
-                Wins
-              </th>
-              <th scope="col" className="numeric">
-                Points
-              </th>
-              <th scope="col" className="numeric">
-                Ratings range
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {team.scenarios
-              .filter((scenario) => scenario.kind !== "no_trade")
-              .map((scenario) => (
+            </thead>
+            <tbody>
+              {team.scenarios.map((scenario) => (
                 <tr key={scenario.kind}>
                   <VersionName {...SCENARIOS[scenario.kind]} />
-                  <td className="numeric">{formatSigned(scenario.wins_change)}</td>
-                  <td className="numeric">{formatSigned(scenario.points_change, 2)}</td>
-                  <td className="numeric interval">
-                    {formatSigned(scenario.points_change_low, 2)} to {formatSigned(scenario.points_change_high, 2)}
+                  <td className="numeric">{scenario.mean_wins.toFixed(1)}</td>
+                  <td className="numeric">
+                    {scenario.low_wins}–{scenario.high_wins}
                   </td>
+                  <td className="numeric">{formatPercent(scenario.playoff_chance)}</td>
+                  <td className="numeric">{formatPercent(scenario.title_chance)}</td>
                 </tr>
               ))}
-          </tbody>
-        </table>
+            </tbody>
+          </table>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Against no trade</th>
+                <th scope="col" className="numeric">
+                  Wins
+                </th>
+                <th scope="col" className="numeric">
+                  Points
+                </th>
+                <th scope="col" className="numeric">
+                  Ratings range
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {team.scenarios
+                .filter((scenario) => scenario.kind !== "no_trade")
+                .map((scenario) => (
+                  <tr key={scenario.kind}>
+                    <VersionName {...SCENARIOS[scenario.kind]} />
+                    <td className="numeric">{formatSigned(scenario.wins_change)}</td>
+                    <td className="numeric">{formatSigned(scenario.points_change, 2)}</td>
+                    <td className="numeric interval">
+                      {formatSigned(scenario.points_change_low, 2)} to {formatSigned(scenario.points_change_high, 2)}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="source">Points are per game. The 90% ratings range is for points.</p>
+        {children}
       </div>
-      <p className="source">Points are per game. The 90% ratings range is for points.</p>
-      {children}
 
       <figure>
         <figcaption>Average final wins and range</figcaption>
@@ -123,18 +125,21 @@ export function TeamPanel({ team, snapshotDate, axis, realWins, children }: Prop
           description={`${[...spoken, ...(marker ? [marker.label] : [])].join(". ")}.`}
         />
       </figure>
-      <figure>
-        <figcaption>How often each win total came up</figcaption>
-        <Histogram
-          series={team.scenarios.map((scenario) => ({
-            ...SCENARIOS[scenario.kind],
-            bars: scenario.win_totals.map((total) => ({ value: total.wins, share: total.share })),
-          }))}
-          {...axis}
-          description={`Spread of simulated win totals. ${spoken.join(". ")}.`}
-        />
-      </figure>
-      <p className="source">Rosters as of {formatDate(snapshotDate)}. Statistics: NBA.com.</p>
+      <div>
+        <figure>
+          <figcaption>How often each win total came up, in % of seasons</figcaption>
+          <Histogram
+            name={team.name}
+            series={team.scenarios.map((scenario) => ({
+              ...SCENARIOS[scenario.kind],
+              bars: scenario.win_totals.map((total) => ({ value: total.wins, share: total.share })),
+            }))}
+            {...axis}
+            description={`Spread of simulated win totals. ${spoken.join(". ")}.`}
+          />
+        </figure>
+        <p className="source">Rosters as of {formatDate(snapshotDate)}. Statistics: NBA.com.</p>
+      </div>
     </section>
   );
 }

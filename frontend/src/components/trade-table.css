@@ -1,0 +1,85 @@
+/* The table answers to its own width, because it also stands in a narrow column on the landing page. */
+.trade-table-room {
+  container-type: inline-size;
+}
+
+.trade-table {
+  font-size: 0.875rem;
+}
+
+.trade-table th,
+.trade-table td {
+  padding-block: 0.25rem;
+}
+
+.season {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  vertical-align: top;
+}
+
+.current-trade {
+  background: var(--accent-tint);
+}
+
+.current-trade a {
+  font-weight: 600;
+}
+
+.trade-label {
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.current-trade .trade-label:first-of-type {
+  color: var(--accent-strong);
+}
+
+.change-bar {
+  display: none;
+}
+
+@container (min-width: 34rem) {
+  .trade-table {
+    /* The titles and numbers need about the same room at any width. The bars take a share of the rest. */
+    --bar-room: calc(28cqi - 6.6rem);
+  }
+
+  .trade-table .wins-change {
+    position: relative;
+    /* As narrow as its content, so that the titles get the space left over. */
+    width: 1px;
+    padding-right: calc(var(--bar-room) + 1.25rem);
+  }
+
+  .trade-table .wins-change-heading {
+    text-align: left;
+  }
+
+  .change-bar {
+    position: absolute;
+    top: 0;
+    right: 0.625rem;
+    display: block;
+    width: var(--bar-room);
+    height: 100%;
+  }
+
+  .change-bar-zero {
+    stroke: var(--muted);
+  }
+
+  .change-bar-size {
+    stroke: var(--accent);
+    stroke-width: 0.625rem;
+  }
+}
+
+@container (min-width: 50rem) {
+  .trade-table {
+    font-size: 1rem;
+  }
+}

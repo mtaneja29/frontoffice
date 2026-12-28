@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import type { League, TradeRequest, WhatIf, WhatIfTeam } from "../api/types";
 import { formatDate, formatSeason } from "../format";
 import { sideSendingMinutes, tradeInWords } from "../labTrade";
@@ -6,6 +6,7 @@ import { SMALLEST_SHOWN, changesInWords, unclearInWords, winsAxis, winsChange } 
 import { Lineups } from "./Lineups";
 import { SimulationNotes } from "./SimulationNotes";
 import { TeamPanel } from "./TeamPanel";
+import { TeamSpreads } from "./TeamSpreads";
 import { Warning } from "./Warning";
 
 /** The saved example is a real trade from that day, so it has an audit too. */
@@ -28,6 +29,13 @@ interface Props {
   headingRef: Ref<HTMLHeadingElement>;
 }
 
+export function findingInWords(league: League, { teams }: WhatIf): string {
+  const changes = changesInWords(teams, "your_trade");
+  const season = formatSeason(league.season);
+  const unclear = unclearInWords(teams, "your_trade");
+  return `With this trade, the model estimates ${changes} by the end of the ${season} season. ${unclear}`;
+}
+
 /** Counts the minutes a game that nobody left on the team can take. */
 function openMinutes(team: WhatIfTeam): number {
   return TEAM_MINUTES - team.players.reduce((sum, player) => sum + (player.minutes.your_trade ?? 0), 0);
@@ -46,7 +54,7 @@ function TradeCautions({ league, shown }: { league: League; shown: ShownResult }
   return (
     <>
       {sender && (
-        <p className="result-caution">
+        <p>
           <strong>The {sender.team.name} send away more playing time than they get back:</strong>{" "}
           {sender.minutes.toFixed(1)} minutes a game.{" "}
           {gains
@@ -55,20 +63,20 @@ function TradeCautions({ league, shown }: { league: League; shown: ShownResult }
         </p>
       )}
       {receiverLoses && (
-        <p className="result-caution">
+        <p>
           The {receiver.name} have to fit in that extra playing time, and the model cuts everyone's minutes to do it,
           even the stars'. A real coach would not, so part of their loss may come from the model alone.
         </p>
       )}
       {shortTeams.map((team) => (
-        <p key={team.abbreviation} className="result-caution">
+        <p key={team.abbreviation}>
           The {team.name} do not have enough players left to fill their minutes. The model gives{" "}
           {openMinutes(team).toFixed(0)} of the {TEAM_MINUTES} minutes a game to replacement-level players, who are not
           listed below.
         </p>
       ))}
       {first.sends.length !== second.sends.length && (
-        <p className="result-caution">
+        <p>
           The teams send different numbers of players, {first.sends.length} and {second.sends.length}. Roster size
           limits are ignored here.
         </p>
@@ -77,35 +85,68 @@ function TradeCautions({ league, shown }: { league: League; shown: ShownResult }
   );
 }
 
+/** The charts of both teams. They wait for the visitor to reach them before the bars move. */
+function ResultSpreads({ teams }: { teams: WhatIfTeam[] }) {
+  const charts = useRef<HTMLDivElement>(null);
+  const [isReached, setIsReached] = useState(false);
+  useEffect(() => {
+    if (!charts.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setIsReached(true);
+      },
+      // Leaves out the lowest third of the screen, where only the team names would show.
+      { rootMargin: "0px 0px -33% 0px" },
+    );
+    observer.observe(charts.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={charts} className={isReached ? undefined : "not-reached"}>
+      <TeamSpreads teams={teams} kind="your_trade" />
+    </div>
+  );
+}
+
 /** Shows what one simulated trade does to both teams, and always says which trade that is. */
 export function TradeResult({ league, shown, isOutdated, headingRef }: Props) {
   const { trade, result, isExample } = shown;
   const axis = winsAxis(result.teams);
+  const tradeWords = tradeInWords(league, trade);
   return (
     <>
-      <section aria-labelledby="result-title">
-        <h2 id="result-title" ref={headingRef} tabIndex={-1}>
-          {isExample ? "Saved example: result" : "Result of your trade"}
-        </h2>
-        <p className="result-trade">{tradeInWords(league, trade)}</p>
-        {isExample && (
-          <p>
-            These teams really made this trade later that day. The <a href={EXAMPLE_AUDIT}>deadline audit</a> of it
-            adds how the season ended.
-          </p>
-        )}
-        {isOutdated && (
-          <p className="notice">
-            You have changed the trade since. Everything below is still for the trade named here.
-          </p>
-        )}
-        <p className="finding">
-          With this trade, the model estimates {changesInWords(result.teams, "your_trade")} by the end of the{" "}
-          {formatSeason(league.season)} season. {unclearInWords(result.teams, "your_trade")}
-        </p>
-        <TradeCautions league={league} shown={shown} />
-        <Warning />
+      <section className="stage stage-with-chart" aria-labelledby="result-title">
+        <div className="stage-top">
+          <div className="result-top">
+            <h2 id="result-title" ref={headingRef} tabIndex={-1}>
+              {isExample ? "Saved example: result" : "Result of your trade"}
+            </h2>
+            <p className="result-trade">{tradeWords}</p>
+            <p className="source">Rosters as of {formatDate(result.trade_date)}. Statistics: NBA.com.</p>
+            {isExample && (
+              <p>
+                These teams really made this trade later that day. The <a href={EXAMPLE_AUDIT}>deadline audit</a> of it
+                adds how the season ended.
+              </p>
+            )}
+            {isOutdated && (
+              <p className="notice">
+                You have changed the trade since. Everything below is still for the trade named here.
+              </p>
+            )}
+          </div>
+          <Warning />
+        </div>
+        {/* The key starts the charts again for each new result. */}
+        <ResultSpreads key={`${isExample} ${tradeWords}`} teams={result.teams} />
       </section>
+
+      <div className="result-finding">
+        <p className="finding">{findingInWords(league, result)}</p>
+        <div className="result-cautions">
+          <TradeCautions league={league} shown={shown} />
+        </div>
+      </div>
 
       <div className="team-panels">
         {result.teams.map((team) => (

@@ -13,7 +13,7 @@ predict what trades change, and the site says so on every audit and simulated tr
 
 [![CI](https://github.com/mtaneja29/frontoffice/actions/workflows/ci.yml/badge.svg)](https://github.com/mtaneja29/frontoffice/actions/workflows/ci.yml)
 
-![The audit page for James Harden for Darius Garland, with the list of ten audited trades](docs/audit.jpg)
+![The audit page for James Harden for Darius Garland, with each team's simulated wins with and without the trade](docs/audit.jpg)
 
 ## How it works
 

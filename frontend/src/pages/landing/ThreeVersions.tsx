@@ -25,7 +25,7 @@ function VersionRow({ kind, meaning, teams }: { kind: ScenarioKind; meaning: str
 function VersionTable({ audit }: { audit: Audit }) {
   const { teams } = audit;
   return (
-    <div className="table-scroll">
+    <div className="table-scroll versions">
       <table>
         <caption>The James Harden trade, average final wins</caption>
         <thead>
@@ -64,8 +64,8 @@ function VersionTable({ audit }: { audit: Audit }) {
 export function ThreeVersions({ audit }: { audit: Loaded<Audit> }) {
   return (
     <section className="landing-section text-and-table">
+      <h2>One season, three versions</h2>
       <div className="landing-text">
-        <h2>One season, three versions</h2>
         <p>
           Each winter the NBA has a trade deadline, the last day teams can swap players that season. Afterwards we see
           how the season went, but never how it would have gone without a trade.

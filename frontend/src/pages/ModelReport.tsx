@@ -4,41 +4,26 @@ import { CalibrationChart } from "../components/CalibrationChart";
 import { EventValues } from "../components/EventValues";
 import { FinalResults } from "../components/FinalResults";
 import { ModelScores } from "../components/ModelScores";
+import { TestAtAGlance } from "../components/TestAtAGlance";
 import { TradeEstimates } from "../components/TradeEstimates";
 import { formatCount, formatSeason, formatSeasons } from "../format";
 import { usePageTitle } from "../usePageTitle";
 import { rangeInWords, rankInWords, startInWords } from "../verdicts";
-
-function HowToRead() {
-  return (
-    <section className="reading-notes">
-      <h2>How to read the scores</h2>
-      <ul>
-        <li>
-          Log loss judges the chances a model gives, and punishes confident mistakes most. Lower is better. Calling
-          every game 50-50 scores 0.6931.
-        </li>
-        <li>Winner picked is how often the team given the better chance won.</li>
-        <li>Elo rates teams from past results only. It does not know who is on a team, so it cannot judge a trade.</li>
-        <li>Game Score is a published formula that adds up a player's box score.</li>
-        <li>Boosted trees (XGBoost) combine many small decision rules, using the same inputs as our model and the Game Score total.</li>
-        <li>Home team only gives every home team the same chance.</li>
-      </ul>
-    </section>
-  );
-}
+import "./model-report.css";
 
 function ValidationResults({ report }: { report: Report }) {
   const { validation } = report;
   const nextSeason = formatSeason(report.calibration_season);
   return (
-    <section>
-      <h2>Results while choosing the model</h2>
-      <p className="section-intro">
-        The models learned from {formatSeasons(report.train.seasons)} and were compared on{" "}
-        {formatSeason(validation.season)}. {rankInWords(validation.models)} That season was used to choose between
-        them, so a good score here is a little flattering.
-      </p>
+    <section className="model-section side-by-side">
+      <div>
+        <h2>Results while choosing the model</h2>
+        <p className="section-intro">
+          The models learned from {formatSeasons(report.train.seasons)} and were compared on{" "}
+          {formatSeason(validation.season)}. {rankInWords(validation.models)} That season was used to choose between
+          them, so a good score here is a little flattering.
+        </p>
+      </div>
       <div className="table-scroll score-table">
         <ModelScores
           models={validation.models}
@@ -57,13 +42,13 @@ function ValidationResults({ report }: { report: Report }) {
 function Calibration({ report }: { report: Report }) {
   const { validation, final_test } = report;
   return (
-    <section>
+    <section className="model-section">
       <h2>Do its chances match what happened?</h2>
       <p className="section-intro">
         Games are grouped by the chance our model gave the home team. A dot on the dashed line means those home teams
         won as often as the model said. Below the line, they won less often.
       </p>
-      <div className="team-panels">
+      <div className="team-panels calibration-panels">
         <CalibrationChart
           title="Final test"
           groups={final_test.calibration_table}
@@ -101,19 +86,21 @@ function RangeResults({ report }: { report: Report }) {
   const development = report.development_range_check;
   const final = report.final_test.range_check;
   return (
-    <section>
-      <h2>Does the wins range hold?</h2>
-      <p className="section-intro">
-        The rest of each season was simulated for every team from two dates, because the audited trades fall between
-        them. The range should hold a team's real total as often as the model expects.
-      </p>
-      <ul className="rules">
-        {final.map((check) => (
-          <li key={check.days_from_deadline}>
-            {startInWords(check)}: {rangeInWords(check)}
-          </li>
-        ))}
-      </ul>
+    <section className="model-section side-by-side">
+      <div>
+        <h2>Does the wins range hold?</h2>
+        <p className="section-intro">
+          The rest of each season was simulated for every team from two dates, because the audited trades fall between
+          them. The range should hold a team's real total as often as the model expects.
+        </p>
+        <ul className="rules">
+          {final.map((check) => (
+            <li key={check.days_from_deadline}>
+              {startInWords(check)}: {rangeInWords(check)}
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="table-scroll score-table">
         <table>
           <thead>
@@ -147,7 +134,6 @@ function RangeResults({ report }: { report: Report }) {
 function ReportSections({ report }: { report: Report }) {
   return (
     <>
-      <HowToRead />
       <FinalResults test={report.final_test} />
       <TradeEstimates report={report} />
       <ValidationResults report={report} />
@@ -163,15 +149,20 @@ export function ModelReport() {
   usePageTitle("Model report");
   return (
     <>
-      <div className="page-title">
-        <h1>Model report</h1>
-        <p className="finding">
-          Our model rates each player from box scores, using what each event was worth in past games. It adds up the
-          players expected to play, and turns the gap between two teams into a chance of winning.
-        </p>
+      <div className={report.status === "ready" ? "stage stage-with-chart results-stage model-stage" : "stage model-stage"}>
+        <div className="stage-top">
+          <h1>Model report</h1>
+          <p className="finding">
+            Our model rates each player from box scores, using what each event was worth in past games. It adds up the
+            players expected to play, and turns the gap between two teams into a chance of winning.
+          </p>
+        </div>
+        {report.status === "loading" && <p className="status">Loading the results</p>}
+        {report.status === "failed" && (
+          <p className="status">The results did not load. Check your connection and reload the page.</p>
+        )}
+        {report.status === "ready" && <TestAtAGlance test={report.content.final_test} />}
       </div>
-      {report.status === "loading" && <p>Loading the results</p>}
-      {report.status === "failed" && <p>The results did not load. Check your connection and reload the page.</p>}
       {report.status === "ready" && <ReportSections report={report.content} />}
     </>
   );

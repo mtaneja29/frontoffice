@@ -10,7 +10,7 @@ function Gap({ model }: { model: FinalScore }) {
     <>
       {formatSigned(mean, 4)}
       <span className="cell-detail">
-        {formatSigned(low, 4)} to {formatSigned(high, 4)}
+        {formatSigned(low, 4)}&nbsp;to {formatSigned(high, 4)}
       </span>
     </>
   );
@@ -50,40 +50,71 @@ function SeasonScores({ test }: { test: FinalTest }) {
   );
 }
 
+function HowToRead() {
+  return (
+    <div className="reading-notes">
+      <h3>How to read the scores</h3>
+      <ul>
+        <li>
+          Log loss judges the chances a model gives, and punishes confident mistakes most. Lower is better. Calling
+          every game 50-50 scores 0.6931.
+        </li>
+        <li>Winner picked is how often the team given the better chance won.</li>
+        <li>Elo rates teams from past results only. It does not know who is on a team, so it cannot judge a trade.</li>
+        <li>Game Score is a published formula that adds up a player's box score.</li>
+        <li>
+          Boosted trees (XGBoost) combine many small decision rules, using the same inputs as our model and the Game
+          Score total.
+        </li>
+        <li>Home team only gives every home team the same chance.</li>
+      </ul>
+    </div>
+  );
+}
+
 export function FinalResults({ test }: { test: FinalTest }) {
   const source = `${formatCount(test.games)} games, ${formatSeasons(test.seasons)}. Statistics: NBA.com.`;
   return (
-    <section>
-      <h2>Final test</h2>
-      <p className="section-intro">
-        These seasons were kept back until the model was finished, then used once. The main question was set beforehand:
-        does our model beat Elo? <strong>{againstEloInWords(test.models)}</strong> {othersInWords(test.models)}{" "}
-        {lowestInWords(test.models)}
-      </p>
-      <p className="section-intro">
-        That is about predicting games. What a trade changes was tested too
-        {test.trade_check.slope < 0 && (
-          <>
-            , and <strong>there the model failed</strong>
-          </>
-        )}
-        . The next section has the details.
-      </p>
-      <div className="table-scroll score-table">
-        <ModelScores models={test.models} lastHeading="Gap to our model" lastCell={(model) => <Gap model={model} />} />
-        <p className="source">
-          The gap is in log loss, with its 90% range below it. Above zero is worse than our model. {source}
+    <section className="model-section side-by-side final-results">
+      <div>
+        <h2>Final test</h2>
+        <p className="section-intro">
+          These seasons were kept back until the model was finished, then used once. The main question was set
+          beforehand: does our model beat Elo? <strong>{againstEloInWords(test.models)}</strong>{" "}
+          {othersInWords(test.models)} {lowestInWords(test.models)}
+        </p>
+        <p className="section-intro">
+          That is about predicting games. What a trade changes was tested too
+          {test.trade_check.slope < 0 && (
+            <>
+              , and <strong>there the model failed</strong>
+            </>
+          )}
+          . The next section has the details.
         </p>
       </div>
-      <div className="table-scroll score-table">
-        <SeasonScores test={test} />
-        <p className="source">
-          <a href="https://github.com/mtaneja29/frontoffice/blob/main/docs/FINAL_TEST.md">
-            The rules for reading this test
-          </a>{" "}
-          were written before it was run. Log loss, with the share of winners picked below it. {source}
-        </p>
+      <div className="final-tables">
+        <div className="table-scroll score-table">
+          <ModelScores
+            models={test.models}
+            lastHeading="Gap to our model"
+            lastCell={(model) => <Gap model={model} />}
+          />
+          <p className="source">
+            The gap is in log loss, with its 90% range below it. Above zero is worse than our model. {source}
+          </p>
+        </div>
+        <div className="table-scroll score-table">
+          <SeasonScores test={test} />
+          <p className="source">
+            <a href="https://github.com/mtaneja29/frontoffice/blob/main/docs/FINAL_TEST.md">
+              The rules for reading this test
+            </a>{" "}
+            were written before it was run. Log loss, with the share of winners picked below it. {source}
+          </p>
+        </div>
       </div>
+      <HowToRead />
     </section>
   );
 }

@@ -8,3 +8,8 @@ export function ticksBetween(min: number, max: number, step: number): number[] {
   for (let tick = Math.ceil(min / step) * step; tick <= max; tick += step) ticks.push(tick);
   return ticks;
 }
+
+/** Keeps the number at the very end of an axis inside the chart. */
+export function tickAnchor(tick: number, min: number, max: number): "middle" | "end" {
+  return percentAlong(tick, min, max) > 98 ? "end" : "middle";
+}

@@ -1,5 +1,5 @@
 import { formatNumber } from "../format";
-import { percentAlong, ticksBetween } from "./scale";
+import { percentAlong, tickAnchor, ticksBetween } from "./scale";
 
 export interface IntervalRow {
   label: string;
@@ -23,6 +23,7 @@ interface Props {
 const ROW_HEIGHT = 30;
 const LABEL_HEIGHT = 18;
 const TOP = 22;
+const LINE_WIDTH = 4;
 
 /** Keeps a label near either edge from running outside the chart. */
 function anchorAt(value: number, min: number, max: number): "start" | "middle" | "end" {
@@ -41,7 +42,7 @@ export function DotInterval({ rows, min, max, step = 5, marker, labelDecimals, d
       {ticksBetween(min, max, step).map((tick) => (
         <g key={tick}>
           <line className="chart-grid" x1={x(tick)} x2={x(tick)} y1={TOP} y2={bottom} />
-          <text className="chart-tick" x={x(tick)} y={bottom + 16} textAnchor="middle">
+          <text className="chart-tick" x={x(tick)} y={bottom + 16} textAnchor={tickAnchor(tick, min, max)}>
             {formatNumber(tick, 0)}
           </text>
         </g>
@@ -58,19 +59,26 @@ export function DotInterval({ rows, min, max, step = 5, marker, labelDecimals, d
         const top = TOP + rowHeight * index;
         const y = top + labelHeight + ROW_HEIGHT / 2;
         return (
-          <g key={row.label}>
+          // By place, so that a row moves when it shows someone else.
+          <g key={index} className="interval-row">
             {labelDecimals !== undefined && (
               <>
                 <text className="chart-name" x="0%" y={top + 16}>
                   {row.label}
                 </text>
                 <text className="chart-label" x="100%" y={top + 16} textAnchor="end">
-                  {formatNumber(row.value, labelDecimals)} ({formatNumber(row.low, labelDecimals)} to{" "}
-                  {formatNumber(row.high, labelDecimals)})
+                  {`${formatNumber(row.value, labelDecimals)} (${formatNumber(row.low, labelDecimals)} to ${formatNumber(row.high, labelDecimals)})`}
                 </text>
               </>
             )}
-            <line x1={x(row.low)} x2={x(row.high)} y1={y} y2={y} stroke={row.color} strokeWidth={3} />
+            {/* A thin box, because browsers cannot animate the ends of a line. */}
+            <rect
+              x={x(row.low)}
+              y={y - LINE_WIDTH / 2}
+              width={`${percentAlong(row.high, min, max) - percentAlong(row.low, min, max)}%`}
+              height={LINE_WIDTH}
+              fill={row.color}
+            />
             <circle cx={x(row.value)} cy={y} r={6} fill={row.color} />
           </g>
         );

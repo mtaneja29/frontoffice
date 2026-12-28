@@ -1,6 +1,7 @@
-import type { Audit, AuditList, ModelReport } from "../api/types";
+import type { Audit, AuditList, League, ModelReport } from "../api/types";
 import { useJson } from "../api/useJson";
 import { REPO_URL, SiteFooter } from "../components/SiteFooter";
+import { ThemeButton } from "../components/ThemeButton";
 import { usePageTitle } from "../usePageTitle";
 import { HowFarToTrustIt } from "./landing/HowFarToTrustIt";
 import { HowItWorks } from "./landing/HowItWorks";
@@ -14,7 +15,7 @@ const EXAMPLE_FILE = "audits/2025026.json";
 
 function Closing() {
   return (
-    <section className="landing-section text-and-table">
+    <section className="landing-section text-and-table closing">
       <h2>A project by Mrigaj Taneja</h2>
       <div>
         <p>
@@ -37,6 +38,7 @@ export function Landing() {
   usePageTitle("NBA deadline trades, simulated");
   const audit = useJson<Audit>(EXAMPLE_FILE);
   const list = useJson<AuditList>("audits.json");
+  const league = useJson<League>("league.json");
   const report = useJson<ModelReport>("model_report.json");
   return (
     <div className="landing">
@@ -45,12 +47,13 @@ export function Landing() {
         <a className="repo-link" href={REPO_URL}>
           Code on GitHub
         </a>
+        <ThemeButton />
       </header>
       <main tabIndex={-1}>
         <Opening audit={audit} />
         <ThreeVersions audit={audit} />
         <HowItWorks />
-        <WhatYouCanDo list={list} />
+        <WhatYouCanDo list={list} league={league} />
         <HowFarToTrustIt report={report} />
         <Closing />
       </main>

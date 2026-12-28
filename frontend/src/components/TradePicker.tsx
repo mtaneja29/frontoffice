@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import type { AuditList } from "../api/types";
 import { formatCount } from "../format";
 import { TradeTable } from "./TradeTable";
@@ -5,16 +6,18 @@ import { TradeTable } from "./TradeTable";
 interface Props {
   list: AuditList;
   currentId: string;
+  /** The part that opens to show the trades. */
+  tradesRef: Ref<HTMLDetailsElement>;
 }
 
-/** Matches the width in styles.css where the list moves beside the title. */
-const ROOM_FOR_LIST = "(min-width: 64rem)";
+/** On phones the list starts folded, because it would fill the screen before the chosen trade. */
+const ROOM_FOR_LIST = "(min-width: 40rem)";
 
-export function TradePicker({ list, currentId }: Props) {
+export function TradePicker({ list, currentId, tradesRef }: Props) {
   const chosenByRules = list.audits.filter((audit) => !audit.is_development);
   return (
     <div className="picker">
-      <details open={window.matchMedia(ROOM_FOR_LIST).matches}>
+      <details ref={tradesRef} open={window.matchMedia(ROOM_FOR_LIST).matches}>
         <summary>Audited trades ({list.audits.length})</summary>
         <TradeTable audits={list.audits} currentId={currentId} />
         <p className="source">The model's estimate for the real trade, against no trade. Statistics: NBA.com.</p>

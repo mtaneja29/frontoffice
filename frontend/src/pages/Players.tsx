@@ -1,6 +1,9 @@
 import type { League, LeaguePlayer } from "../api/types";
 import { useJson } from "../api/useJson";
+import { RatingSkyline } from "../charts/RatingSkyline";
+import { PageStatus } from "../components/PageStatus";
 import { PlayerComparison } from "../components/PlayerComparison";
+import { PlayerSlots } from "../components/PlayerSlots";
 import { PlayerTable } from "../components/PlayerTable";
 import { formatDate, formatList, formatSeason } from "../format";
 import { usePageTitle } from "../usePageTitle";
@@ -80,45 +83,34 @@ function PlayersContent({ league, playerId, comparedId }: Props & { league: Leag
 
   return (
     <>
-      <div className="player-top">
-        {notice && <p>{notice}</p>}
-        <PlayerComparison league={league} player={player} compared={compared} />
+      <div className="stage stage-with-chart players-stage">
+        <h1>Players</h1>
+        <p className="trade-date">
+          {formatSeason(league.season)} season, on the morning of {formatDate(league.as_of_date)}, before that day's
+          trades
+        </p>
+        {notice && <p className="player-notice">{notice}</p>}
+        <PlayerSlots league={league} player={player} compared={compared} />
+        <RatingSkyline players={league.players} player={player} compared={compared} />
       </div>
+      <p className="skyline-note">
+        The rating is how much each player's box scores are worth, in points per 48 minutes above an average minute in
+        the league. Box scores say little about defence. Taller steps mean more players, {league.players.length} in all.
+      </p>
+      <PlayerComparison league={league} player={player} compared={compared} />
       <PlayerTable league={league} shownId={player?.id ?? null} comparedId={compared?.id ?? null} />
       <AboutRatings players={league.players} />
     </>
   );
 }
 
-function Status({ message }: { message: string }) {
-  usePageTitle("Players");
-  return <p>{message}</p>;
-}
-
 export function Players({ playerId, comparedId }: Props) {
   const league = useJson<League>("league.json");
-  return (
-    <>
-      <div className="page-title">
-        <h1>Players</h1>
-        {league.status === "ready" && (
-          <p className="trade-date">
-            {formatSeason(league.content.season)} season, on the morning of {formatDate(league.content.as_of_date)}, before
-            that day's trades
-          </p>
-        )}
-        <p className="finding">
-          How much each player's box scores are worth, in points per 48 minutes above an average minute in the league.
-          Box scores say little about defence.
-        </p>
-      </div>
-      {league.status === "loading" && <Status message="Loading the players" />}
-      {league.status === "failed" && (
-        <Status message="The players did not load. Check your connection and reload the page." />
-      )}
-      {league.status === "ready" && (
-        <PlayersContent league={league.content} playerId={playerId} comparedId={comparedId} />
-      )}
-    </>
-  );
+  if (league.status === "loading") return <PageStatus title="Players">Loading the players</PageStatus>;
+  if (league.status === "failed") {
+    return (
+      <PageStatus title="Players">The players did not load. Check your connection and reload the page.</PageStatus>
+    );
+  }
+  return <PlayersContent league={league.content} playerId={playerId} comparedId={comparedId} />;
 }

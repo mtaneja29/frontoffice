@@ -1,0 +1,80 @@
+.below-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.stage .below-headline .trade-date {
+  margin-top: 0;
+}
+
+/* About as tall as the charts, so that little moves when they arrive. */
+.spreads-space {
+  min-height: 43rem;
+  margin-top: 2rem;
+  color: var(--on-bar-muted);
+}
+
+.audit-failed {
+  margin-top: 2rem;
+  font-size: 1.125rem;
+}
+
+.audit-finding {
+  display: grid;
+  gap: 1rem 3rem;
+  align-items: first baseline;
+  align-content: start;
+  min-height: 16.5rem;
+}
+
+.audit-finding p {
+  text-wrap: pretty;
+}
+
+.finding-change {
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+  line-height: 1.35;
+}
+
+@media (min-width: 40rem) {
+  .audit-finding {
+    min-height: 9.5rem;
+  }
+}
+
+/* The second column is as wide as the warning above it on the stage. */
+@media (min-width: 56rem) {
+  .spreads-space {
+    min-height: 23rem;
+  }
+
+  .audit-finding {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+  }
+}
+
+.picker {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.picker details {
+  min-width: 0;
+  /* Leaves some air above the list when the page scrolls to it. */
+  scroll-margin-top: 1rem;
+}
+
+.picker summary {
+  margin-bottom: 0.5rem;
+}
+
+.picker .source {
+  margin-top: 0.75rem;
+}
+
+.picker details > p:not(.source) {
+  max-width: 48rem;
+}

@@ -1,41 +1,36 @@
 .landing {
   /* Container widths follow the reader's text size, which media queries can miss. */
   container-type: inline-size;
-  --gutter: max(1.25rem, calc((100% - 72rem) / 2));
-  --header-height: 3.375rem;
+  --header-height: 3.875rem;
 }
 
 .landing main {
   display: block;
-  max-width: none;
   padding: 0;
 }
 
+.landing main > * {
+  margin-inline: 0;
+}
+
 .landing .site-header {
-  align-items: center;
   min-height: var(--header-height);
   padding-block: 0;
 }
 
 /* Text links get enough height to tap. */
-.landing .repo-link,
 .landing-text > a,
+.trust-text a,
 .ways-on > a:last-child {
   padding-block: 0.375rem;
 }
 
-.landing .site-header :focus-visible,
-.opening :focus-visible {
-  outline-color: var(--ground);
-}
-
 /* With the header it fills the first screen, but stops growing on very tall windows. */
-.opening {
+.landing .opening {
   display: flex;
   flex-direction: column;
   min-height: calc(min(100svh, 70rem) - var(--header-height));
-  background: var(--ink);
-  color: var(--ground);
+  padding: 0;
 }
 
 .opening-text {
@@ -54,21 +49,6 @@
   font-size: 1.125rem;
 }
 
-.main-button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  padding: 0.5rem 1.5rem;
-  background: var(--accent);
-  color: var(--surface);
-  font: 600 1.25rem/1.2 var(--font-heading);
-  text-decoration: none;
-}
-
-.main-button:hover {
-  background: var(--accent-dark);
-}
-
 .example-chart,
 .chart-space {
   display: flex;
@@ -80,108 +60,22 @@
 
 .chart-space {
   padding: 0 var(--gutter);
-  color: var(--rule);
 }
 
 .example-chart figcaption {
   max-width: 34rem;
   margin: 0 var(--gutter) 1rem;
-  color: var(--rule);
 }
 
-.example-source {
+.example-chart figcaption strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--on-bar);
+  font-size: 1rem;
+}
+
+.example-chart .source {
   padding: 0.5rem var(--gutter) 1rem;
-  color: var(--rule);
-  font-size: 0.875rem;
-}
-
-.season-spread {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.season-spread-labels {
-  display: flex;
-  justify-content: space-between;
-  line-height: 1.3;
-}
-
-.season-spread-labels strong {
-  display: block;
-  font: 600 1.375rem/1.2 var(--font-heading);
-}
-
-.season-spread-labels p:first-child {
-  width: var(--lower-average);
-  padding: 0 0.625rem 0.75rem 1.25rem;
-  border-right: 2px solid;
-  text-align: right;
-}
-
-.season-spread-labels p:last-child {
-  width: calc(100% - var(--higher-average));
-  padding: 0 0.5rem 0.75rem 0.625rem;
-  border-left: 2px solid;
-}
-
-.season-spread-labels p.after-label {
-  border-color: var(--accent);
-}
-
-.season-spread svg {
-  display: block;
-  flex: 1;
-  width: 100%;
-  height: 0;
-  min-height: 10rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.season-spread rect {
-  fill: var(--accent);
-}
-
-.season-spread path {
-  fill: none;
-  stroke: var(--ground);
-  stroke-width: 2px;
-  vector-effect: non-scaling-stroke;
-}
-
-/* The outline is there first, then the real trade rises to meet it. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .season-spread-bars {
-    transform-box: view-box;
-    transform-origin: 0 100%;
-    animation: rise-from-axis 1s 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  }
-}
-
-@keyframes rise-from-axis {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-.season-spread-axis {
-  position: relative;
-  height: 1.75rem;
-  font: 400 0.875rem/1.75rem var(--font-number);
-}
-
-.season-spread-axis > span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-
-/* Beside the first number, so that the number stays centred. Narrow screens have no room for it. */
-.season-spread-unit {
-  position: absolute;
-  left: 100%;
-  display: none;
-  margin-left: 0.375rem;
-  font-family: var(--font-body);
 }
 
 @container (min-width: 40rem) {
@@ -191,8 +85,8 @@
 }
 
 /* On wide screens the headline and caption share the empty corner beside the peak with the chart. */
-@container (min-width: 64rem) {
-  .opening {
+@container (min-width: 62rem) {
+  .landing .opening {
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   }
@@ -230,7 +124,7 @@
     max-width: 21rem;
     /* Lifted over the axis and the low end of the chart, which grows with the window. */
     margin: 0 0 calc(1.75rem + 6svh) var(--gutter);
-    background: var(--ink);
+    background: var(--bar);
   }
 
   .season-spread {
@@ -251,48 +145,8 @@
   }
 }
 
-@media (forced-colors: active) {
-  .season-spread rect {
-    fill: Highlight;
-  }
-
-  .season-spread path {
-    stroke: CanvasText;
-  }
-
-  .landing .swatch {
-    forced-color-adjust: none;
-  }
-
-  .main-button {
-    border: 1px solid;
-  }
-}
-
-/* Dark on white, to save ink. */
-@media print {
-  .landing .site-header,
-  .opening {
-    --ground: var(--ink);
-    --rule: var(--ink);
-    min-height: 0;
-  }
-
-  .landing .site-header,
-  .opening,
-  .opening figcaption,
-  .main-button {
-    background: none;
-  }
-
-  .main-button {
-    border: 1px solid;
-    color: var(--ink);
-  }
-}
-
 .landing-section {
-  padding: 4rem var(--gutter);
+  padding: clamp(3.5rem, 9cqi, 6.5rem) var(--gutter);
 }
 
 .landing-section + .landing-section {
@@ -300,23 +154,23 @@
 }
 
 .landing-section h2 {
-  font-size: clamp(2rem, 5vw, 2.75rem);
+  margin-bottom: clamp(1.5rem, 4cqi, 2.5rem);
+  font-size: clamp(2.75rem, 7.5cqi, 5rem);
+  line-height: 0.95;
+  text-wrap: balance;
 }
 
 .landing-section h3 {
   margin: 0;
-  font-size: 1.625rem;
-}
-
-.landing-section h2 + h3 {
-  margin-top: 1.5rem;
+  font-size: clamp(1.625rem, 3cqi, 2rem);
 }
 
 .landing-text {
   max-width: 34rem;
+  font-size: 1.125rem;
 }
 
-.landing-text p {
+.landing-text p + p {
   margin-top: 1rem;
 }
 
@@ -324,7 +178,8 @@
   margin-top: 0.5rem;
 }
 
-.landing-text > a {
+.landing-text > a,
+.trust-text a {
   display: inline-block;
   margin-top: 0.625rem;
   font-weight: 600;
@@ -342,14 +197,24 @@
   align-items: start;
 }
 
+.text-and-table > h2 {
+  margin-bottom: 0;
+}
+
+/* The list of trades needs the whole width. */
+.text-over-table {
+  display: grid;
+  gap: 1.5rem;
+}
+
 .landing th.team-heading {
   max-width: 6.5rem;
   white-space: normal;
 }
 
-.question {
-  background: var(--stripe);
-  font: 500 1rem/1.3 var(--font-heading);
+.versions td {
+  padding-left: 0.875rem;
+  font-size: 1.25rem;
 }
 
 /* These hold about the room their tables take, so that little moves when the data arrives. */
@@ -358,34 +223,38 @@
 }
 
 .trades-space {
-  min-height: 42.5rem;
+  min-height: 38rem;
 }
 
-.test-space {
-  min-height: 20rem;
-}
-
-@container (max-width: 22rem) {
+@container (max-width: 23rem) {
   .versions-space {
-    min-height: 35.5rem;
+    min-height: 34.5rem;
   }
 
   .trades-space {
-    min-height: 63rem;
+    min-height: 55rem;
   }
 }
 
 @container (min-width: 40rem) {
-  .versions-space,
-  .trades-space {
+  .versions-space {
     min-height: 23rem;
+  }
+
+  .trades-space {
+    min-height: 25rem;
+  }
+
+  .versions td {
+    padding-left: 1.5rem;
+    font-size: 1.75rem;
   }
 }
 
 .steps {
   display: grid;
-  gap: 1.5rem 3rem;
-  margin: 1.75rem 0 0;
+  gap: 2.5rem 3rem;
+  margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -393,38 +262,170 @@
 
 .steps li {
   max-width: 34rem;
-  padding-top: 0.875rem;
+  padding-top: 1rem;
   border-top: 2px solid var(--ink);
   counter-increment: step;
 }
 
-.steps h3::before {
-  display: inline-block;
-  width: 1.75rem;
-  color: var(--accent-dark);
+.steps li::before {
+  color: var(--accent);
+  font: 600 4.5rem/1 var(--font-heading);
   content: counter(step);
 }
 
 .pictures {
-  row-gap: 3rem;
-  margin-top: 3rem;
+  row-gap: 3.5rem;
+  margin-top: 4.5rem;
 }
 
+/* As tall while it is empty as with its picture and caption. */
 .pictures figure {
+  min-height: 30.5rem;
   margin-top: 1.25rem;
 }
 
-.pictures img {
-  display: block;
-  width: 100%;
-  max-width: 37.125rem;
-  height: auto;
+.picture-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 26rem;
+  padding: 1rem;
+  background: var(--surface);
   border: 1px solid var(--rule);
 }
 
 .pictures figcaption {
   max-width: 34rem;
   margin: 0.625rem 0 0;
+}
+
+.picture-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.picture-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Only a picture, so its rows do not answer to the mouse. */
+.roster-picture {
+  justify-content: start;
+  pointer-events: none;
+}
+
+.roster-picture-team {
+  margin-bottom: 0.75rem;
+  font: 600 1.5rem/1.1 var(--font-heading);
+}
+
+.roster-picture tbody tr {
+  height: 2.25rem;
+}
+
+.roster-picture tbody th {
+  white-space: nowrap;
+}
+
+.tick-box {
+  margin-right: 0.375rem;
+  fill: none;
+  stroke: var(--muted);
+  vertical-align: -0.125rem;
+}
+
+.tick-box.ticked rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.tick-box path {
+  stroke: var(--on-accent);
+  stroke-width: 2px;
+}
+
+@container (max-width: 40rem) {
+  .second-price {
+    display: none;
+  }
+
+  .roster-picture th.numeric {
+    white-space: normal;
+  }
+}
+
+@container (max-width: 30rem) {
+  .pictures figure {
+    min-height: 28rem;
+  }
+
+  .picture-frame {
+    min-height: 23.5rem;
+  }
+
+  .roster-picture tbody tr {
+    height: auto;
+  }
+
+  .roster-picture th,
+  .roster-picture td {
+    padding-block: 0.25rem;
+  }
+}
+
+@container (max-width: 23rem) {
+  .picture-frame {
+    padding: 0.75rem;
+  }
+
+  .roster-picture table {
+    font-size: 0.8125rem;
+  }
+
+  .roster-picture th,
+  .roster-picture td {
+    padding-inline: 0.1875rem;
+  }
+
+  .roster-picture .position {
+    display: none;
+  }
+}
+
+/* The test stands on the dark stage, with its columns on the bottom edge. */
+.landing .trust {
+  padding-block: clamp(3.5rem, 9cqi, 6.5rem) 0;
+  border-top: 2px solid var(--floor);
+}
+
+.trust-text {
+  display: grid;
+  gap: 1rem 4rem;
+  font-size: 1.125rem;
+}
+
+.trust-text p {
+  max-width: 34rem;
+}
+
+.test-space {
+  min-height: 42.5rem;
+  margin-top: 3rem;
+}
+
+.trust + .landing-section {
+  border-top: 0;
+}
+
+.closing p {
+  font-size: 1.125rem;
 }
 
 .ways-on {
@@ -444,6 +445,16 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 2rem;
   }
+
+  /* Each paragraph stands above its own result. */
+  .trust-text {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 4rem;
+  }
+
+  .test-space {
+    min-height: 28rem;
+  }
 }
 
 @container (min-width: 60rem) {
@@ -452,11 +463,35 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
 
+  .versions-space {
+    min-height: 24rem;
+  }
+
+  .trades-space {
+    min-height: 22rem;
+  }
+
+  .text-and-table > h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 1rem;
+  }
+
+  .closing > h2 {
+    grid-column: 1;
+    margin-bottom: 0;
+  }
+
   /* Texts of different lengths share a row, so that the pictures start level. */
   .pictures > div {
     display: grid;
     grid-row: span 2;
     grid-template-rows: subgrid;
     row-gap: 0;
+  }
+}
+
+@container (max-width: 40rem) {
+  .roster-picture tbody th {
+    white-space: normal;
   }
 }

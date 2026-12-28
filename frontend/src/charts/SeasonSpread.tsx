@@ -15,6 +15,8 @@ interface Props {
   after: Spread;
   min: number;
   max: number;
+  /** The share that reaches the top. Charts side by side need the same one. */
+  tallest?: number;
   description: string;
 }
 
@@ -30,19 +32,20 @@ function AverageLabel({ spread, className }: { spread: Spread; className: string
   return (
     <p className={className}>
       <strong>{spread.label}</strong>
-      <span className="number">{spread.meanWins.toFixed(1)}</span> wins on average
+      <span className="number">{spread.meanWins.toFixed(1)}</span> <span className="average-words">wins on average</span>
     </p>
   );
 }
 
 /** Draws two spreads of simulated win totals over each other, one step for each number of wins. */
-export function SeasonSpread({ before, after, min, max, description }: Props) {
+export function SeasonSpread({ before, after, min, max, tallest, description }: Props) {
   const outline = fillGaps(before.totals, min, max);
   const bars = fillGaps(after.totals, min, max);
-  const tallest = Math.max(...[...outline, ...bars].map((total) => total.share));
-  const topOf = (total: WinTotal) => 1 - total.share / tallest;
+  const highest = tallest ?? Math.max(...[...outline, ...bars].map((total) => total.share));
+  const topOf = (total: WinTotal) => 1 - total.share / highest;
   // Each step runs from half a win below its total to half a win above it.
   const steps = outline.map((total) => `V ${topOf(total)} H ${total.wins + 0.5}`).join(" ");
+  const outlinePath = `M ${min + 0.5} 1 ${steps} V 1`;
   // The lower average goes on the left. Its label ends exactly there, and the other starts at the higher one.
   const labels = [
     { spread: before, className: "before-label" },
@@ -63,11 +66,26 @@ export function SeasonSpread({ before, after, min, max, description }: Props) {
       {/* Stretched to fit, so one unit across is one win and the full height is the tallest step. */}
       <svg viewBox={`${min} 0 ${max - min} 1`} preserveAspectRatio="none">
         <g className="season-spread-bars">
-          {bars.map((total) => (
-            <rect key={total.wins} x={total.wins - 0.44} y={topOf(total)} width={0.88} height={1 - topOf(total)} />
-          ))}
+          {bars.map((total, index) => {
+            const topBefore = topOf(outline[index] ?? total);
+            const start = {
+              "--before-top": `${topBefore}px`,
+              "--before-height": `${1 - topBefore}px`,
+            } as CSSProperties;
+            return (
+              <rect
+                key={total.wins}
+                x={total.wins - 0.44}
+                y={topOf(total)}
+                width={0.88}
+                height={1 - topOf(total)}
+                style={start}
+              />
+            );
+          })}
         </g>
-        <path d={`M ${min + 0.5} 1 ${steps} V 1`} />
+        <path className="outline-edge" d={outlinePath} />
+        <path d={outlinePath} />
       </svg>
       <div className="season-spread-axis">
         {ticksBetween(min + 1, max - 1, 5).map((tick, index) => (

@@ -1,4 +1,5 @@
-import type { ModelReport, StatName } from "../api/types";
+import type { ModelReport, StatName, StatWeight } from "../api/types";
+import { percentAlong } from "../charts/scale";
 import { formatSeasons, formatSigned } from "../format";
 
 const EVENT_LABELS: Record<StatName, string> = {
@@ -16,16 +17,35 @@ const EVENT_LABELS: Record<StatName, string> = {
   pf: "Personal foul",
 };
 
+/** A bar from zero to the value, over a thin line for its range. The table gives both as numbers. */
+function ValueBar({ weight, min, max }: { weight: StatWeight; min: number; max: number }) {
+  const x = (value: number) => `${percentAlong(value, min, max)}%`;
+  const start = Math.min(0, weight.points);
+  const end = Math.max(0, weight.points);
+  return (
+    <svg className="value-bar" aria-hidden="true">
+      <rect x={x(start)} y={3} width={`${percentAlong(end, min, max) - percentAlong(start, min, max)}%`} height={9} />
+      <line className="value-bar-zero" x1={x(0)} x2={x(0)} y1={0} y2={22} />
+      <line className="value-bar-range" x1={x(weight.low)} x2={x(weight.high)} y1={17} y2={17} />
+    </svg>
+  );
+}
+
 export function EventValues({ report }: { report: ModelReport }) {
   const weights = [...report.weights].sort((a, b) => b.points - a.points);
+  // One scale for every bar, wide enough for every range.
+  const min = Math.min(0, ...weights.map((weight) => weight.low));
+  const max = Math.max(0, ...weights.map((weight) => weight.high));
   return (
-    <section>
-      <h2>What each box-score event is worth</h2>
-      <p className="section-intro">
-        The model learned how many points of scoring margin went with each event. These are patterns in past games, not
-        proof that the event caused the points. Playing at home is worth another {report.home_advantage.toFixed(1)}{" "}
-        points a game.
-      </p>
+    <section className="model-section side-by-side">
+      <div>
+        <h2>What each box-score event is worth</h2>
+        <p className="section-intro">
+          The model learned how many points of scoring margin went with each event. These are patterns in past games,
+          not proof that the event caused the points. Playing at home is worth another{" "}
+          {report.home_advantage.toFixed(1)} points a game.
+        </p>
+      </div>
       <div className="table-scroll score-table">
         <table>
           <thead>
@@ -43,9 +63,14 @@ export function EventValues({ report }: { report: ModelReport }) {
             {weights.map((weight) => (
               <tr key={weight.stat}>
                 <th scope="row">{EVENT_LABELS[weight.stat]}</th>
-                <td className="numeric">{formatSigned(weight.points, 2)}</td>
                 <td className="numeric">
-                  {formatSigned(weight.low, 2)} to {formatSigned(weight.high, 2)}
+                  <span className="event-value">
+                    <ValueBar weight={weight} min={min} max={max} />
+                    {formatSigned(weight.points, 2)}
+                  </span>
+                </td>
+                <td className="numeric interval">
+                  {formatSigned(weight.low, 2)}&nbsp;to {formatSigned(weight.high, 2)}
                 </td>
               </tr>
             ))}
