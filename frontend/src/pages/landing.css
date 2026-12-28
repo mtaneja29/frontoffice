@@ -107,10 +107,6 @@
     font-size: clamp(4rem, min(7.2vw, 14svh - 1.8rem), 7.5rem);
   }
 
-  .opening-text a {
-    margin-bottom: 1.5rem;
-  }
-
   /* Its parts become rows of the opening itself. */
   .example-chart {
     display: contents;
@@ -438,6 +434,16 @@
 
 .ways-on > a:last-child {
   font-weight: 600;
+}
+
+/* The same size as the button beside it. */
+.ways-on .plain-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+  font-size: 1.25rem;
+  text-decoration: none;
 }
 
 @container (min-width: 48rem) {

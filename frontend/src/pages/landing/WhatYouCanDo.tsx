@@ -13,7 +13,6 @@ function DeadlineAudit({ list }: { list: Loaded<AuditList> }) {
           See the estimates for both teams. Nine trades were made in the 30 days up to the 2024, 2025 and 2026 deadlines
           and were chosen by written rules. The tenth, Kyrie Irving to Dallas, is the one the audit was built on.
         </p>
-        <a href="#/audits">Explore the trades</a>
       </div>
       {list.status !== "ready" && (
         <p className="trades-space">{list.status === "failed" && "The list of trades did not load."}</p>
