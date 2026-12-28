@@ -1,7 +1,7 @@
-import { useId, useState, type RefObject } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import type { League, LeaguePlayer, LeagueTeam } from "../api/types";
 import { formatDate, formatSigned } from "../format";
-import { formatShare, plainText, playersAddress } from "../players";
+import { formatShare, matchesSearch, playersAddress } from "../players";
 
 /** Enough to see the top of the league. The rest are one button away. */
 const SHOWN_AT_FIRST = 25;
@@ -23,10 +23,8 @@ interface Filters {
 const NO_FILTERS: Filters = { search: "", team: "", position: "" };
 
 function matches(player: LeaguePlayer, { search, team, position }: Filters): boolean {
-  const name = plainText(player.name);
-  const words = plainText(search).split(/\s+/);
   return (
-    words.every((word) => name.includes(word)) &&
+    matchesSearch(player.name, search) &&
     (team === "" || player.team === team) &&
     (position === "" || player.position.includes(position))
   );
@@ -125,32 +123,18 @@ interface RowProps {
   comparedId: number | null;
 }
 
-function CompareCell({ player, shownId, comparedId }: RowProps) {
-  if (player.id === shownId) return <span className="row-label first-player">Shown</span>;
-  if (player.id === comparedId) return <span className="row-label second-player">Compared</span>;
-  if (shownId === null) return null;
-  return (
-    <a href={playersAddress(shownId, player.id)} aria-label={`Compare with ${player.name}`}>
-      Compare
-    </a>
-  );
-}
-
 function PlayerTableRow({ player, shownId, comparedId }: RowProps) {
   const isShown = player.id === shownId;
   const isCompared = player.id === comparedId;
   return (
     <tr className={isShown ? "first-row" : isCompared ? "second-row" : undefined}>
       <th scope="row">
-        <a href={playersAddress(player.id)} aria-current={isShown ? "true" : undefined}>
-          {player.name}
-        </a>
-        {/* Phones have no room for these three columns, so they go under the name there. */}
-        <span className="narrow-only">
-          <span className="position">
-            {player.team} {player.position}
-          </span>{" "}
-          <CompareCell player={player} shownId={shownId} comparedId={comparedId} />
+        <a href={playersAddress(player.id, null)}>{player.name}</a>
+        {isShown && <span className="row-label first-player">Player 1</span>}
+        {isCompared && <span className="row-label second-player">Player 2</span>}
+        {/* Phones have no room for these two columns, so they go under the name there. */}
+        <span className="narrow-only position">
+          {player.team} {player.position}
         </span>
       </th>
       <td className="wide-only">{player.position}</td>
@@ -162,9 +146,6 @@ function PlayerTableRow({ player, shownId, comparedId }: RowProps) {
       </td>
       <td className="numeric">{player.expected_minutes.toFixed(1)}</td>
       <td className="numeric">{formatShare(player.availability)}</td>
-      <td className="wide-only">
-        <CompareCell player={player} shownId={shownId} comparedId={comparedId} />
-      </td>
     </tr>
   );
 }
@@ -173,10 +154,10 @@ interface Props {
   league: League;
   shownId: number | null;
   comparedId: number | null;
-  searchBox: RefObject<HTMLInputElement | null>;
 }
 
-export function PlayerTable({ league, shownId, comparedId, searchBox }: Props) {
+export function PlayerTable({ league, shownId, comparedId }: Props) {
+  const searchBox = useRef<HTMLInputElement>(null);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [sort, setSort] = useState<Sort>({ key: "rating", isDescending: true });
   const [showsAll, setShowsAll] = useState(false);
@@ -197,8 +178,7 @@ export function PlayerTable({ league, shownId, comparedId, searchBox }: Props) {
     <section aria-labelledby={headingId}>
       <h2 id={headingId}>All player ratings</h2>
       <p className="section-intro">
-        Choose a name to see that player, or Compare to put someone beside the player shown. Choose a column heading to
-        sort by it.
+        Choose a name to see that player beside the league average. Choose a column heading to sort by it.
       </p>
       <FilterBar filters={filters} teams={league.teams} searchBox={searchBox} onChange={setFilters} />
       <p className="player-count" role="status">
@@ -241,9 +221,6 @@ export function PlayerTable({ league, shownId, comparedId, searchBox }: Props) {
                   onSort={setSort}
                   className="numeric"
                 />
-                <th scope="col" className="wide-only">
-                  Compare
-                </th>
               </tr>
             </thead>
             <tbody>

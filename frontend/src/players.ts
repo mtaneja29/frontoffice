@@ -8,8 +8,10 @@ export function positionInWords(position: string): string {
     .join("-");
 }
 
-export function playersAddress(playerId: number, comparedId?: number): string {
-  return comparedId === undefined ? `#/players/${playerId}` : `#/players/${playerId}/${comparedId}`;
+/** Null leaves a place empty, and the page shows the league average there. */
+export function playersAddress(playerId: number | null, comparedId: number | null): string {
+  if (comparedId !== null) return `#/players/${playerId ?? "average"}/${comparedId}`;
+  return playerId === null ? "#/players" : `#/players/${playerId}`;
 }
 
 export function formatShare(share: number): string {
@@ -23,4 +25,12 @@ export function plainText(text: string): string {
     .replace(/[\p{Mark}.'’]/gu, "")
     .replace(/-/g, " ")
     .toLowerCase();
+}
+
+/** Finds every word of the search anywhere in the text. */
+export function matchesSearch(text: string, search: string): boolean {
+  const plain = plainText(text);
+  return plainText(search)
+    .split(/\s+/)
+    .every((word) => plain.includes(word));
 }

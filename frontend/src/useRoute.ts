@@ -16,12 +16,12 @@ function parseHash(hash: string): Route {
   if (path === "model") return { page: "model" };
   const dealId = /^trade\/([^/]+)$/.exec(path)?.[1];
   if (dealId) return { page: "audit", dealId };
-  const players = /^players(?:\/(\d+)(?:\/(\d+))?)?$/.exec(path);
+  const players = /^players(?:\/(\d+|average)(?:\/(\d+))?)?$/.exec(path);
   if (players) {
     const [, playerId, comparedId] = players;
     return {
       page: "players",
-      playerId: playerId ? Number(playerId) : null,
+      playerId: playerId && playerId !== "average" ? Number(playerId) : null,
       comparedId: comparedId ? Number(comparedId) : null,
     };
   }

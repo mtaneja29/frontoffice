@@ -1,8 +1,10 @@
+import { useState } from "react";
 import type { League, LeaguePlayer, RadarMetric } from "../api/types";
 import { DotInterval } from "../charts/DotInterval";
-import { Radar } from "../charts/Radar";
+import { Radar, RADAR_COLORS, RADAR_DASHES, type RadarStyle } from "../charts/Radar";
 import { formatDate, formatList, formatSigned } from "../format";
 import { formatShare, playersAddress, positionInWords } from "../players";
+import { PlayerPicker } from "./PlayerPicker";
 
 /** In the order they go round the radar: scoring, then passing and defence, then rebounds. */
 const METRICS: { key: RadarMetric; label: string; detail?: string }[] = [
@@ -16,40 +18,38 @@ const METRICS: { key: RadarMetric; label: string; detail?: string }[] = [
   { key: "offensive_rebounds", label: "Offensive rebounds" },
 ];
 
-const FIRST_COLOR = "var(--accent)";
-const SECOND_COLOR = "var(--blue)";
+/** One outline on the radar and one column of the table: a player, or the league average. */
+interface Profile {
+  name: string;
+  style: RadarStyle;
+  percentiles: Record<RadarMetric, number> | null;
+}
 
 interface Props {
   league: League;
-  player: LeaguePlayer;
+  player: LeaguePlayer | null;
   compared: LeaguePlayer | null;
-  onChooseCompared: () => void;
 }
 
-/** The line and point used for a player in the radar. */
-function LineKey({ isSecond }: { isSecond: boolean }) {
+/** The line and point used on the radar. */
+function LineKey({ style }: { style: RadarStyle }) {
+  const color = RADAR_COLORS[style];
   return (
     <svg className="line-key" width={34} height={10} aria-hidden="true">
-      {isSecond ? (
-        <>
-          <line x1={0} x2={34} y1={5} y2={5} stroke={SECOND_COLOR} strokeWidth={2} strokeDasharray="6 4" />
-          <rect className="radar-hollow" x={13} y={1} width={8} height={8} stroke={SECOND_COLOR} strokeWidth={2} />
-        </>
-      ) : (
-        <>
-          <line x1={0} x2={34} y1={5} y2={5} stroke={FIRST_COLOR} strokeWidth={2} />
-          <circle cx={17} cy={5} r={4.5} fill={FIRST_COLOR} />
-        </>
+      <line x1={0} x2={34} y1={5} y2={5} stroke={color} strokeWidth={2} strokeDasharray={RADAR_DASHES[style]} />
+      {style === "first" && <circle cx={17} cy={5} r={4.5} fill={color} />}
+      {style === "second" && (
+        <rect className="radar-hollow" x={13} y={1} width={8} height={8} stroke={color} strokeWidth={2} />
       )}
     </svg>
   );
 }
 
-function PlayerHeading({ league, player, isSecond }: { league: League; player: LeaguePlayer; isSecond: boolean }) {
+function PlayerHeading({ league, player, style }: { league: League; player: LeaguePlayer; style: RadarStyle }) {
   const team = league.teams.find((one) => one.abbreviation === player.team);
   return (
     <header>
-      <LineKey isSecond={isSecond} />
+      <LineKey style={style} />
       <h2>{player.name}</h2>
       <p>
         {team?.name ?? player.team}, {positionInWords(player.position)}
@@ -68,6 +68,61 @@ function PlayerHeading({ league, player, isSecond }: { league: League; player: L
   );
 }
 
+function AverageHeading() {
+  return (
+    <header>
+      <LineKey style="average" />
+      <h2>League average</h2>
+      <p>An average minute in the league, which has a rating of 0. Choose a player to see how he compares.</p>
+    </header>
+  );
+}
+
+interface SlotProps {
+  league: League;
+  number: 1 | 2;
+  player: LeaguePlayer | null;
+  other: LeaguePlayer | null;
+}
+
+/** One of the two places in the comparison, with the button that fills it. */
+function PlayerSlot({ league, number, player, other }: SlotProps) {
+  const [isChoosing, setIsChoosing] = useState(false);
+  const otherId = other?.id ?? null;
+  const addressWith = (id: number | null) => (number === 1 ? playersAddress(id, otherId) : playersAddress(otherId, id));
+  const title = `${player ? "Change" : "Choose"} player ${number}`;
+  return (
+    <div className="player-slot">
+      <p className="player-actions">
+        <button
+          type="button"
+          className={player ? "plain-button" : "plain-button choose-player"}
+          aria-haspopup="dialog"
+          onClick={() => setIsChoosing(true)}
+        >
+          {title}
+        </button>
+        {player && (
+          <a href={addressWith(null)} aria-label={`Remove ${player.name}`}>
+            Remove
+          </a>
+        )}
+      </p>
+      {isChoosing && (
+        <PlayerPicker
+          league={league}
+          title={title}
+          otherId={otherId}
+          addressOf={addressWith}
+          onClose={() => setIsChoosing(false)}
+        />
+      )}
+      {player && <PlayerHeading league={league} player={player} style={number === 1 ? "first" : "second"} />}
+      {!player && other && <AverageHeading />}
+    </div>
+  );
+}
+
 /** Every chart here uses the whole league's scale, so it does not move when the player changes. */
 function ratingAxis(players: LeaguePlayer[]): { min: number; max: number } {
   return {
@@ -76,17 +131,26 @@ function ratingAxis(players: LeaguePlayer[]): { min: number; max: number } {
   };
 }
 
-function RatingChart({ league, shown }: { league: League; shown: LeaguePlayer[] }) {
-  const rows = shown.map((player, index) => ({
-    label: player.name,
-    color: index === 0 ? FIRST_COLOR : SECOND_COLOR,
-    value: player.rating,
-    low: player.rating_low,
-    high: player.rating_high,
-  }));
-  const spoken = shown.map(
-    (player) =>
-      `${player.name}: ${formatSigned(player.rating)}, range ${formatSigned(player.rating_low)} to ${formatSigned(player.rating_high)}`,
+function RatingChart({ league, player, compared }: Props) {
+  const rows = [
+    { player, style: "first" as const },
+    { player: compared, style: "second" as const },
+  ].flatMap(({ player: one, style }) =>
+    one
+      ? [
+          {
+            label: one.name,
+            color: RADAR_COLORS[style],
+            value: one.rating,
+            low: one.rating_low,
+            high: one.rating_high,
+          },
+        ]
+      : [],
+  );
+  const spoken = rows.map(
+    ({ label, value, low, high }) =>
+      `${label}: ${formatSigned(value)}, range ${formatSigned(low)} to ${formatSigned(high)}`,
   );
   return (
     <figure className="player-ratings">
@@ -94,32 +158,24 @@ function RatingChart({ league, shown }: { league: League; shown: LeaguePlayer[] 
       <DotInterval
         rows={rows}
         {...ratingAxis(league.players)}
-        marker={{ label: "Average minute", value: 0 }}
+        marker={{ label: "League average", value: 0 }}
         labelDecimals={1}
-        description={`${spoken.join(". ")}. An average minute in the league is 0.`}
+        description={`${spoken.join(". ")}. The league average is 0.`}
       />
     </figure>
   );
 }
 
-function PercentileRadar({ league, shown }: { league: League; shown: LeaguePlayer[] }) {
+function PercentileRadar({ league, profiles }: { league: League; profiles: Profile[] }) {
   const { minimum_minutes, players } = league.percentile_group;
-  const series = shown.flatMap((player, index) =>
-    player.percentiles === null
-      ? []
-      : [
-          {
-            label: player.name,
-            color: index === 0 ? FIRST_COLOR : SECOND_COLOR,
-            isSecond: index === 1,
-            values: METRICS.map(({ key }) => player.percentiles?.[key] ?? 0),
-          },
-        ],
+  const series = profiles.flatMap(({ name, style, percentiles }) =>
+    percentiles ? [{ label: name, style, values: METRICS.map(({ key }) => percentiles[key]) }] : [],
   );
   const spoken = series.map(
     ({ label, values }) =>
       `${label}: ${METRICS.map((metric, axis) => `${metric.label.toLowerCase()} ${values[axis]}`).join(", ")}`,
   );
+  const showsAverage = profiles.some(({ style }) => style === "average");
   return (
     <figure className="player-radar">
       <figcaption>Percentiles: 100 is the edge, 50 is the middle of the group</figcaption>
@@ -132,21 +188,23 @@ function PercentileRadar({ league, shown }: { league: League; shown: LeaguePlaye
         Ranked against the {players} players with at least {minimum_minutes} minutes this season. A percentile of 80
         means level with or above about 80% of them. All but true shooting count events per 48 minutes. These are the
         figures the rating uses, so last season counts half and everyone is pulled towards replacement level.
+        {showsAverage &&
+          " The league average is above 50 because better players play more, so they count for more in an average minute."}
       </p>
     </figure>
   );
 }
 
-function PercentileTable({ shown }: { shown: LeaguePlayer[] }) {
+function PercentileTable({ profiles }: { profiles: Profile[] }) {
   return (
     <table>
       <thead>
         <tr>
           <th scope="col">Percentile</th>
-          {shown.map((player, index) => (
-            <th key={player.id} scope="col" className="numeric percentile-player">
-              <LineKey isSecond={index === 1} />
-              {player.name}
+          {profiles.map(({ name, style }) => (
+            <th key={style} scope="col" className="numeric percentile-player">
+              <LineKey style={style} />
+              {name}
             </th>
           ))}
         </tr>
@@ -157,9 +215,9 @@ function PercentileTable({ shown }: { shown: LeaguePlayer[] }) {
             <th scope="row">
               {label} {detail && <span className="position">{detail}</span>}
             </th>
-            {shown.map((player) => (
-              <td key={player.id} className="numeric">
-                {player.percentiles === null ? "\u2013" : player.percentiles[key]}
+            {profiles.map(({ style, percentiles }) => (
+              <td key={style} className="numeric">
+                {percentiles ? percentiles[key] : "\u2013"}
               </td>
             ))}
           </tr>
@@ -169,13 +227,13 @@ function PercentileTable({ shown }: { shown: LeaguePlayer[] }) {
   );
 }
 
-function Percentiles({ league, shown }: { league: League; shown: LeaguePlayer[] }) {
+function Percentiles({ league, profiles }: { league: League; profiles: Profile[] }) {
   const minimumMinutes = league.percentile_group.minimum_minutes;
-  const tooFewMinutes = shown.filter((player) => player.percentiles === null).map((player) => player.name);
-  const hasRadar = tooFewMinutes.length < shown.length;
+  const tooFewMinutes = profiles.filter(({ percentiles }) => percentiles === null).map(({ name }) => name);
+  const hasRadar = tooFewMinutes.length < profiles.length;
   return (
     <>
-      {hasRadar && <PercentileRadar league={league} shown={shown} />}
+      {hasRadar && <PercentileRadar league={league} profiles={profiles} />}
       <div className="player-percentiles">
         {tooFewMinutes.length > 0 && (
           <p>
@@ -183,33 +241,37 @@ function Percentiles({ league, shown }: { league: League; shown: LeaguePlayer[] 
             little to compare fairly.
           </p>
         )}
-        {hasRadar && <PercentileTable shown={shown} />}
+        {hasRadar && <PercentileTable profiles={profiles} />}
       </div>
     </>
   );
 }
 
-export function PlayerComparison({ league, player, compared, onChooseCompared }: Props) {
-  const shown = compared ? [player, compared] : [player];
+/** Two places to put a player. The league average stands in until both are taken. */
+export function PlayerComparison({ league, player, compared }: Props) {
+  const average: Profile = { name: "League average", style: "average", percentiles: league.average_percentiles };
+  const profiles: Profile[] = [
+    player ? { name: player.name, style: "first", percentiles: player.percentiles } : average,
+    ...(compared ? [{ name: compared.name, style: "second" as const, percentiles: compared.percentiles }] : []),
+    ...(player && !compared ? [average] : []),
+  ];
+  const isEmpty = !player && !compared;
   return (
-    <section className="panel" aria-label={formatList(shown.map((one) => one.name))}>
-      <div className="player-headings">
-        <PlayerHeading league={league} player={player} isSecond={false} />
-        {compared && <PlayerHeading league={league} player={compared} isSecond />}
-        <p className="player-actions">
-          <button type="button" className="plain-button" onClick={onChooseCompared}>
-            {compared ? "Compare with someone else" : "Compare with another player"}
-          </button>
-          {compared && <a href={playersAddress(player.id)}>Remove {compared.name}</a>}
-        </p>
+    <section className="panel" aria-label={formatList(profiles.map(({ name }) => name))}>
+      <div className="player-slots">
+        <PlayerSlot league={league} number={1} player={player} other={compared} />
+        <PlayerSlot league={league} number={2} player={compared} other={player} />
+        {isEmpty && <AverageHeading />}
       </div>
       <div className="player-charts">
-        <RatingChart league={league} shown={shown} />
-        <Percentiles league={league} shown={shown} />
+        {!isEmpty && <RatingChart league={league} player={player} compared={compared} />}
+        <Percentiles league={league} profiles={profiles} />
       </div>
       <p className="source">
-        As of the morning of {formatDate(league.as_of_date)}. Expected minutes allow for missed games: someone who plays
-        30 minutes in half of his team's games is expected to play 15. Statistics: NBA.com.
+        As of the morning of {formatDate(league.as_of_date)}.
+        {!isEmpty &&
+          " Expected minutes allow for missed games: someone who plays 30 minutes in half of his team's games is expected to play 15."}{" "}
+        Statistics: NBA.com.
       </p>
     </section>
   );

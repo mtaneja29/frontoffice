@@ -225,6 +225,8 @@ export interface League {
   as_of_date: string;
   season: number;
   percentile_group: { minimum_minutes: number; players: number };
+  /** Where the league's average minute, with a rating of 0, would rank in that group. */
+  average_percentiles: Record<RadarMetric, number>;
   /** The rules the audit's searches follow. The Trade lab only reports on them. */
   trade_rules: { price_match_percent: number; price_allowance: number; minutes_allowance: number };
   teams: LeagueTeam[];

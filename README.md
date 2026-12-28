@@ -41,7 +41,7 @@ One of the audited trades was made that very day. A [test](tests/test_league_day
 its published numbers exactly, and [another](frontend/tests/python.test.js) checks that Pyodide gives the same numbers.
 
 The Players page holds the ratings behind all of this, for the 495 players who were on a team and had appeared by that
-morning, with a radar to compare two of them.
+morning, with a radar to compare two of them, or one with the league average.
 
 ## How alternatives are found
 
