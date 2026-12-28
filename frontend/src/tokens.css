@@ -1,19 +1,94 @@
 :root {
-  --ink: #17191c;
-  --ink-2: #24272b;
-  --muted: #555a62;
-  --ground: #f3f1eb;
+  color-scheme: light;
+
+  --ink: #1a1815;
+  --muted: #5a554d;
+  --ground: #f3f0e8;
   --surface: #ffffff;
-  --surface-2: #faf8f3;
-  --stripe: #ece8de;
-  --rule: #d9d5cb;
-  --accent: #b4501a;
-  --accent-dark: #8a3a10;
-  --accent-tint: #fbefe6;
-  --blue: #285a8c;
-  --green: #2d5e33;
+  --surface-2: #faf7f0;
+  --stripe: #ebe5d8;
+  --rule: #d8d1c3;
+
+  --accent: #c74a0e;
+  /* Orange text, and orange buttons under the mouse. */
+  --accent-strong: #8f3507;
+  --on-accent: #ffffff;
+  --accent-tint: #fdebdd;
+  --blue: #1f5c9c;
+  --blue-tint: #e6eff9;
+  --green: #16452a;
+
+  /* The header and the stage at the top of each page stay dark in both themes. */
+  --bar: #16130f;
+  --on-bar: #f3f1eb;
+  --on-bar-muted: #cfc8bb;
+  --bar-accent: #e0611f;
+  --bar-blue: #86b9ea;
+  --bar-gray: #78726a;
+  /* The line a stage stands on. A light page needs none, because the colour changes there. */
+  --floor: var(--bar);
 
   --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "IBM Plex Sans", Arial, sans-serif;
   --font-number: "IBM Plex Mono", "Courier New", monospace;
+}
+
+/* Only on screens, so that paper is always light. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ink: #f4f0e8;
+    --muted: #b8afa2;
+    --ground: #1f1c18;
+    --surface: #2a2621;
+    --surface-2: #25211d;
+    --stripe: #3a352e;
+    --rule: #50493f;
+
+    --accent: #f07a35;
+    --accent-strong: #ffa56b;
+    --on-accent: #1f1c18;
+    --accent-tint: #472c1b;
+    --blue: #86b9ea;
+    --blue-tint: #22364a;
+    --green: #c0eaa6;
+
+    --floor: var(--on-bar);
+  }
+}
+
+/* Dark on white, to save ink. */
+@media print {
+  :root {
+    --bar: transparent;
+    --on-bar: var(--ink);
+    --on-bar-muted: var(--muted);
+    --bar-accent: var(--accent);
+    --bar-blue: var(--blue);
+    --floor: var(--ink);
+  }
+}
+
+/* High-contrast settings replace the colours of text and borders, but not of charts. */
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme] {
+    --ink: CanvasText;
+    --muted: CanvasText;
+    --ground: Canvas;
+    --surface: Canvas;
+    --rule: GrayText;
+    --accent: Highlight;
+    --accent-strong: CanvasText;
+    --blue: LinkText;
+    --green: CanvasText;
+    --bar: Canvas;
+    --on-bar: CanvasText;
+    --on-bar-muted: CanvasText;
+    --bar-accent: Highlight;
+    --bar-blue: LinkText;
+    --bar-gray: GrayText;
+    --floor: CanvasText;
+  }
 }

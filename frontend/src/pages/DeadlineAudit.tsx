@@ -4,12 +4,14 @@ import { Lineups } from "../components/Lineups";
 import { SearchRules } from "../components/SearchRules";
 import { SimulationNotes } from "../components/SimulationNotes";
 import { TeamPanel } from "../components/TeamPanel";
+import { TeamSpreads } from "../components/TeamSpreads";
 import { TradePicker } from "../components/TradePicker";
 import { Warning } from "../components/Warning";
 import { endSentence, formatDate, formatList, formatSeason } from "../format";
 import { SMALLEST_SHOWN, byWinsChange, changesInWords, versionOf, winsAxis, winsChange } from "../teamChanges";
 import { usePageTitle } from "../usePageTitle";
 import { NotFound } from "./NotFound";
+import "./audit.css";
 
 function alternativesInWords(teams: TeamAudit[]): string {
   const found = teams.filter((team) => team.alternative !== null);
@@ -130,20 +132,25 @@ function AuditPage({ list, chosen }: { list: AuditList; chosen: AuditSummary }) 
   usePageTitle(chosen.title);
   return (
     <>
-      <div className="audit-top">
-        <div className="page-title">
-          <h1>{chosen.title}</h1>
-          <p className="trade-date">
-            {formatDate(chosen.trade_date)}
-            {chosen.is_development && ". Worked example: the model was set up using this season, so it is not a test."}
-          </p>
-          {audit.status === "ready" && <Finding audit={audit.content} />}
+      <div className={audit.status === "ready" ? "stage stage-with-chart audit-stage" : "stage audit-stage"}>
+        <div className="stage-top">
+          <div>
+            <h1>{chosen.title}</h1>
+            <p className="trade-date">
+              {formatDate(chosen.trade_date)}
+              {chosen.is_development && ". Worked example: the model was set up using this season, so it is not a test."}
+            </p>
+          </div>
           {audit.status === "ready" && <Warning />}
-          {audit.status === "loading" && <p className="finding">Loading the audit</p>}
-          {audit.status === "failed" && (
-            <p className="finding">This audit did not load. Check your connection and reload the page.</p>
-          )}
+          {audit.status === "loading" && <p>Loading the audit</p>}
+          {audit.status === "failed" && <p>This audit did not load. Check your connection and reload the page.</p>}
         </div>
+        {audit.status === "ready" && (
+          <TeamSpreads key={chosen.deal_id} teams={byWinsChange(audit.content.teams, "actual")} kind="actual" />
+        )}
+      </div>
+      <div className="audit-top">
+        {audit.status === "ready" && <Finding audit={audit.content} />}
         {/* The key folds the list away again on small screens once a trade is chosen. */}
         <TradePicker key={chosen.deal_id} list={list} currentId={chosen.deal_id} />
       </div>

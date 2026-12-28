@@ -1,0 +1,34 @@
+.trade-table {
+  font-size: 0.875rem;
+}
+
+.trade-table th,
+.trade-table td {
+  padding-block: 0.25rem;
+}
+
+.season {
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  vertical-align: top;
+}
+
+.current-trade {
+  background: var(--accent-tint);
+}
+
+.current-trade a {
+  font-weight: 600;
+}
+
+.trade-label {
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.current-trade .trade-label:first-of-type {
+  color: var(--accent-strong);
+}

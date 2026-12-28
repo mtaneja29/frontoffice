@@ -1,5 +1,6 @@
 import type { AuditSummary } from "../api/types";
 import { formatSeason, formatSigned } from "../format";
+import "./trade-table.css";
 
 interface Props {
   audits: AuditSummary[];

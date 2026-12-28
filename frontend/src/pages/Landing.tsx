@@ -1,6 +1,7 @@
 import type { Audit, AuditList, ModelReport } from "../api/types";
 import { useJson } from "../api/useJson";
 import { REPO_URL, SiteFooter } from "../components/SiteFooter";
+import { ThemeButton } from "../components/ThemeButton";
 import { usePageTitle } from "../usePageTitle";
 import { HowFarToTrustIt } from "./landing/HowFarToTrustIt";
 import { HowItWorks } from "./landing/HowItWorks";
@@ -45,6 +46,7 @@ export function Landing() {
         <a className="repo-link" href={REPO_URL}>
           Code on GitHub
         </a>
+        <ThemeButton />
       </header>
       <main tabIndex={-1}>
         <Opening audit={audit} />

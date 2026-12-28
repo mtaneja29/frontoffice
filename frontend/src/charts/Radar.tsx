@@ -1,4 +1,5 @@
 import { ticksBetween } from "./scale";
+import { useGlide } from "./useGlide";
 
 /** The outlines differ by line and points as well as colour. */
 export type RadarStyle = "first" | "second" | "average";
@@ -77,16 +78,17 @@ function AxisName({ name, angle }: { name: string; angle: number }) {
 
 function SeriesOutline({ axes, series }: { axes: string[]; series: RadarSeries }) {
   const color = RADAR_COLORS[series.style];
+  const shown = useGlide(series.values);
   return (
     <g stroke={color} strokeWidth={2}>
       <polygon
-        points={outline(series.values)}
+        points={outline(shown)}
         fill={color}
         fillOpacity={series.style === "first" ? 0.12 : 0}
         strokeDasharray={RADAR_DASHES[series.style]}
       />
       {series.values.map((value, axis) => {
-        const { x, y } = pointAt(value, angleOf(axis, axes.length));
+        const { x, y } = pointAt(shown[axis] ?? value, angleOf(axis, axes.length));
         const name = <title>{`${series.label}, ${axes[axis]}: ${value}`}</title>;
         return series.style === "second" ? (
           <rect
@@ -132,8 +134,9 @@ export function Radar({ axes, series, description }: Props) {
           </g>
         );
       })}
-      {series.map((one) => (
-        <SeriesOutline key={one.label} axes={axes} series={one} />
+      {/* By place, so that the outline moves when it shows someone else. */}
+      {series.map((one, place) => (
+        <SeriesOutline key={place} axes={axes} series={one} />
       ))}
       {rings.map((ring) => (
         <text key={ring} className="chart-tick" x={CENTRE_X + 5} y={pointAt(ring, -Math.PI / 2).y + 11}>

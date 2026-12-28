@@ -1,0 +1,30 @@
+.audit-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 2.5rem;
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .audit-top {
+    grid-template-columns: minmax(0, 1fr) 30rem;
+  }
+}
+
+.picker {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.picker details {
+  min-width: 0;
+}
+
+.picker .rules {
+  margin-bottom: 0.5rem;
+}
+
+.picker .source {
+  margin-top: 0.5rem;
+}

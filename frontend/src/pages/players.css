@@ -69,16 +69,6 @@
   padding-block: 0.625rem;
 }
 
-.choose-player {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--surface);
-}
-
-.choose-player:hover {
-  background: var(--accent-dark);
-}
-
 .player-picker {
   width: min(100% - 2rem, 30rem);
   height: min(85dvh, 40rem);
@@ -90,8 +80,8 @@
 }
 
 .player-picker::backdrop {
-  background: var(--ink);
-  opacity: 0.6;
+  background: var(--bar);
+  opacity: 0.7;
 }
 
 .player-picker-content {
@@ -318,7 +308,7 @@ th.percentile-player {
 }
 
 .second-row {
-  background: var(--surface-2);
+  background: var(--blue-tint);
   box-shadow: inset 4px 0 var(--blue);
 }
 
@@ -335,7 +325,7 @@ th.percentile-player {
 }
 
 .first-player {
-  color: var(--accent-dark);
+  color: var(--accent-strong);
 }
 
 .second-player {

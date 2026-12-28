@@ -3,6 +3,9 @@
 }
 
 body {
+  /* The space beside the page, on every row that runs from edge to edge. */
+  --gutter: max(1.25rem, calc((100% - 72rem) / 2));
+
   margin: 0;
   background: var(--ground);
   color: var(--ink);
@@ -31,7 +34,11 @@ ul {
 }
 
 h2 {
-  font-size: 1.625rem;
+  font-size: 2.125rem;
+}
+
+.panel h2 {
+  font-size: 1.75rem;
 }
 
 h3 {
@@ -51,11 +58,15 @@ a {
 
 .site-header {
   display: flex;
-  align-items: baseline;
-  gap: 1.25rem;
-  padding: 0.75rem max(1.25rem, calc((100% - 72rem) / 2));
-  background: var(--ink);
-  color: var(--ground);
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.75rem var(--gutter);
+  background: var(--bar);
+  color: var(--on-bar);
+}
+
+.site-header :focus-visible {
+  outline-color: var(--on-bar);
 }
 
 .wordmark {
@@ -72,27 +83,122 @@ a {
 }
 
 .site-header nav a {
-  padding-bottom: 0.125rem;
-  border-bottom: 2px solid transparent;
+  padding-block: 0.375rem;
+  /* The same above and below, so that the words stay level with the name of the site. */
+  border-block: 3px solid transparent;
   text-decoration: none;
 }
 
-.site-header nav a:hover,
+.site-header nav a:hover {
+  border-bottom-color: var(--on-bar-muted);
+}
+
 .site-header nav a[aria-current] {
-  border-bottom-color: var(--ground);
+  border-bottom-color: var(--bar-accent);
 }
 
 .repo-link {
   margin-left: auto;
+  padding-block: 0.375rem;
   font-size: 0.875rem;
+}
+
+.theme-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  /* Large enough for a thumb, without making the header taller. */
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block: -0.5rem;
+  padding: 0;
+  border: 1px solid var(--bar-gray);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.theme-button:hover {
+  border-color: var(--on-bar);
+}
+
+/* Changes the whole page at once. */
+::view-transition-group(root) {
+  animation-duration: 200ms;
+}
+
+::view-transition {
+  pointer-events: none;
 }
 
 main {
   display: grid;
   gap: 2.75rem;
-  max-width: 74.5rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 3rem;
+  /* At least a screen tall, so that the footer does not jump when the data arrives. */
+  min-height: 100svh;
+  align-content: start;
+  padding-bottom: 3rem;
+}
+
+main > * {
+  /* Grid children may not grow wider than the page because of a wide table. */
+  min-width: 0;
+  margin-inline: var(--gutter);
+}
+
+/* The dark top of a page. It runs from edge to edge and carries the headline. */
+main > .stage {
+  margin-inline: 0;
+  padding: 2rem var(--gutter);
+  background: var(--bar);
+  border-bottom: 2px solid var(--floor);
+  color: var(--on-bar);
+}
+
+/* With a chart, the dark part ends on the chart's baseline and the axis is written below it. */
+main > .stage-with-chart {
+  --axis-height: 2rem;
+
+  padding-bottom: 0;
+  background:
+    linear-gradient(var(--floor), var(--floor)) 0 calc(100% - var(--axis-height)) / 100% 2px no-repeat,
+    linear-gradient(var(--bar), var(--bar)) 0 0 / 100% calc(100% - var(--axis-height)) no-repeat;
+  border-bottom: 0;
+}
+
+/* A dialog opened from the stage has the page's own colours. */
+.stage :focus-visible:not(dialog *) {
+  outline-color: var(--on-bar);
+}
+
+.stage h1 {
+  font-size: clamp(2.75rem, 8vw, 5.5rem);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.stage .trade-date {
+  margin-top: 0.75rem;
+}
+
+/* The headline, with a note beside it where there is room. */
+.stage-top {
+  display: grid;
+  gap: 1.5rem 3rem;
+}
+
+@media (min-width: 56rem) {
+  .stage-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.stage .trade-date,
+.stage .source,
+.stage figcaption {
+  color: var(--on-bar-muted);
 }
 
 /* The page takes focus after navigation, for screen readers and the Tab key. */
@@ -100,13 +206,12 @@ main:focus {
   outline: none;
 }
 
-/* Grid children may not grow wider than the page because of a wide table. */
-main > * {
-  min-width: 0;
-}
-
 .status {
   padding: 4rem 0;
+}
+
+.page-title {
+  padding-top: 2rem;
 }
 
 .page-title h1 {
@@ -123,78 +228,18 @@ main > * {
   font-size: 1.25rem;
 }
 
-.audit-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem 2.5rem;
-  align-items: start;
-}
-
-@media (min-width: 64rem) {
-  .audit-top {
-    grid-template-columns: minmax(0, 1fr) 30rem;
-  }
-}
-
-.picker {
-  display: grid;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-}
-
-.trade-table {
-  font-size: 0.875rem;
-}
-
-.picker details {
-  min-width: 0;
-}
-
-.picker .rules {
-  margin-bottom: 0.5rem;
-}
-
-.picker .source {
-  margin-top: 0.5rem;
-}
-
-.trade-table th,
-.trade-table td {
-  padding-block: 0.25rem;
-}
-
 summary {
   padding: 0.375rem 0;
   font-size: 1.125rem;
   cursor: pointer;
 }
 
-.season {
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: 0.8125rem;
-  vertical-align: top;
-}
-
-.current-trade,
 .our-model {
   background: var(--accent-tint);
 }
 
-.current-trade a,
 .our-model th {
   font-weight: 600;
-}
-
-.trade-label {
-  display: inline-block;
-  margin-right: 0.5rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.current-trade .trade-label:first-of-type {
-  color: var(--accent-dark);
 }
 
 .warning {
@@ -202,7 +247,20 @@ summary {
   margin-top: 1rem;
   padding: 0.75rem 1rem;
   background: var(--accent-tint);
-  border-left: 3px solid var(--accent);
+  border-left: 6px solid var(--accent);
+}
+
+/* The brightest thing on the stage in both themes. */
+.stage .warning {
+  max-width: 26rem;
+  margin: 0;
+  background: var(--on-bar);
+  border-color: var(--bar-accent);
+  color: var(--bar);
+}
+
+.stage .warning :focus-visible {
+  outline-color: var(--bar);
 }
 
 .team-panels,
@@ -210,10 +268,15 @@ summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
   gap: 1.25rem;
+  align-items: stretch;
+}
+
+.lineups {
   align-items: start;
 }
 
 .panel {
+  align-content: start;
   display: grid;
   gap: 1.25rem;
   min-width: 0;
@@ -283,6 +346,13 @@ tbody th {
   white-space: nowrap;
 }
 
+/* Rows that already have a colour keep it. */
+@media (hover: hover) {
+  tbody tr:not([class]):hover > :not([rowspan]) {
+    background: var(--surface-2);
+  }
+}
+
 thead th {
   background: var(--stripe);
   font-family: var(--font-heading);
@@ -324,7 +394,7 @@ td.numeric {
 }
 
 .move-out {
-  color: var(--accent-dark);
+  color: var(--accent-strong);
 }
 
 .move-in {
@@ -379,6 +449,205 @@ td.numeric {
   stroke-width: 4px;
 }
 
+/* Two spreads of wins over each other. It is always drawn on the dark stage. */
+.season-spread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.season-spread-labels {
+  display: flex;
+  justify-content: space-between;
+  line-height: 1.3;
+}
+
+.season-spread-labels strong {
+  display: block;
+  font: 600 1.375rem/1.2 var(--font-heading);
+}
+
+.season-spread-labels p:first-child {
+  width: var(--lower-average);
+  padding: 0 0.625rem 0.75rem 1.25rem;
+  border-right: 2px solid;
+  text-align: right;
+}
+
+.season-spread-labels p:last-child {
+  width: calc(100% - var(--higher-average));
+  padding: 0 0.5rem 0.75rem 0.625rem;
+  border-left: 2px solid;
+}
+
+.season-spread-labels p.after-label {
+  border-color: var(--bar-accent);
+}
+
+.season-spread svg {
+  display: block;
+  flex: 1;
+  width: 100%;
+  height: 0;
+  min-height: 10rem;
+}
+
+.season-spread rect {
+  fill: var(--bar-accent);
+}
+
+.season-spread path {
+  fill: none;
+  stroke: var(--on-bar);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The bars start in the shape of no trade, then move to the shape of the real one. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .season-spread-bars rect {
+    animation: leave-no-trade 900ms 700ms cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+
+  .interval-row rect,
+  .interval-row circle {
+    transition: 450ms cubic-bezier(0.215, 0.61, 0.355, 1);
+    transition-property: x, y, width, cx, cy;
+  }
+}
+
+@keyframes leave-no-trade {
+  from {
+    y: var(--before-top);
+    height: var(--before-height);
+  }
+}
+
+.season-spread-axis {
+  position: relative;
+  height: 1.75rem;
+  font: 400 0.875rem/1.75rem var(--font-number);
+}
+
+.season-spread-axis > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* Beside the first number, so that the number stays centred. Narrow screens have no room for it. */
+.season-spread-unit {
+  position: absolute;
+  left: 100%;
+  display: none;
+  margin-left: 0.375rem;
+  font-family: var(--font-body);
+}
+
+/* Both teams stand side by side on the edge of the stage. */
+.team-spreads {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin-top: 2rem;
+}
+
+.team-spread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.team-spread h2 {
+  margin-bottom: 0.75rem;
+  font-size: 2.25rem;
+}
+
+.team-spread .season-spread-labels p {
+  font-size: 0.875rem;
+}
+
+.team-spread .season-spread-labels strong {
+  font-size: 1.25rem;
+}
+
+.team-spread .season-spread svg {
+  flex: none;
+  height: 11rem;
+  min-height: 0;
+}
+
+.team-spread .season-spread-axis {
+  height: var(--axis-height);
+  line-height: var(--axis-height);
+}
+
+/* Only the lowest axis is below the dark part. */
+.team-spread:last-child .season-spread-axis {
+  color: var(--ink);
+}
+
+@media (min-width: 56rem) {
+  .team-spreads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .team-spread .season-spread svg {
+    height: 14.5rem;
+  }
+
+  .team-spread .season-spread-axis {
+    color: var(--ink);
+  }
+}
+
+.win-readout-chart {
+  position: relative;
+  /* A finger moves along the chart sideways and still scrolls the page up and down. */
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.win-readout-chart .chart {
+  position: relative;
+}
+
+.win-readout-band {
+  position: absolute;
+  top: 0;
+  height: 130px;
+  background: var(--stripe);
+}
+
+/* Only there for the keyboard and screen readers. The chart around it follows the pointer. */
+.win-readout-chart input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 130px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.win-readout-chart:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.win-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+/* One row for each version, so that the height stays the same whatever it says. */
+@media (max-width: 40rem) {
+  .win-readout {
+    display: grid;
+  }
+}
+
 .plain-button {
   min-height: 2.75rem;
   padding: 0.375rem 1rem;
@@ -392,6 +661,49 @@ td.numeric {
 
 .plain-button:hover {
   background: var(--stripe);
+}
+
+/* The main thing to do on a page. */
+.main-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 1.25rem/1.2 var(--font-heading);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.main-button:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.stage .main-button:not(dialog *) {
+  border-color: var(--bar-accent);
+  background: var(--bar-accent);
+  color: var(--bar);
+}
+
+.stage .main-button:not(dialog *):hover {
+  border-color: var(--on-bar);
+  background: var(--on-bar);
+}
+
+.stage .plain-button:not(dialog *) {
+  border-color: var(--on-bar);
+  background: none;
+  color: var(--on-bar);
+}
+
+.stage .plain-button:not(dialog *):hover {
+  background: var(--on-bar);
+  color: var(--bar);
 }
 
 .reading-notes {
@@ -418,6 +730,28 @@ td.numeric {
   font-size: 0.8125rem;
 }
 
+/* On wide screens the words of a section stand beside its table or chart. */
+@media (min-width: 64rem) {
+  .side-by-side {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 0 4rem;
+    align-items: start;
+  }
+
+  .reading-notes ul {
+    display: block;
+    max-width: none;
+    columns: 2;
+    column-gap: 3rem;
+  }
+
+  .reading-notes li {
+    margin-bottom: 0.5rem;
+    break-inside: avoid;
+  }
+}
+
 .section-intro {
   max-width: 46rem;
   margin: 0.5rem 0 1.25rem;
@@ -442,19 +776,29 @@ td.numeric {
   font-size: 0.8125rem;
 }
 
-@media (max-width: 30rem) {
-  td.interval {
-    white-space: normal;
-  }
-
+/* The pages get a row of their own where they stop fitting beside the name. */
+@media (max-width: 47rem) {
   .site-header {
     flex-wrap: wrap;
-    row-gap: 0.25rem;
+    column-gap: 0.75rem;
   }
 
   .site-header nav {
     order: 1;
     width: 100%;
+  }
+}
+
+@media (max-width: 24rem) {
+  .site-header nav {
+    gap: 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  td.interval {
+    white-space: normal;
   }
 
   .cell-detail {
@@ -478,7 +822,7 @@ td.numeric {
 .site-footer {
   display: grid;
   gap: 0.5rem;
-  padding: 1.5rem max(1.25rem, calc((100% - 72rem) / 2));
+  padding: 1.5rem var(--gutter);
   border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 0.875rem;

@@ -126,6 +126,7 @@ export function TeamPanel({ team, snapshotDate, axis, realWins, children }: Prop
       <figure>
         <figcaption>How often each win total came up</figcaption>
         <Histogram
+          name={team.name}
           series={team.scenarios.map((scenario) => ({
             ...SCENARIOS[scenario.kind],
             bars: scenario.win_totals.map((total) => ({ value: total.wins, share: total.share })),

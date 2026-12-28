@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Route } from "../useRoute";
 import { REPO_URL, SiteFooter } from "./SiteFooter";
+import { ThemeButton } from "./ThemeButton";
 
 interface Props {
   page: Route["page"];
@@ -31,6 +32,7 @@ export function Layout({ page, children }: Props) {
         <a className="repo-link" href={REPO_URL}>
           Code on GitHub
         </a>
+        <ThemeButton />
       </header>
       <main tabIndex={-1}>{children}</main>
       <SiteFooter />

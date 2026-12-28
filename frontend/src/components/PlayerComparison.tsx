@@ -96,7 +96,7 @@ function PlayerSlot({ league, number, player, other }: SlotProps) {
       <p className="player-actions">
         <button
           type="button"
-          className={player ? "plain-button" : "plain-button choose-player"}
+          className={player ? "plain-button" : "main-button"}
           aria-haspopup="dialog"
           onClick={() => setIsChoosing(true)}
         >

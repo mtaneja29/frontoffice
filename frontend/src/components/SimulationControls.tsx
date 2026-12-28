@@ -67,7 +67,7 @@ export function SimulationControls({ trade, simulation, hint, onShowResult }: Pr
       <button
         ref={button}
         type="button"
-        className="simulate"
+        className="main-button simulate"
         aria-disabled={isBlocked}
         aria-describedby="simulate-hint"
         onClick={() => {

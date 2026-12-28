@@ -138,7 +138,7 @@
 }
 
 .rule-broken {
-  color: var(--accent-dark);
+  color: var(--accent-strong);
 }
 
 .controls,
@@ -150,19 +150,6 @@
 /* The empty message box stays in the page for screen readers, but should take no room. */
 .run-status:empty {
   margin-top: -0.5rem;
-}
-
-.simulate {
-  padding: 0.625rem 1rem;
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: var(--surface);
-  font: 600 1.25rem/1.5 var(--font-heading);
-  cursor: pointer;
-}
-
-.simulate:hover {
-  background: var(--accent-dark);
 }
 
 .simulate[aria-disabled="true"] {
