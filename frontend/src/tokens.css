@@ -18,15 +18,20 @@
   --blue-tint: #e6eff9;
   --green: #16452a;
 
-  /* The header and the stage at the top of each page stay dark in both themes. */
-  --bar: #100e0b;
-  --on-bar: #f3f1eb;
-  --on-bar-muted: #cfc8bb;
-  --bar-accent: #e0611f;
-  --bar-blue: #86b9ea;
+  /* The header and the stage at the top of each page. */
+  --bar: #ffffff;
+  --on-bar: #1a1815;
+  --on-bar-muted: #5a554d;
+  --bar-accent: #c74a0e;
+  --bar-blue: #1f5c9c;
   --bar-gray: #78726a;
-  /* The line a stage stands on. A light page needs none, because the colour changes there. */
-  --floor: var(--bar);
+  /* The warning on the stage. */
+  --bar-note: #fdebdd;
+  --on-bar-note: #1a1815;
+  /* The line a stage stands on. */
+  --floor: var(--on-bar);
+  /* Darkens the page behind an open window. */
+  --shade: #100e0b;
 
   --font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "IBM Plex Sans", Arial, sans-serif;
@@ -54,19 +59,19 @@
     --blue-tint: #22364a;
     --green: #c0eaa6;
 
-    --floor: var(--on-bar);
+    --bar: #100e0b;
+    --on-bar: #f3f1eb;
+    --on-bar-muted: #cfc8bb;
+    --bar-accent: #e0611f;
+    --bar-blue: #86b9ea;
+    --bar-note: #f3f1eb;
+    --on-bar-note: #100e0b;
   }
 }
 
-/* Dark on white, to save ink. */
 @media print {
   :root {
     --bar: transparent;
-    --on-bar: var(--ink);
-    --on-bar-muted: var(--muted);
-    --bar-accent: var(--accent);
-    --bar-blue: var(--blue);
-    --floor: var(--ink);
   }
 }
 
@@ -89,6 +94,5 @@
     --bar-accent: Highlight;
     --bar-blue: CanvasText;
     --bar-gray: GrayText;
-    --floor: CanvasText;
   }
 }

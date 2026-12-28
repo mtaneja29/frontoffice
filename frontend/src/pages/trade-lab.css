@@ -213,6 +213,15 @@
     bottom: 0;
   }
 
+  /* The trade has the bottom of the screen here, so the way home sticks to the top. It takes up no room. */
+  .home-tab:has(~ main .lab-builder) {
+    position: sticky;
+    top: 0.75rem;
+    bottom: auto;
+    width: fit-content;
+    margin: 0 1rem -2.75rem auto;
+  }
+
   /* Keeps a box reached with the Tab key out from under the trade. */
   .pick input,
   .roster select {

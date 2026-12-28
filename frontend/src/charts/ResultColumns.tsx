@@ -45,7 +45,7 @@ function Column({ column }: { column: ResultColumn }) {
   );
 }
 
-/** Draws shares of right answers as columns against a coin toss. It is always drawn on the dark stage. */
+/** Draws shares of right answers as columns against a coin toss. It is always drawn on a stage. */
 export function ResultColumns({ groups, description }: Props) {
   return (
     <div className="result-columns" role="img" aria-label={description}>

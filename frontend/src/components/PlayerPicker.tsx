@@ -31,7 +31,7 @@ export function PlayerPicker({ league, title, otherId, addressOf, onClose }: Pro
   }, []);
   const close = () => dialog.current?.close();
 
-  // Outside the dark stage, so that it keeps the page's own colours.
+  // Outside the stage, so that it keeps the page's own colours.
   return createPortal(
     <dialog
       ref={dialog}

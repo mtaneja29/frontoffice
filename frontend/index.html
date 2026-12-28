@@ -17,7 +17,7 @@
     <meta property="og:image:alt" content="The Cavaliers' simulated win totals with and without the James Harden trade" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" />
-    <meta name="theme-color" content="#100e0b" />
+    <meta name="theme-color" content="#ffffff" />
     <script>
       // Sets the theme before the page is drawn, so that a dark page never flashes white.
       // ThemeButton.tsx takes over once the site has loaded, and uses the same key.
@@ -32,6 +32,7 @@
           theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
         document.documentElement.dataset.theme = theme;
+        if (theme === "dark") document.querySelector('meta[name="theme-color"]').content = "#100e0b";
       })();
     </script>
   </head>

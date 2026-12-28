@@ -1,0 +1,120 @@
+/* The window that opens over a link. Browsers centre a popover unless they are told otherwise. */
+.link-preview {
+  --axis-height: 1.5rem;
+
+  position: fixed;
+  inset: auto;
+  z-index: 2;
+  display: grid;
+  gap: 0.625rem;
+  width: 23rem;
+  margin: 0;
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.preview-title {
+  font: 600 1.5rem/1.1 var(--font-heading);
+}
+
+.link-preview .source {
+  font-size: 0.8125rem;
+}
+
+.preview-rows td {
+  /* Each team on its own line. */
+  white-space: pre;
+}
+
+.preview-rows th {
+  padding-left: 0;
+}
+
+.preview-rows td {
+  padding-right: 0;
+}
+
+.preview-players {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.preview-players li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.preview-players .number {
+  margin-left: auto;
+}
+
+.link-preview .radar {
+  width: 19rem;
+  margin-inline: auto;
+}
+
+/* The charts of a trade page, made small enough for both teams to fit. */
+.link-preview .team-spreads {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.link-preview .team-name {
+  margin-bottom: 0.25rem;
+  font-size: 1.125rem;
+}
+
+.link-preview .season-spread-labels strong {
+  font-size: 1rem;
+}
+
+.link-preview .season-spread-labels p {
+  padding-bottom: 0.25rem;
+}
+
+.link-preview .average-words {
+  display: none;
+}
+
+.link-preview .season-spread svg {
+  height: 4.5rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.link-preview .season-spread-axis {
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+
+/* A glance is too short to watch the bars move. */
+.link-preview .season-spread-bars rect {
+  animation: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .link-preview {
+    animation: show-preview 120ms;
+  }
+}
+
+@keyframes show-preview {
+  from {
+    opacity: 0;
+  }
+}
+
+@media print {
+  .link-preview {
+    display: none;
+  }
+}
