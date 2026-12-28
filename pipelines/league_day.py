@@ -99,6 +99,19 @@ def radar_percentiles(rates: pd.DataFrame, minutes_played: pd.Series) -> pd.Data
     return radar_metrics(rates.loc[regulars]).apply(percentile_ranks).round().astype(int)
 
 
+def average_percentiles(
+    rates: pd.DataFrame, minutes_played: pd.Series, usual_minutes: pd.Series
+) -> dict[str, int]:
+    """Place the league's average minute, which has a rating of 0, among the ranked players."""
+    weights = usual_minutes.reindex(rates.index)
+    average_rates = rates.mul(weights, axis=0).sum() / weights.sum()
+    average = radar_metrics(average_rates.to_frame().T).iloc[0]
+    regulars = radar_metrics(rates.loc[minutes_played.index[minutes_played >= MINIMUM_MINUTES]])
+    # As in percentile_ranks, a player who is exactly level counts as half.
+    ranks = 100 * ((regulars < average).mean() + (regulars == average).mean() / 2)
+    return {metric: int(rank) for metric, rank in ranks.round().items()}
+
+
 def rating_ranges(
     rates: pd.DataFrame, refits: pd.DataFrame, usual_minutes: pd.Series
 ) -> pd.DataFrame:
@@ -190,12 +203,16 @@ def best_first(players: pd.DataFrame) -> pd.DataFrame:
 def league_page(morning: LeagueMorning) -> dict:
     """Build what the Players page and the Trade lab show."""
     snapshot, teams = morning.snapshot, morning.teams
-    percentiles = radar_percentiles(morning.pool.rates, minutes_this_season(snapshot))
+    rates, playing_time = morning.pool.rates, morning.pool.playing_time
+    minutes_played = minutes_this_season(snapshot)
+    usual_minutes = playing_time["recent_minutes"] * playing_time["availability"]
+    percentiles = radar_percentiles(rates, minutes_played)
     radars = percentiles.to_dict(orient="index")
     return {
         "as_of_date": f"{snapshot.as_of_date:%Y-%m-%d}",
         "season": season_of(snapshot.as_of_date),
         "percentile_group": {"minimum_minutes": MINIMUM_MINUTES, "players": len(percentiles)},
+        "average_percentiles": average_percentiles(rates, minutes_played, usual_minutes),
         "trade_rules": {
             "price_match_percent": PRICE_MATCH_PERCENT,
             "price_allowance": PRICE_ALLOWANCE,

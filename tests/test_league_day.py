@@ -20,6 +20,7 @@ from pipelines.league_day import (
     EXAMPLE_TRADE,
     LEAGUE_DAY_FILE,
     LEAGUE_FILE,
+    average_percentiles,
     best_first,
     check_against_audit,
     game_records,
@@ -89,6 +90,18 @@ def test_radar_leaves_out_players_under_the_cut():
     assert percentiles["assists"].to_dict() == {1: 25, 2: 75}
     # Nobody blocked a shot, so everyone is level.
     assert percentiles["blocks"].to_dict() == {1: 50, 2: 50}
+
+
+def test_the_average_minute_is_weighted_and_ranked_among_the_regulars():
+    rates = rates_table({1: {"ast": 2}, 2: {"ast": 4}, 3: {"ast": 6}, 4: {"ast": 16}})
+    minutes_played = pd.Series({1: 900, 2: 900, 3: 900, 4: 100})
+    usual_minutes = pd.Series({1: 30.0, 2: 10.0, 3: 10.0, 4: 10.0})
+    percentiles = average_percentiles(rates, minutes_played, usual_minutes)
+    # (30 * 2 + 10 * 4 + 10 * 6 + 10 * 16) / 60 = 5.33 assists. That is above two of the three
+    # regulars. Player 4 counts towards the average but is not ranked.
+    assert percentiles["assists"] == 67
+    # Nobody blocked a shot, so the average is level with everyone.
+    assert percentiles["blocks"] == 50
 
 
 def test_rating_range_moves_the_average_with_the_weights():
@@ -289,6 +302,9 @@ def test_players_page_values_make_sense(page):
             "blocks",
         }
         assert all(type(value) is int and 0 <= value <= 100 for value in percentiles.values())
+    average = page["average_percentiles"]
+    assert set(average) == set(ranked[0])
+    assert all(type(value) is int and 0 < value < 100 for value in average.values())
     for player in players:
         assert player["rating_low"] <= player["rating"] <= player["rating_high"]
         assert 0 < player["availability"] <= 1

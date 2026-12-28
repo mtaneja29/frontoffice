@@ -1,10 +1,23 @@
 import { ticksBetween } from "./scale";
 
+/** The outlines differ by line and points as well as colour. */
+export type RadarStyle = "first" | "second" | "average";
+
+export const RADAR_COLORS: Record<RadarStyle, string> = {
+  first: "var(--accent)",
+  second: "var(--blue)",
+  average: "var(--ink)",
+};
+
+export const RADAR_DASHES: Record<RadarStyle, string | undefined> = {
+  first: undefined,
+  second: "6 4",
+  average: "2 3",
+};
+
 export interface RadarSeries {
   label: string;
-  color: string;
-  /** Draws a dashed outline with square points, so two players differ by more than colour. */
-  isSecond: boolean;
+  style: RadarStyle;
   /** One percentile from 0 to 100 for each axis, in the order of the axes. */
   values: number[];
 }
@@ -62,19 +75,20 @@ function AxisName({ name, angle }: { name: string; angle: number }) {
   );
 }
 
-function PlayerOutline({ axes, player }: { axes: string[]; player: RadarSeries }) {
+function SeriesOutline({ axes, series }: { axes: string[]; series: RadarSeries }) {
+  const color = RADAR_COLORS[series.style];
   return (
-    <g stroke={player.color} strokeWidth={2}>
+    <g stroke={color} strokeWidth={2}>
       <polygon
-        points={outline(player.values)}
-        fill={player.color}
-        fillOpacity={player.isSecond ? 0 : 0.12}
-        strokeDasharray={player.isSecond ? "6 4" : undefined}
+        points={outline(series.values)}
+        fill={color}
+        fillOpacity={series.style === "first" ? 0.12 : 0}
+        strokeDasharray={RADAR_DASHES[series.style]}
       />
-      {player.values.map((value, axis) => {
+      {series.values.map((value, axis) => {
         const { x, y } = pointAt(value, angleOf(axis, axes.length));
-        const name = <title>{`${player.label}, ${axes[axis]}: ${value}`}</title>;
-        return player.isSecond ? (
+        const name = <title>{`${series.label}, ${axes[axis]}: ${value}`}</title>;
+        return series.style === "second" ? (
           <rect
             key={axes[axis]}
             className="radar-hollow"
@@ -86,7 +100,7 @@ function PlayerOutline({ axes, player }: { axes: string[]; player: RadarSeries }
             {name}
           </rect>
         ) : (
-          <circle key={axes[axis]} cx={x} cy={y} r={POINT_SIZE / 2} fill={player.color}>
+          <circle key={axes[axis]} cx={x} cy={y} r={series.style === "first" ? POINT_SIZE / 2 : 2} fill={color}>
             {name}
           </circle>
         );
@@ -118,8 +132,8 @@ export function Radar({ axes, series, description }: Props) {
           </g>
         );
       })}
-      {series.map((player) => (
-        <PlayerOutline key={player.label} axes={axes} player={player} />
+      {series.map((one) => (
+        <SeriesOutline key={one.label} axes={axes} series={one} />
       ))}
       {rings.map((ring) => (
         <text key={ring} className="chart-tick" x={CENTRE_X + 5} y={pointAt(ring, -Math.PI / 2).y + 11}>

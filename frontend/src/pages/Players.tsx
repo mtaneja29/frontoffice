@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import type { League, LeaguePlayer } from "../api/types";
 import { useJson } from "../api/useJson";
 import { PlayerComparison } from "../components/PlayerComparison";
@@ -19,37 +18,18 @@ interface Choice {
   notice: string | null;
 }
 
-/** Works out who to show. Without an address of its own, the page opens on the two highest-rated players. */
+/** Works out who to show. An empty place shows the league average. */
 function choosePlayers(players: LeaguePlayer[], { playerId, comparedId }: Props): Choice {
   const find = (id: number | null) => players.find((player) => player.id === id) ?? null;
-  if (playerId === null) {
-    return {
-      player: players[0] ?? null,
-      compared: players[1] ?? null,
-      notice: "Shown first: the two highest-rated players. Choose anyone else in the table below.",
-    };
-  }
   const player = find(playerId);
-  if (!player) {
-    return {
-      player: null,
-      compared: null,
-      notice:
-        "There is no player at this address. Players who had not appeared this season by that morning are left out. Choose a player in the table below.",
-    };
-  }
-  if (comparedId === null) return { player, compared: null, notice: null };
-  if (comparedId === playerId) {
-    return {
-      player,
-      compared: null,
-      notice: `This address compares ${player.name} with himself. Choose someone else to compare him with.`,
-    };
+  if (player && comparedId === playerId) {
+    return { player, compared: null, notice: `This address names ${player.name} twice, so he is shown once.` };
   }
   const compared = find(comparedId);
-  const notice = compared
-    ? null
-    : `There is no second player at this address, so the page shows ${player.name} alone. Choose someone to compare him with.`;
+  const isMissing = (playerId !== null && !player) || (comparedId !== null && !compared);
+  const notice = isMissing
+    ? "This address names a player who is not listed. Players without a team, or who had not appeared this season by that morning, are left out."
+    : null;
   return { player, compared, notice };
 }
 
@@ -94,32 +74,17 @@ function AboutRatings({ players }: { players: LeaguePlayer[] }) {
 }
 
 function PlayersContent({ league, playerId, comparedId }: Props & { league: League }) {
-  const searchBox = useRef<HTMLInputElement>(null);
   const { player, compared, notice } = choosePlayers(league.players, { playerId, comparedId });
   const names = [player, compared].flatMap((one) => (one ? [one.name] : []));
-  usePageTitle(playerId === null || names.length === 0 ? "Players" : formatList(names));
-
-  const goToSearch = () => {
-    searchBox.current?.scrollIntoView();
-    searchBox.current?.focus({ preventScroll: true });
-    // Typing then replaces the last search.
-    searchBox.current?.select();
-  };
+  usePageTitle(names.length === 0 ? "Players" : formatList(names));
 
   return (
     <>
       <div className="player-top">
         {notice && <p>{notice}</p>}
-        {player && (
-          <PlayerComparison league={league} player={player} compared={compared} onChooseCompared={goToSearch} />
-        )}
+        <PlayerComparison league={league} player={player} compared={compared} />
       </div>
-      <PlayerTable
-        league={league}
-        shownId={player?.id ?? null}
-        comparedId={compared?.id ?? null}
-        searchBox={searchBox}
-      />
+      <PlayerTable league={league} shownId={player?.id ?? null} comparedId={compared?.id ?? null} />
       <AboutRatings players={league.players} />
     </>
   );

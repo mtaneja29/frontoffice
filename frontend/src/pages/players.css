@@ -3,36 +3,57 @@
   gap: 0.75rem;
 }
 
-.player-headings {
+.player-slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 2rem;
+  gap: 1.25rem 2rem;
 }
 
-.player-headings h2 {
+/* With nobody chosen, the league average goes under both buttons. */
+.player-slots > header {
+  grid-column: 1 / -1;
+}
+
+.player-slot {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+/* Keeps both names level when the buttons above them wrap. */
+.player-slot:has(header) {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+.player-slots header p {
+  max-width: 34rem;
+}
+
+.player-slots h2 {
   margin-top: 0.375rem;
   font-size: clamp(1.5rem, 5vw, 2.25rem);
 }
 
-.player-headings dl {
+.player-slots dl {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
   margin: 0.375rem 0 0;
 }
 
-.player-headings dl div {
+.player-slots dl div {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
 }
 
-.player-headings dt {
+.player-slots dt {
   color: var(--muted);
   font-size: 0.875rem;
 }
 
-.player-headings dd {
+.player-slots dd {
   margin: 0;
   font-family: var(--font-number);
 }
@@ -41,14 +62,80 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  grid-column: 1 / -1;
   gap: 0.5rem 1.25rem;
 }
 
-/* With one player shown, the place beside him invites a second. */
-.player-headings header:only-of-type + .player-actions {
-  grid-column: 2;
-  align-self: start;
+.player-actions a {
+  padding-block: 0.625rem;
+}
+
+.choose-player {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.choose-player:hover {
+  background: var(--accent-dark);
+}
+
+.player-picker {
+  width: min(100% - 2rem, 30rem);
+  height: min(85dvh, 40rem);
+  margin-top: 6dvh;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.player-picker::backdrop {
+  background: var(--ink);
+  opacity: 0.6;
+}
+
+.player-picker-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1rem;
+}
+
+.player-picker label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.player-picker ul {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--rule);
+  list-style: none;
+}
+
+.player-picker li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.player-picker li a:hover {
+  background: var(--accent-tint);
+}
+
+/* The list would cut off an outline drawn outside the link. */
+.player-picker li a:focus-visible {
+  outline-offset: -2px;
 }
 
 .line-key {
@@ -153,6 +240,7 @@ th.percentile-player {
   flex: 0 1 20rem;
 }
 
+.player-picker input,
 .player-filters input,
 .player-filters select {
   width: 100%;
@@ -163,7 +251,6 @@ th.percentile-player {
   background: var(--surface);
   color: var(--ink);
   font: 400 1rem/1.5 var(--font-body);
-  scroll-margin-top: 3rem;
 }
 
 .player-count {
@@ -241,6 +328,12 @@ th.percentile-player {
   font-weight: 600;
 }
 
+.row-label {
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
 .first-player {
   color: var(--accent-dark);
 }
@@ -283,25 +376,16 @@ th.percentile-player {
   }
 
   /* One column once enlarged text leaves too little room for two. */
-  .player-headings {
+  .player-slots {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
     column-gap: 1rem;
   }
 
-  .player-headings header:only-of-type + .player-actions {
-    grid-column: 1 / -1;
-  }
-
-  .narrow-only a {
-    display: inline-block;
-    padding-block: 0.375rem;
-  }
-
-  .player-headings dl {
+  .player-slots dl {
     display: grid;
   }
 
-  .player-headings dl div {
+  .player-slots dl div {
     justify-content: space-between;
   }
 
