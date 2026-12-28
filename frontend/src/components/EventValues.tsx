@@ -39,10 +39,14 @@ export function EventValues({ report }: { report: ModelReport }) {
   return (
     <section className="model-section side-by-side">
       <div>
-        <h2>What each box-score event is worth</h2>
+        <h2>What did the model learn?</h2>
         <p className="section-intro">
-          The model learned how many points of scoring margin went with each event. These are patterns in past games,
-          not proof that the event caused the points. Playing at home is worth another{" "}
+          A box score counts what each player did in a game. Ridge regression worked out how many points of scoring
+          margin went with each kind of event. These values are the heart of the model: a player's rating adds up what
+          he does over 48 minutes, with each event counted at its value.
+        </p>
+        <p className="section-intro">
+          They are patterns in past games, not proof that the event caused the points. Playing at home is worth another{" "}
           {report.home_advantage.toFixed(1)} points a game.
         </p>
       </div>

@@ -8,7 +8,7 @@ const NAMES_IN_TEXT: Record<ModelName, string> = {
   ridge: "our model",
   elo: "Elo",
   game_score: "Game Score",
-  xgboost: "boosted trees",
+  xgboost: "XGBoost",
   home_team_only: "always favouring the home team",
 };
 
@@ -51,7 +51,7 @@ export function againstEloInWords(models: FinalScore[]): string {
   const { low, high } = elo.log_loss_above_chosen;
   if (low > 0) return "It did.";
   if (high < 0) return "It did not: Elo was better, and by more than luck would explain.";
-  return "The test cannot separate them, because the 90% range of the gap includes zero.";
+  return "It is too close to call. The 90% range of the gap includes zero, so luck could explain it.";
 }
 
 /** Sorts the other models by whether their gap to ours is too wide to be luck. */
@@ -63,7 +63,7 @@ export function othersInWords(models: FinalScore[]): string {
   const sentences: string[] = [];
   if (better.length > 0) sentences.push(`Our model was clearly worse than ${namesOf(better)}.`);
   if (worse.length > 0) sentences.push(`Our model was clearly better than ${namesOf(worse)}.`);
-  if (unclear.length > 0) sentences.push(`The gap is too small to call for ${namesOf(unclear)}.`);
+  if (unclear.length > 0) sentences.push(`It is too close to call against ${namesOf(unclear)} as well.`);
   return sentences.join(" ");
 }
 
@@ -80,7 +80,7 @@ function asPercent(share: number): string {
 export function largestMissInWords(groups: CalibrationGroup[]): string {
   const sizeOfMiss = (group: CalibrationGroup) => Math.abs(group.predicted - group.won);
   const worst = groups.reduce((a, b) => (sizeOfMiss(b) > sizeOfMiss(a) ? b : a));
-  return `The largest miss was in ${worst.games} games where the home team was given ${asPercent(worst.predicted)} on average and won ${asPercent(worst.won)}.`;
+  return `The largest miss: in ${worst.games} games the home team was given ${asPercent(worst.predicted)} on average, and won ${asPercent(worst.won)}.`;
 }
 
 /** Compares how often the range held with how often the model expected it to. */
@@ -100,7 +100,7 @@ export function slopeInWords(check: TradeCheck): string {
   const direction = `The direction was right in ${asPercent(check.right_direction)} of them.`;
   if (check.slope < 0) {
     const size = Math.abs(check.slope).toFixed(2);
-    return `The estimates did not come true. ${cases}results moved ${size} points the opposite way for each point predicted. ${direction}`;
+    return `The estimates did not come true. ${cases}results moved ${size} points the opposite way for each point predicted. ${direction} A coin toss would get about 50%.`;
   }
   if (check.low <= 0) {
     return `${cases}the range includes zero, so these trades do not show that the estimates come true. ${direction}`;

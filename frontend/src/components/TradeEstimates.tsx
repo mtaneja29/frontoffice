@@ -36,10 +36,10 @@ export function TradeEstimates({ report }: { report: ModelReport }) {
   return (
     <section className="model-section side-by-side">
       <div>
-        <h2>Do its trade estimates come true?</h2>
+        <h2>Can it tell what a trade changes?</h2>
         <p className="section-intro">
-          After each past trade, we compared the change in a team's scoring margin with the change the model predicted.
-          A value of 1 means margins moved by as much as predicted on average, and 0 means the predictions said nothing.
+          This is the harder question. For each past trade, the model said how much better or worse each team would get.
+          We compared that with what happened to the team's scoring margin: how many points a game it won or lost by.
         </p>
         <p className="section-intro">
           <strong>
@@ -49,17 +49,17 @@ export function TradeEstimates({ report }: { report: ModelReport }) {
         </p>
         {finalCheck.low <= 0 && (
           <p className="section-intro">
-            In earlier seasons, some of them used to build the model, results had moved with the estimates. After seeing
-            the final test we looked for reasons, such as injuries, later trades and teams losing on purpose, and none
-            fully explains it. Wrong guesses about who would play are part of it, but even allowing for who really
-            played, results still moved against the estimates. The test does not show that the estimates reliably point
-            the wrong way, only that they had no value in these seasons.
+            It had looked better in earlier seasons, but some of those were used to build the model. After seeing the
+            final test we looked for reasons, such as injuries, later trades and teams losing on purpose, and none fully
+            explains it. Wrong guesses about who would play are part of it, but even allowing for who really played,
+            results still moved against the estimates. The test does not show that the estimates reliably point the
+            wrong way, only that they had no value in these seasons.
           </p>
         )}
       </div>
       <div className="score-table report-block">
         <figure className="panel trade-chart">
-          <figcaption>Real change for each point predicted, with its 90% range</figcaption>
+          <figcaption>Slope: the real change for each point predicted, with its 90% range</figcaption>
           <DotInterval
             rows={rows}
             min={min}
@@ -69,6 +69,10 @@ export function TradeEstimates({ report }: { report: ModelReport }) {
             labelDecimals={2}
             description={`${spoken.join(". ")}. A value of 1 is as predicted.`}
           />
+          <p>
+            At 1, teams moved by as much as the model said, on average. At 0, its estimates said nothing. Below 0, teams
+            moved the other way.
+          </p>
         </figure>
         <div className="table-scroll">
           <table>
@@ -98,8 +102,8 @@ export function TradeEstimates({ report }: { report: ModelReport }) {
         </div>
         <p className="source">
           A case is one team in one trade. Some teams traded more than once in a season, so cases overlap, and injuries
-          and other trades also moved the results. The model learned its values from the training seasons. Statistics:
-          NBA.com.
+          and other trades also moved the results. The training seasons are the ones the model learned from.
+          Statistics: NBA.com.
         </p>
       </div>
     </section>
