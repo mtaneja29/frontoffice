@@ -2,11 +2,14 @@ import type { League } from "../../api/types";
 import { LineKey } from "../../charts/Radar";
 import { SkillsRadar } from "../../components/SkillsRadar";
 import { formatDate } from "../../format";
+import { playersAddress } from "../../players";
+import { PictureLink } from "./PictureLink";
 
-/** LeBron James and Stephen Curry. */
+const LEBRON_JAMES = 2544;
+const STEPHEN_CURRY = 201939;
 const SHOWN = [
-  { id: 2544, style: "first" as const },
-  { id: 201939, style: "second" as const },
+  { id: LEBRON_JAMES, style: "first" as const },
+  { id: STEPHEN_CURRY, style: "second" as const },
 ];
 
 /** Two well-known players on the radar of the Players page. */
@@ -29,6 +32,7 @@ export function PlayersPicture({ league }: { league: League }) {
           ))}
         </ul>
         <SkillsRadar profiles={profiles} />
+        <PictureLink href={playersAddress(LEBRON_JAMES, STEPHEN_CURRY)} />
       </div>
       <figcaption>
         Percentiles among the {players} players with at least {minimum_minutes} minutes: 100 is the edge.{" "}
