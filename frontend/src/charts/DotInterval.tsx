@@ -67,8 +67,7 @@ export function DotInterval({ rows, min, max, step = 5, marker, labelDecimals, d
                   {row.label}
                 </text>
                 <text className="chart-label" x="100%" y={top + 16} textAnchor="end">
-                  {formatNumber(row.value, labelDecimals)} ({formatNumber(row.low, labelDecimals)} to{" "}
-                  {formatNumber(row.high, labelDecimals)})
+                  {`${formatNumber(row.value, labelDecimals)} (${formatNumber(row.low, labelDecimals)} to ${formatNumber(row.high, labelDecimals)})`}
                 </text>
               </>
             )}

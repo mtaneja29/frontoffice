@@ -26,8 +26,9 @@ export function TeamSpreads({ teams, kind }: Props) {
         // The narrower chart gets empty wins on both sides, so that one win is as wide in both.
         const min = axis.min - Math.floor((widest - (axis.max - axis.min)) / 2);
         return (
-          <section key={team.abbreviation} className="team-spread">
-            <h2>{team.name}</h2>
+          <div key={team.abbreviation} className="team-spread">
+            {/* Not a heading, because the panels further down have one for each team. */}
+            <p className="team-name">{team.name}</p>
             <SeasonSpread
               before={{ ...SCENARIOS.no_trade, meanWins: before.mean_wins, totals: before.win_totals }}
               after={{ ...SCENARIOS[kind], meanWins: after.mean_wins, totals: after.win_totals }}
@@ -36,7 +37,7 @@ export function TeamSpreads({ teams, kind }: Props) {
               tallest={tallest}
               description={`Spread of final wins for the ${team.name}. No trade: ${before.mean_wins} wins on average. ${SCENARIOS[kind].label}: ${after.mean_wins} wins on average.`}
             />
-          </section>
+          </div>
         );
       })}
     </div>

@@ -54,7 +54,7 @@ export function WinReadout({ name, series, min, max, children }: Props) {
       </div>
       <p className="win-readout" aria-hidden="true">
         <span>
-          <span className="number">{wins}</span> wins in
+          <span className="number">{wins}</span> wins:
         </span>
         {shares.map(({ label, color, share }) => (
           <span key={label}>
@@ -62,7 +62,6 @@ export function WinReadout({ name, series, min, max, children }: Props) {
             {label} <span className="number">{share}</span>
           </span>
         ))}
-        <span>of seasons</span>
       </p>
     </>
   );

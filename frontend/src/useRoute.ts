@@ -40,6 +40,8 @@ function useStartAtTop(hash: string): void {
   useEffect(() => {
     if (shownHash.current === hash) return;
     shownHash.current = hash;
+    // Changing a player changes the address, but the visitor is still on the same chart.
+    if (document.activeElement?.closest(".player-slots")) return;
     window.scrollTo(0, 0);
     document.querySelector("main")?.focus({ preventScroll: true });
   }, [hash]);

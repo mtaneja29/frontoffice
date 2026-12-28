@@ -53,17 +53,20 @@ export function RuleTable({ league, trade }: { league: League; trade: TradeReque
 
 export function RuleNotes({ rules }: { rules: League["trade_rules"] }) {
   return (
-    <ul className="rules rule-notes">
-      <li>The prices are invented for this site. They are not salaries.</li>
-      <li>
-        Prices match when neither side takes back more than {rules.price_match_percent}% of the price it sends, plus{" "}
-        {rules.price_allowance}.
-      </li>
-      <li>
-        Minutes match when they are within {rules.minutes_allowance} a game. This matters because a team can gain on
-        paper just by sending regulars away: their minutes go to its stars.
-      </li>
-      <li>A trade that does not match is simulated all the same.</li>
-    </ul>
+    <div className="source">
+      <h2>About the match</h2>
+      <ul>
+        <li>The prices are invented for this site. They are not salaries.</li>
+        <li>
+          Prices match when neither side takes back more than {rules.price_match_percent}% of the price it sends, plus{" "}
+          {rules.price_allowance}.
+        </li>
+        <li>
+          Minutes match when they are within {rules.minutes_allowance} a game. This matters because a team can gain on
+          paper just by sending regulars away: their minutes go to its stars.
+        </li>
+        <li>A trade that does not match is simulated all the same.</li>
+      </ul>
+    </div>
   );
 }

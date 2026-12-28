@@ -1,72 +1,215 @@
-.player-top {
-  display: grid;
-  gap: 0.75rem;
+/* The players are the headline here, so the name of the page is smaller. */
+.players-stage h1 {
+  font-size: 2.5rem;
+}
+
+.players-stage .trade-date {
+  margin-top: 0.25rem;
+}
+
+.player-notice {
+  max-width: 44rem;
+  margin-top: 1rem;
 }
 
 .player-slots {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem 2rem;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
 }
 
-/* With nobody chosen, the league average goes under both buttons. */
-.player-slots > header {
-  grid-column: 1 / -1;
-}
-
-.player-slot {
+.player-pair {
   display: grid;
-  gap: 1.25rem;
-  align-content: start;
-}
-
-/* Keeps both names level when the buttons above them wrap. */
-.player-slot:has(header) {
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-}
-
-.player-slots header p {
-  max-width: 34rem;
-}
-
-.player-slots h2 {
-  margin-top: 0.375rem;
-  font-size: clamp(1.5rem, 5vw, 2.25rem);
-}
-
-.player-slots dl {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 0.375rem 0 0;
-}
-
-.player-slots dl div {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.player-slots dt {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.player-slots dd {
-  margin: 0;
-  font-family: var(--font-number);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2.5rem;
 }
 
 .player-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
+  gap: 0.25rem 1.25rem;
 }
 
 .player-actions a {
   padding-block: 0.625rem;
+}
+
+.player-heading {
+  padding-top: 0.75rem;
+  border-top: 5px solid var(--bar-accent);
+}
+
+.second-heading {
+  border-color: var(--bar-blue);
+}
+
+.average-heading {
+  border-top-style: dotted;
+  border-color: var(--on-bar);
+}
+
+/* With nobody chosen, it goes under both buttons. */
+.average-heading:only-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 40.01rem) {
+  .average-heading:only-child {
+    display: grid;
+    grid-template-columns: inherit;
+    column-gap: inherit;
+    align-items: end;
+  }
+}
+
+.player-heading h2 {
+  font-size: clamp(2.25rem, 5.5vw, 4rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.player-heading p {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+}
+
+.player-heading dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0.25rem 0 0;
+}
+
+.player-heading dl div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.player-heading dt {
+  color: var(--on-bar-muted);
+  font-size: 0.875rem;
+}
+
+.player-heading dd {
+  margin: 0;
+  font-family: var(--font-number);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Every player's rating, standing on the edge of the stage. */
+.skyline {
+  --row-height: 1.875rem;
+
+  margin-top: 1.75rem;
+  /* Room for the names that would otherwise run into the tallest steps. */
+  padding-top: calc(var(--rows-above) * var(--row-height));
+}
+
+.skyline-plot {
+  position: relative;
+  height: 15rem;
+}
+
+.skyline-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.skyline-nobody {
+  fill: var(--bar-gray);
+}
+
+.skyline-first {
+  fill: var(--bar-accent);
+}
+
+.skyline-second {
+  fill: var(--bar-blue);
+}
+
+.skyline-flag {
+  position: absolute;
+  top: calc((var(--row) - var(--rows-above)) * var(--row-height));
+  border-left: 2px solid;
+}
+
+.average-flag {
+  border-left-style: dotted;
+}
+
+.first-flag {
+  border-color: var(--bar-accent);
+}
+
+.second-flag {
+  border-color: var(--bar-blue);
+}
+
+.skyline-flag p {
+  position: absolute;
+  left: 0.625rem;
+  line-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.skyline-flag.name-on-left p {
+  right: 0.75rem;
+  left: auto;
+}
+
+.skyline-flag strong {
+  margin-right: 0.25rem;
+  font: 600 1.25rem/1.5rem var(--font-heading);
+}
+
+.skyline-axis {
+  position: relative;
+  height: var(--axis-height);
+  color: var(--ink);
+  font: 400 0.875rem/2rem var(--font-number);
+}
+
+.skyline-axis > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* Belongs to the chart, so it stands closer to it than the next part of the page does. */
+main > .skyline-note {
+  max-width: 46rem;
+  margin-top: -2.25rem;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .skyline-flag {
+    transition: 450ms cubic-bezier(0.215, 0.61, 0.355, 1);
+    transition-property: left, top, bottom;
+  }
+
+  .percentile-bar {
+    transition: width 250ms ease-out;
+  }
+
+  .player-picker::backdrop {
+    animation: darken-page 120ms;
+  }
+}
+
+@keyframes darken-page {
+  from {
+    opacity: 0;
+  }
 }
 
 .player-picker {
@@ -82,6 +225,11 @@
 .player-picker::backdrop {
   background: var(--bar);
   opacity: 0.7;
+}
+
+/* It opens from the dark stage, but has the page's own colours. */
+.player-picker .source {
+  color: var(--muted);
 }
 
 .player-picker-content {
@@ -135,59 +283,100 @@
 .player-charts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem 2.5rem;
-  align-items: start;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
+  gap: 1.5rem 3rem;
 }
 
+/* The radar and the bars side by side, with the words and the rating below them. */
 @media (min-width: 56rem) {
-  .player-charts {
+  .player-charts:has(.player-radar) {
     grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-  }
-
-  .player-charts .player-radar {
-    grid-row: 1 / 3;
-    grid-column: 1;
-  }
-
-  .player-charts .player-ratings,
-  .player-charts .player-percentiles {
-    grid-column: 2;
-  }
-
-  /* Players under the minutes cut have no radar, so its column would stay empty. */
-  .player-charts:not(:has(.player-radar)) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .player-charts:not(:has(.player-radar)) > * {
-    grid-column: 1;
   }
 }
 
 .player-percentiles {
   display: grid;
   gap: 0.75rem;
+  align-content: start;
 }
 
-.percentile-player {
-  width: 30%;
+/* With one profile there is nothing beside the note to line it up with. */
+.player-note:last-child {
+  grid-column: 1 / -1;
+  max-width: 60rem;
+}
+
+.percentile-bars {
+  table-layout: fixed;
+}
+
+.percentile-bars thead th {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
   vertical-align: bottom;
 }
 
-th.percentile-player {
-  overflow-wrap: anywhere;
-  white-space: normal;
+.percentile-bars thead .line-key {
+  margin-bottom: 0.25rem;
 }
 
-.percentile-player .line-key {
-  margin: 0 0 0.25rem auto;
+/* The names of the metrics, which stand between the two sides. */
+.percentile-bars th:not(:first-child, :last-child) {
+  width: 11rem;
+  text-align: center;
 }
 
-.player-radar .source {
-  margin-top: 1rem;
+.percentile-bars th:first-child:not([id$="left"]) {
+  width: 11rem;
+}
+
+.percentile-bars thead th:last-child {
+  text-align: right;
+}
+
+.percentile-bars thead th:last-child .line-key {
+  margin-left: auto;
+}
+
+.percentile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.percentile .number {
+  width: 3ch;
+  text-align: right;
+}
+
+.percentile-track {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  height: 1.125rem;
+}
+
+/* On the right everything is the other way round. */
+td:last-child .percentile,
+td:last-child .percentile-track {
+  flex-direction: row-reverse;
+}
+
+.percentile-bar {
+  /* Printing and high-contrast settings would leave out the bars. */
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+.first-bar {
+  background: var(--accent);
+}
+
+.second-bar {
+  background: var(--blue);
+}
+
+.average-bar {
+  border: 2px solid var(--ink);
 }
 
 .radar {
@@ -267,6 +456,25 @@ th.percentile-player {
   vertical-align: bottom;
 }
 
+/* The names of the columns stay in view, because the full list has hundreds of rows. */
+@media (min-width: 52.01rem) {
+  /* A box that scrolls sideways would hold on to them. */
+  .table-scroll:has(.player-table) {
+    overflow: visible;
+  }
+
+  .player-table thead th {
+    position: sticky;
+    top: 0;
+    box-shadow: inset 0 -1px var(--rule);
+  }
+
+  /* Keeps a row reached with Shift and Tab out from under them. */
+  .player-table tbody a {
+    scroll-margin-top: 3.5rem;
+  }
+}
+
 .player-table thead button {
   padding: 0;
   border: 0;
@@ -341,6 +549,25 @@ th.percentile-player {
   .player-table td.interval {
     white-space: normal;
   }
+
+  /* A thumb can press anywhere in the box around a name or a heading. */
+  .player-table th {
+    position: relative;
+  }
+
+  .player-table th a::before,
+  .player-table th button::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+}
+
+/* Too narrow for names on the flags. They are already above the chart, in the same colours. */
+@media (max-width: 47.99rem) {
+  .skyline-flag:not(.average-flag) strong {
+    display: none;
+  }
 }
 
 /* The longest names would run into their numbers. */
@@ -366,20 +593,38 @@ th.percentile-player {
   }
 
   /* One column once enlarged text leaves too little room for two. */
-  .player-slots {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  .player-buttons {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     column-gap: 1rem;
   }
 
-  .player-slots dl {
-    display: grid;
+  .player-buttons button {
+    padding-inline: 0.75rem;
+    font-size: 1.125rem;
   }
 
-  .player-slots dl div {
-    justify-content: space-between;
+  .player-headings {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .player-table th[scope="row"] {
+  .skyline-plot {
+    height: 12rem;
+  }
+
+  .skyline-flag strong {
+    font-size: 1.125rem;
+  }
+
+  .percentile-bars th:first-child:not([id$="left"]),
+  .percentile-bars th:not(:first-child, :last-child) {
+    width: 5rem;
+  }
+
+  .percentile {
+    gap: 0.375rem;
+  }
+
+  .player-table th:first-child {
     padding-left: 0.5rem;
   }
 

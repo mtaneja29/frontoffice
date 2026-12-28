@@ -97,6 +97,13 @@ a {
   border-bottom-color: var(--bar-accent);
 }
 
+/* High-contrast settings also draw borders that are meant to be invisible. */
+@media (forced-colors: active) {
+  .site-header nav a:not([aria-current]) {
+    border-color: Canvas;
+  }
+}
+
 .repo-link {
   margin-left: auto;
   padding-block: 0.375rem;
@@ -208,14 +215,6 @@ main:focus {
 
 .status {
   padding: 4rem 0;
-}
-
-.page-title {
-  padding-top: 2rem;
-}
-
-.page-title h1 {
-  font-size: clamp(2.5rem, 7vw, 4rem);
 }
 
 .trade-date {
@@ -556,9 +555,9 @@ td.numeric {
   min-width: 0;
 }
 
-.team-spread h2 {
+.team-name {
   margin-bottom: 0.75rem;
-  font-size: 2.25rem;
+  font: 600 2.25rem/1.1 var(--font-heading);
 }
 
 .team-spread .season-spread-labels p {
@@ -693,6 +692,13 @@ td.numeric {
 .stage .main-button:not(dialog *):hover {
   border-color: var(--on-bar);
   background: var(--on-bar);
+}
+
+/* On paper the stage has no colour, and dark text needs none. */
+@media print {
+  .stage .main-button:not(dialog *) {
+    color: var(--ink);
+  }
 }
 
 .stage .plain-button:not(dialog *) {

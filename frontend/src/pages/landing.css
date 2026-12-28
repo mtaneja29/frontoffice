@@ -14,30 +14,23 @@
 }
 
 .landing .site-header {
-  align-items: center;
   min-height: var(--header-height);
   padding-block: 0;
 }
 
 /* Text links get enough height to tap. */
-.landing .repo-link,
 .landing-text > a,
+.trust-text a,
 .ways-on > a:last-child {
   padding-block: 0.375rem;
 }
 
-.landing .site-header :focus-visible,
-.opening :focus-visible {
-  outline-color: var(--on-bar);
-}
-
 /* With the header it fills the first screen, but stops growing on very tall windows. */
-.opening {
+.landing .opening {
   display: flex;
   flex-direction: column;
   min-height: calc(min(100svh, 70rem) - var(--header-height));
-  background: var(--bar);
-  color: var(--on-bar);
+  padding: 0;
 }
 
 .opening-text {
@@ -67,19 +60,15 @@
 
 .chart-space {
   padding: 0 var(--gutter);
-  color: var(--rule);
 }
 
 .example-chart figcaption {
   max-width: 34rem;
   margin: 0 var(--gutter) 1rem;
-  color: var(--rule);
 }
 
-.example-source {
+.example-chart .source {
   padding: 0.5rem var(--gutter) 1rem;
-  color: var(--rule);
-  font-size: 0.875rem;
 }
 
 @container (min-width: 40rem) {
@@ -90,7 +79,7 @@
 
 /* On wide screens the headline and caption share the empty corner beside the peak with the chart. */
 @container (min-width: 64rem) {
-  .opening {
+  .landing .opening {
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   }
@@ -150,7 +139,7 @@
 }
 
 .landing-section {
-  padding: 4rem var(--gutter);
+  padding: clamp(3.5rem, 9cqi, 6.5rem) var(--gutter);
 }
 
 .landing-section + .landing-section {
@@ -158,23 +147,23 @@
 }
 
 .landing-section h2 {
-  font-size: clamp(2rem, 5vw, 2.75rem);
+  margin-bottom: clamp(1.5rem, 4cqi, 2.5rem);
+  font-size: clamp(2.75rem, 7.5cqi, 5rem);
+  line-height: 0.95;
+  text-wrap: balance;
 }
 
 .landing-section h3 {
   margin: 0;
-  font-size: 1.625rem;
-}
-
-.landing-section h2 + h3 {
-  margin-top: 1.5rem;
+  font-size: clamp(1.625rem, 3cqi, 2rem);
 }
 
 .landing-text {
   max-width: 34rem;
+  font-size: 1.125rem;
 }
 
-.landing-text p {
+.landing-text p + p {
   margin-top: 1rem;
 }
 
@@ -182,7 +171,8 @@
   margin-top: 0.5rem;
 }
 
-.landing-text > a {
+.landing-text > a,
+.trust-text a {
   display: inline-block;
   margin-top: 0.625rem;
   font-weight: 600;
@@ -200,14 +190,18 @@
   align-items: start;
 }
 
+.text-and-table > h2 {
+  margin-bottom: 0;
+}
+
 .landing th.team-heading {
   max-width: 6.5rem;
   white-space: normal;
 }
 
-.question {
-  background: var(--stripe);
-  font: 500 1rem/1.3 var(--font-heading);
+.versions td {
+  padding-left: 0.875rem;
+  font-size: 1.25rem;
 }
 
 /* These hold about the room their tables take, so that little moves when the data arrives. */
@@ -216,34 +210,38 @@
 }
 
 .trades-space {
-  min-height: 42.5rem;
+  min-height: 38rem;
 }
 
-.test-space {
-  min-height: 20rem;
-}
-
-@container (max-width: 22rem) {
+@container (max-width: 23rem) {
   .versions-space {
-    min-height: 35.5rem;
+    min-height: 34.5rem;
   }
 
   .trades-space {
-    min-height: 63rem;
+    min-height: 55rem;
   }
 }
 
 @container (min-width: 40rem) {
-  .versions-space,
-  .trades-space {
+  .versions-space {
     min-height: 23rem;
+  }
+
+  .trades-space {
+    min-height: 25rem;
+  }
+
+  .versions td {
+    padding-left: 1.5rem;
+    font-size: 1.75rem;
   }
 }
 
 .steps {
   display: grid;
-  gap: 1.5rem 3rem;
-  margin: 1.75rem 0 0;
+  gap: 2.5rem 3rem;
+  margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
@@ -251,38 +249,226 @@
 
 .steps li {
   max-width: 34rem;
-  padding-top: 0.875rem;
+  padding-top: 1rem;
   border-top: 2px solid var(--ink);
   counter-increment: step;
 }
 
-.steps h3::before {
-  display: inline-block;
-  width: 1.75rem;
+.steps li::before {
   color: var(--accent-strong);
+  font: 600 4.5rem/1 var(--font-heading);
   content: counter(step);
 }
 
 .pictures {
-  row-gap: 3rem;
-  margin-top: 3rem;
+  row-gap: 3.5rem;
+  margin-top: 4.5rem;
 }
 
+/* As tall while it is empty as with its picture and caption. */
 .pictures figure {
+  min-height: 30.5rem;
   margin-top: 1.25rem;
 }
 
-.pictures img {
-  display: block;
-  width: 100%;
-  max-width: 37.125rem;
-  height: auto;
+.picture-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 26rem;
+  padding: 1rem;
+  background: var(--surface);
   border: 1px solid var(--rule);
 }
 
 .pictures figcaption {
   max-width: 34rem;
   margin: 0.625rem 0 0;
+}
+
+.picture-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.picture-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Only a picture, so its rows do not answer to the mouse. */
+.roster-picture {
+  justify-content: start;
+  pointer-events: none;
+}
+
+.roster-picture-team {
+  margin-bottom: 0.75rem;
+  font: 600 1.5rem/1.1 var(--font-heading);
+}
+
+.roster-picture tbody tr {
+  height: 2.25rem;
+}
+
+.roster-picture tbody th {
+  white-space: nowrap;
+}
+
+.tick-box {
+  margin-right: 0.375rem;
+  fill: none;
+  stroke: var(--muted);
+  vertical-align: -0.125rem;
+}
+
+.tick-box.ticked rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.tick-box path {
+  stroke: var(--on-accent);
+  stroke-width: 2px;
+}
+
+@container (max-width: 40rem) {
+  .second-price {
+    display: none;
+  }
+
+  .roster-picture th.numeric {
+    white-space: normal;
+  }
+}
+
+@container (max-width: 30rem) {
+  .pictures figure {
+    min-height: 28rem;
+  }
+
+  .picture-frame {
+    min-height: 23.5rem;
+  }
+
+  .roster-picture tbody tr {
+    height: auto;
+  }
+
+  .roster-picture th,
+  .roster-picture td {
+    padding-block: 0.25rem;
+  }
+}
+
+@container (max-width: 23rem) {
+  .picture-frame {
+    padding: 0.75rem;
+  }
+
+  .roster-picture table {
+    font-size: 0.8125rem;
+  }
+
+  .roster-picture th,
+  .roster-picture td {
+    padding-inline: 0.1875rem;
+  }
+
+  .roster-picture .position {
+    display: none;
+  }
+}
+
+/* The test stands on the dark stage, with its columns on the bottom edge. */
+.landing .trust {
+  padding-block: clamp(3.5rem, 9cqi, 6.5rem) 0;
+  border-top: 2px solid var(--floor);
+}
+
+.trust-text {
+  display: grid;
+  gap: 1rem 4rem;
+  font-size: 1.125rem;
+}
+
+.trust-text p {
+  max-width: 34rem;
+}
+
+.test-results {
+  display: grid;
+  gap: 3.5rem;
+  margin-top: 3rem;
+}
+
+.test-space {
+  min-height: 42.5rem;
+  margin-top: 3rem;
+}
+
+.score-columns {
+  display: flex;
+  flex-direction: column;
+}
+
+.score-columns ul {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding: 1.5rem 0 0;
+  list-style: none;
+}
+
+/* On phones the first question needs a floor of its own. */
+.score-columns:first-child ul {
+  border-bottom: 2px solid var(--on-bar);
+}
+
+.score-columns li {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  line-height: 1.25;
+}
+
+.score-columns .number {
+  margin-block: 0.125rem 0.5rem;
+  font-size: clamp(1.75rem, 5cqi, 3.25rem);
+  line-height: 1.1;
+}
+
+/* The column, as tall as its share of a height that stands for 100%. */
+.score-columns li::after {
+  height: calc(var(--share) * 14rem);
+  background: var(--bar-gray);
+  content: "";
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+.score-columns .our-score::after {
+  background: var(--bar-accent);
+}
+
+.our-score span:first-child {
+  font-weight: 600;
+}
+
+.trust + .landing-section {
+  border-top: 0;
+}
+
+.closing p {
+  font-size: 1.125rem;
 }
 
 .ways-on {
@@ -302,12 +488,49 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 2rem;
   }
+
+  /* Each paragraph stands above its own result, and all five columns are about equally wide. */
+  .trust-text,
+  .test-results {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 4rem;
+  }
+
+  .test-space {
+    min-height: 28rem;
+  }
+
+  .score-columns:first-child ul {
+    border-bottom: 0;
+  }
+
+  .score-columns li::after {
+    height: calc(var(--share) * 25rem);
+  }
 }
 
 @container (min-width: 60rem) {
   .text-and-table,
   .pictures {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .versions-space {
+    min-height: 24rem;
+  }
+
+  .trades-space {
+    min-height: 30rem;
+  }
+
+  .text-and-table > h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 1rem;
+  }
+
+  .closing > h2 {
+    grid-column: 1;
+    margin-bottom: 0;
   }
 
   /* Texts of different lengths share a row, so that the pictures start level. */

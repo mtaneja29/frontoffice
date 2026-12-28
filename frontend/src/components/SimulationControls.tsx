@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import type { TradeRequest } from "../api/types";
 import { isComplete, isSameTrade } from "../labTrade";
 import { runsInBrowser, type Stage } from "../simulator";
-import type { Simulation } from "../useSimulation";
+import type { Run, Simulation } from "../useSimulation";
 
 interface Props {
   trade: TradeRequest;
   simulation: Simulation;
-  /** Says how the trade compares with the result on screen. */
-  hint: string;
+  /** What the latest simulation found, in a sentence or two. */
+  outcome: string;
   onShowResult: () => void;
 }
 
@@ -45,15 +45,36 @@ function Progress({ stage }: { stage: Stage }) {
   );
 }
 
-/** The Simulate button, with what the simulator is doing below it. */
-export function SimulationControls({ trade, simulation, hint, onShowResult }: Props) {
+function isAbout(run: Run, trade: TradeRequest): boolean {
+  return run.status !== "idle" && isSameTrade(run.trade, trade);
+}
+
+/** Compares the trade with the result on screen. Left out when the message by the button says it all. */
+export function SimulationHint({ trade, run, hint }: { trade: TradeRequest; run: Run; hint: string }) {
+  if (isAbout(run, trade) && run.status !== "failed") return null;
+  return (
+    <>
+      <p id="simulate-hint" className="source">
+        {hint}
+      </p>
+      {runsInBrowser && run.status === "idle" && (
+        <p className="source">
+          The simulator runs on your own device. It downloads once, about 9 MB, so the first trade takes longest.
+        </p>
+      )}
+    </>
+  );
+}
+
+/** The Simulate button, with what the simulator is doing or has found below it. */
+export function SimulationControls({ trade, simulation, outcome, onShowResult }: Props) {
   const { run, start, stop } = simulation;
   const button = useRef<HTMLButtonElement>(null);
   const isOver = run.status === "idle" || run.status === "finished" || run.status === "failed";
   const stage = isOver ? null : run.status;
-  const isForThisTrade = run.status !== "idle" && isSameTrade(run.trade, trade);
-  // While this trade runs, and once it is done, the message below the button says it all.
-  const saysEnough = isForThisTrade && run.status !== "failed";
+  const isForThisTrade = isAbout(run, trade);
+  // Once the trade has changed, the answer for the one before it would only be in the way.
+  const isAnswered = run.status === "finished" && isForThisTrade;
   // aria-disabled instead of disabled, which would drop the keyboard focus.
   const isBlocked = !isComplete(trade) || (stage !== null && isForThisTrade);
 
@@ -76,23 +97,15 @@ export function SimulationControls({ trade, simulation, hint, onShowResult }: Pr
       >
         {stage && !isForThisTrade ? "Simulate this trade instead" : "Simulate this trade"}
       </button>
-      {!saysEnough && (
-        <p id="simulate-hint" className="source">
-          {hint}
-        </p>
-      )}
-      {runsInBrowser && run.status === "idle" && (
-        <p className="source">
-          The simulator runs on your own device. It downloads once, about 9 MB, so the first trade takes longest.
-        </p>
-      )}
       <div role="status" className="run-status">
-        {run.status !== "idle" && !isForThisTrade && <p>About the trade you asked for before this one:</p>}
+        {(stage || run.status === "failed") && !isForThisTrade && (
+          <p>About the trade you asked for before this one:</p>
+        )}
         {stage && <Progress stage={stage} />}
         {run.status === "failed" && <p className="run-failed">{run.message} Your picks are kept.</p>}
-        {run.status === "finished" && <p>Finished.</p>}
+        {isAnswered && <p className="run-finished">Finished. {outcome}</p>}
         {/* One button for both, so that the keyboard focus stays on it when the simulation finishes. */}
-        {(stage || run.status === "finished") && (
+        {(stage || isAnswered) && (
           <button type="button" className="plain-button" onClick={stage ? stopAndReturn : onShowResult}>
             {stage ? "Stop" : "Go to the result"}
           </button>

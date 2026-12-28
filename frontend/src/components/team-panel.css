@@ -1,0 +1,20 @@
+/* Both teams share their rows, so that tables and charts stand level however long the words between them are. */
+.team-panel {
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 1.75rem;
+}
+
+.team-numbers {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.team-numbers .source {
+  margin-top: -0.625rem;
+}
+
+.team-panel figure + .source {
+  margin-top: 1.25rem;
+}

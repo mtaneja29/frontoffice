@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { Audit, AuditList, AuditSummary, TeamAudit } from "../api/types";
 import { useJson } from "../api/useJson";
 import { Lineups } from "../components/Lineups";
@@ -49,10 +50,13 @@ function LaterTrades({ teams }: { teams: TeamAudit[] }) {
 
 function Finding({ audit }: { audit: Audit }) {
   return (
-    <p className="finding">
-      With the trade, the model estimates {changesInWords(audit.teams, "actual")} by the end of
-      the {formatSeason(audit.season)} season. {alternativesInWords(audit.teams)}
-    </p>
+    <>
+      <p className="finding-change">
+        With the trade, the model estimates {changesInWords(audit.teams, "actual")} by the end of
+        the {formatSeason(audit.season)} season.
+      </p>
+      <p>{alternativesInWords(audit.teams)}</p>
+    </>
   );
 }
 
@@ -127,33 +131,51 @@ function AuditDetails({ audit }: { audit: Audit }) {
   );
 }
 
+/** A link to the list would change the address, which is what chooses the page. */
+function showTrades(trades: HTMLDetailsElement | null) {
+  if (!trades) return;
+  const wantsNoMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  trades.open = true;
+  trades.scrollIntoView({ behavior: wantsNoMotion ? "auto" : "smooth" });
+  trades.querySelector("summary")?.focus({ preventScroll: true });
+}
+
 function AuditPage({ list, chosen }: { list: AuditList; chosen: AuditSummary }) {
   const audit = useJson<Audit>(`audits/${chosen.deal_id}.json`);
+  const trades = useRef<HTMLDetailsElement>(null);
   usePageTitle(chosen.title);
   return (
     <>
-      <div className={audit.status === "ready" ? "stage stage-with-chart audit-stage" : "stage audit-stage"}>
+      <div className={audit.status === "failed" ? "stage" : "stage stage-with-chart"}>
         <div className="stage-top">
           <div>
             <h1>{chosen.title}</h1>
-            <p className="trade-date">
-              {formatDate(chosen.trade_date)}
-              {chosen.is_development && ". Worked example: the model was set up using this season, so it is not a test."}
-            </p>
+            <div className="below-headline">
+              <p className="trade-date">
+                {formatDate(chosen.trade_date)}
+                {chosen.is_development &&
+                  ". Worked example: the model was set up using this season, so it is not a test."}
+              </p>
+              <button type="button" className="plain-button" onClick={() => showTrades(trades.current)}>
+                See all {list.audits.length} trades
+              </button>
+            </div>
           </div>
-          {audit.status === "ready" && <Warning />}
-          {audit.status === "loading" && <p>Loading the audit</p>}
-          {audit.status === "failed" && <p>This audit did not load. Check your connection and reload the page.</p>}
+          <Warning />
         </div>
+        {audit.status === "loading" && <p className="spreads-space">Loading the audit</p>}
+        {audit.status === "failed" && (
+          <p className="audit-failed">This audit did not load. Check your connection and reload the page.</p>
+        )}
         {audit.status === "ready" && (
           <TeamSpreads key={chosen.deal_id} teams={byWinsChange(audit.content.teams, "actual")} kind="actual" />
         )}
       </div>
-      <div className="audit-top">
-        {audit.status === "ready" && <Finding audit={audit.content} />}
-        {/* The key folds the list away again on small screens once a trade is chosen. */}
-        <TradePicker key={chosen.deal_id} list={list} currentId={chosen.deal_id} />
-      </div>
+      {audit.status !== "failed" && (
+        <div className="audit-finding">{audit.status === "ready" && <Finding audit={audit.content} />}</div>
+      )}
+      {/* The key folds the list away again on phones once a trade is chosen. */}
+      <TradePicker key={chosen.deal_id} list={list} currentId={chosen.deal_id} tradesRef={trades} />
       {audit.status === "ready" && <AuditDetails audit={audit.content} />}
     </>
   );

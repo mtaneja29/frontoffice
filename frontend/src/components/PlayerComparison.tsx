@@ -1,16 +1,14 @@
-import { useState } from "react";
+import { useId } from "react";
 import type { League, LeaguePlayer, RadarMetric } from "../api/types";
 import { DotInterval } from "../charts/DotInterval";
 import { Radar, RADAR_COLORS, RADAR_DASHES, type RadarStyle } from "../charts/Radar";
 import { formatDate, formatList, formatSigned } from "../format";
-import { formatShare, playersAddress, positionInWords } from "../players";
-import { PlayerPicker } from "./PlayerPicker";
 
 /** In the order they go round the radar: scoring, then passing and defence, then rebounds. */
-const METRICS: { key: RadarMetric; label: string; detail?: string }[] = [
+const METRICS: { key: RadarMetric; label: string }[] = [
   { key: "points", label: "Points" },
-  { key: "true_shooting", label: "True shooting", detail: "free throws included" },
-  { key: "threes", label: "Threes", detail: "three-pointers made" },
+  { key: "true_shooting", label: "True shooting" },
+  { key: "threes", label: "Threes" },
   { key: "assists", label: "Assists" },
   { key: "steals", label: "Steals" },
   { key: "blocks", label: "Blocks" },
@@ -18,7 +16,7 @@ const METRICS: { key: RadarMetric; label: string; detail?: string }[] = [
   { key: "offensive_rebounds", label: "Offensive rebounds" },
 ];
 
-/** One outline on the radar and one column of the table: a player, or the league average. */
+/** One outline on the radar and one side of the bars: a player, or the league average. */
 interface Profile {
   name: string;
   style: RadarStyle;
@@ -45,85 +43,7 @@ function LineKey({ style }: { style: RadarStyle }) {
   );
 }
 
-function PlayerHeading({ league, player, style }: { league: League; player: LeaguePlayer; style: RadarStyle }) {
-  const team = league.teams.find((one) => one.abbreviation === player.team);
-  return (
-    <header>
-      <LineKey style={style} />
-      <h2>{player.name}</h2>
-      <p>
-        {team?.name ?? player.team}, {positionInWords(player.position)}
-      </p>
-      <dl>
-        <div>
-          <dt>Expected minutes</dt>
-          <dd>{player.expected_minutes.toFixed(1)}</dd>
-        </div>
-        <div>
-          <dt>Games played</dt>
-          <dd>{formatShare(player.availability)}</dd>
-        </div>
-      </dl>
-    </header>
-  );
-}
-
-function AverageHeading() {
-  return (
-    <header>
-      <LineKey style="average" />
-      <h2>League average</h2>
-      <p>An average minute in the league, which has a rating of 0. Choose a player to see how he compares.</p>
-    </header>
-  );
-}
-
-interface SlotProps {
-  league: League;
-  number: 1 | 2;
-  player: LeaguePlayer | null;
-  other: LeaguePlayer | null;
-}
-
-/** One of the two places in the comparison, with the button that fills it. */
-function PlayerSlot({ league, number, player, other }: SlotProps) {
-  const [isChoosing, setIsChoosing] = useState(false);
-  const otherId = other?.id ?? null;
-  const addressWith = (id: number | null) => (number === 1 ? playersAddress(id, otherId) : playersAddress(otherId, id));
-  const title = `${player ? "Change" : "Choose"} player ${number}`;
-  return (
-    <div className="player-slot">
-      <p className="player-actions">
-        <button
-          type="button"
-          className={player ? "plain-button" : "main-button"}
-          aria-haspopup="dialog"
-          onClick={() => setIsChoosing(true)}
-        >
-          {title}
-        </button>
-        {player && (
-          <a href={addressWith(null)} aria-label={`Remove ${player.name}`}>
-            Remove
-          </a>
-        )}
-      </p>
-      {isChoosing && (
-        <PlayerPicker
-          league={league}
-          title={title}
-          otherId={otherId}
-          addressOf={addressWith}
-          onClose={() => setIsChoosing(false)}
-        />
-      )}
-      {player && <PlayerHeading league={league} player={player} style={number === 1 ? "first" : "second"} />}
-      {!player && other && <AverageHeading />}
-    </div>
-  );
-}
-
-/** Every chart here uses the whole league's scale, so it does not move when the player changes. */
+/** The axis covers the whole league, so it does not move when the player changes. */
 function ratingAxis(players: LeaguePlayer[]): { min: number; max: number } {
   return {
     min: Math.floor(Math.min(...players.map((player) => player.rating_low))) - 1,
@@ -166,8 +86,7 @@ function RatingChart({ league, player, compared }: Props) {
   );
 }
 
-function PercentileRadar({ league, profiles }: { league: League; profiles: Profile[] }) {
-  const { minimum_minutes, players } = league.percentile_group;
+function PercentileRadar({ profiles }: { profiles: Profile[] }) {
   const series = profiles.flatMap(({ name, style, percentiles }) =>
     percentiles ? [{ label: name, style, values: METRICS.map(({ key }) => percentiles[key]) }] : [],
   );
@@ -175,7 +94,6 @@ function PercentileRadar({ league, profiles }: { league: League; profiles: Profi
     ({ label, values }) =>
       `${label}: ${METRICS.map((metric, axis) => `${metric.label.toLowerCase()} ${values[axis]}`).join(", ")}`,
   );
-  const showsAverage = profiles.some(({ style }) => style === "average");
   return (
     <figure className="player-radar">
       <figcaption>Percentiles: 100 is the edge, 50 is the middle of the group</figcaption>
@@ -184,46 +102,91 @@ function PercentileRadar({ league, profiles }: { league: League; profiles: Profi
         series={series}
         description={`Percentiles from 0 to 100. ${spoken.join(". ")}.`}
       />
-      <p className="source">
-        Ranked against the {players} players with at least {minimum_minutes} minutes this season. A percentile of 80
-        means level with or above about 80% of them. All but true shooting count events per 48 minutes. These are the
-        figures the rating uses, so last season counts half and everyone is pulled towards replacement level.
-        {showsAverage &&
-          " The league average is above 50 because better players play more, so they count for more in an average minute."}
-      </p>
     </figure>
   );
 }
 
-function PercentileTable({ profiles }: { profiles: Profile[] }) {
+function ProfileHeader({ id, profile }: { id: string; profile: Profile }) {
   return (
-    <table>
+    <th id={id} scope="col">
+      <LineKey style={profile.style} />
+      {profile.name}
+    </th>
+  );
+}
+
+interface CellProps {
+  /** The ids of the player's name and the metric's, because a name after the cell is not matched by itself. */
+  headers: string;
+  style: RadarStyle;
+  percentile: number | null;
+}
+
+/** A percentile and its bar. The styles put the bar on the side of the metric's name. */
+function PercentileCell({ headers, style, percentile }: CellProps) {
+  return (
+    <td headers={headers}>
+      <div className="percentile">
+        <span className="number">{percentile ?? "\u2013"}</span>
+        <span className="percentile-track">
+          {percentile !== null && <span className={`percentile-bar ${style}-bar`} style={{ width: `${percentile}%` }} />}
+        </span>
+      </div>
+    </td>
+  );
+}
+
+/** Two profiles face each other across the names of the metrics. One alone stands to their right. */
+function PercentileBars({ profiles }: { profiles: Profile[] }) {
+  const id = useId();
+  const right = profiles[profiles.length - 1];
+  const left = profiles.length > 1 ? profiles[0] : undefined;
+  if (!right) return null;
+  return (
+    <table className="percentile-bars">
       <thead>
         <tr>
+          {left && <ProfileHeader id={`${id}-left`} profile={left} />}
           <th scope="col">Percentile</th>
-          {profiles.map(({ name, style }) => (
-            <th key={style} scope="col" className="numeric percentile-player">
-              <LineKey style={style} />
-              {name}
-            </th>
-          ))}
+          <ProfileHeader id={`${id}-right`} profile={right} />
         </tr>
       </thead>
       <tbody>
-        {METRICS.map(({ key, label, detail }) => (
+        {METRICS.map(({ key, label }) => (
           <tr key={key}>
-            <th scope="row">
-              {label} {detail && <span className="position">{detail}</span>}
+            {left && (
+              <PercentileCell
+                headers={`${id}-left ${id}-${key}`}
+                style={left.style}
+                percentile={left.percentiles?.[key] ?? null}
+              />
+            )}
+            <th id={`${id}-${key}`} scope="row">
+              {label}
             </th>
-            {profiles.map(({ style, percentiles }) => (
-              <td key={style} className="numeric">
-                {percentiles ? percentiles[key] : "\u2013"}
-              </td>
-            ))}
+            <PercentileCell
+              headers={`${id}-right ${id}-${key}`}
+              style={right.style}
+              percentile={right.percentiles?.[key] ?? null}
+            />
           </tr>
         ))}
       </tbody>
     </table>
+  );
+}
+
+function PercentileNote({ league, showsAverage }: { league: League; showsAverage: boolean }) {
+  const { minimum_minutes, players } = league.percentile_group;
+  return (
+    <p className="source player-note">
+      Ranked against the {players} players with at least {minimum_minutes} minutes this season. A percentile of 80 means
+      level with or above about 80% of them. All but true shooting count events per 48 minutes. True shooting includes
+      free throws, and threes are three-pointers made. These are the figures the rating uses, so last season counts half
+      and everyone is pulled towards replacement level.
+      {showsAverage &&
+        " The league average is above 50 because better players play more, so they count for more in an average minute."}
+    </p>
   );
 }
 
@@ -233,7 +196,7 @@ function Percentiles({ league, profiles }: { league: League; profiles: Profile[]
   const hasRadar = tooFewMinutes.length < profiles.length;
   return (
     <>
-      {hasRadar && <PercentileRadar league={league} profiles={profiles} />}
+      {hasRadar && <PercentileRadar profiles={profiles} />}
       <div className="player-percentiles">
         {tooFewMinutes.length > 0 && (
           <p>
@@ -241,13 +204,16 @@ function Percentiles({ league, profiles }: { league: League; profiles: Profile[]
             little to compare fairly.
           </p>
         )}
-        {hasRadar && <PercentileTable profiles={profiles} />}
+        {hasRadar && <PercentileBars profiles={profiles} />}
       </div>
+      {hasRadar && (
+        <PercentileNote league={league} showsAverage={profiles.some(({ style }) => style === "average")} />
+      )}
     </>
   );
 }
 
-/** Two places to put a player. The league average stands in until both are taken. */
+/** The charts of the two players chosen. The league average stands in until both places are taken. */
 export function PlayerComparison({ league, player, compared }: Props) {
   const average: Profile = { name: "League average", style: "average", percentiles: league.average_percentiles };
   const profiles: Profile[] = [
@@ -258,14 +224,9 @@ export function PlayerComparison({ league, player, compared }: Props) {
   const isEmpty = !player && !compared;
   return (
     <section className="panel" aria-label={formatList(profiles.map(({ name }) => name))}>
-      <div className="player-slots">
-        <PlayerSlot league={league} number={1} player={player} other={compared} />
-        <PlayerSlot league={league} number={2} player={compared} other={player} />
-        {isEmpty && <AverageHeading />}
-      </div>
       <div className="player-charts">
-        {!isEmpty && <RatingChart league={league} player={player} compared={compared} />}
         <Percentiles league={league} profiles={profiles} />
+        {!isEmpty && <RatingChart league={league} player={player} compared={compared} />}
       </div>
       <p className="source">
         As of the morning of {formatDate(league.as_of_date)}.

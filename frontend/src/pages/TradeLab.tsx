@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { League, SavedExample, TradeRequest, TradeSide } from "../api/types";
 import { useJson } from "../api/useJson";
 import { RosterPicker } from "../components/RosterPicker";
-import { SimulationControls } from "../components/SimulationControls";
-import { TradeResult, type ShownResult } from "../components/TradeResult";
+import { RuleNotes } from "../components/RuleTable";
+import { SimulationControls, SimulationHint } from "../components/SimulationControls";
+import { TradeResult, findingInWords, type ShownResult } from "../components/TradeResult";
 import { TradeSlip } from "../components/TradeSlip";
 import { formatDate, formatSeason } from "../format";
 import { MOST_PLAYERS_SENT, isComplete, isSameTrade, teamOf } from "../labTrade";
@@ -55,7 +56,8 @@ function hintFor(league: League, { trade, shown }: Session): string {
 
 function PlayerNotes() {
   return (
-    <div className="source player-notes">
+    <div className="source">
+      <h2>About the players</h2>
       <p>
         Players who had not appeared this season by that morning are not listed, such as Jayson Tatum and Tyrese
         Haliburton. Players traded later that day are still with their old teams.
@@ -97,57 +99,77 @@ function LabPage({ league, example }: { league: League; example: SavedExample | 
     slipHeading.current?.focus({ preventScroll: true });
   };
   const goToResult = () => {
-    resultHeading.current?.scrollIntoView();
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultHeading.current?.scrollIntoView({ behavior: isStill ? "auto" : "smooth" });
     resultHeading.current?.focus({ preventScroll: true });
   };
 
   return (
     <>
-      <div className="page-title">
-        <h1>Trade lab</h1>
-        <p className="trade-date">
-          Rosters on the morning of {formatDate(league.as_of_date)}, before that day's trades
-        </p>
-        <p className="finding">
-          Tick up to {MOST_PLAYERS_SENT} players on each of two teams, then press “Simulate this trade” to see what the
-          model makes of the rest of the {formatSeason(league.season)} season. Use it to explore the model, not to predict a trade: estimates like
-          these <a href="#/model">failed our final test</a>.
-        </p>
-        <p className="lab-limits">
-          Draft picks, contracts and roster size limits are ignored.
-          {example && " A real trade from that day is filled in to start with."}
-        </p>
+      <div className="stage">
+        <div className="stage-top">
+          <div>
+            <h1>Trade lab</h1>
+            <p className="trade-date">
+              Rosters on the morning of {formatDate(league.as_of_date)}, before that day's trades
+            </p>
+          </div>
+          <div className="lab-intro">
+            <p>
+              Tick up to {MOST_PLAYERS_SENT} players on each of two teams, then press “Simulate this trade” to see what
+              the model makes of the rest of the {formatSeason(league.season)} season. Use it to explore the model, not
+              to predict a trade: estimates like these <a href="#/model">failed our final test</a>.
+            </p>
+            <p className="source">
+              Draft picks, contracts and roster size limits are ignored.
+              {example && " A real trade from that day is filled in to start with."}
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="lab-builder">
-        <RosterPicker
-          league={league}
-          label="First team"
-          side={first}
-          otherTeam={second.team}
-          onChange={(side) => change([side, second])}
-        />
-        <RosterPicker
-          league={league}
-          label="Second team"
-          side={second}
-          otherTeam={first.team}
-          onChange={(side) => change([first, side])}
-        />
-        <TradeSlip league={league} trade={trade} headingRef={slipHeading}>
-          <SimulationControls
-            trade={trade}
-            simulation={simulation}
-            hint={hintFor(league, session)}
-            onShowResult={goToResult}
+        <div className="rosters">
+          <RosterPicker
+            league={league}
+            label="First team"
+            side={first}
+            otherTeam={second.team}
+            onChange={(side) => change([side, second])}
           />
+          <RosterPicker
+            league={league}
+            label="Second team"
+            side={second}
+            otherTeam={first.team}
+            onChange={(side) => change([first, side])}
+          />
+        </div>
+        <TradeSlip
+          league={league}
+          trade={trade}
+          headingRef={slipHeading}
+          controls={
+            <SimulationControls
+              trade={trade}
+              simulation={simulation}
+              outcome={shown ? findingInWords(league, shown.result) : ""}
+              onShowResult={goToResult}
+            />
+          }
+        >
+          <SimulationHint trade={trade} run={simulation.run} hint={hintFor(league, session)} />
           {example && (isOutdated || !shown?.isExample) && (
             <button type="button" className="plain-button" onClick={returnToExample}>
               Go back to the saved example
             </button>
           )}
         </TradeSlip>
+      </div>
+
+      <div className="lab-notes">
         <PlayerNotes />
+        <RuleNotes rules={league.trade_rules} />
       </div>
 
       {shown && <TradeResult league={league} shown={shown} isOutdated={isOutdated} headingRef={resultHeading} />}

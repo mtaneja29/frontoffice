@@ -42,7 +42,7 @@ function ExampleChart({ audit, team, noTrade, actual }: Example) {
         max={team.wins_before + team.games_left + 1}
         description={`Spread of final wins. No trade: ${noTrade.mean_wins} wins on average. Real trade: ${actual.mean_wins} wins on average.`}
       />
-      <p className="example-source">
+      <p className="source">
         These are estimates, not a forecast. In our final test, estimates like these did not predict what trades
         changed. Rosters as of {formatDate(audit.trade_date)}. Statistics: NBA.com.
       </p>
@@ -53,7 +53,7 @@ function ExampleChart({ audit, team, noTrade, actual }: Example) {
 export function Opening({ audit }: { audit: Loaded<Audit> }) {
   const example = audit.status === "ready" ? findExample(audit.content) : null;
   return (
-    <section className="opening">
+    <section className="stage opening">
       <div className="opening-text">
         <h1>What if they hadn’t made the trade?</h1>
         <p>
