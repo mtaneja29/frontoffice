@@ -29,6 +29,9 @@ function Closing() {
           <a className="plain-button" href="#/lab">
             Build your own
           </a>
+          <a className="plain-button" href="#/players">
+            Compare players
+          </a>
           <a href={REPO_URL}>See the code on GitHub</a>
         </div>
       </div>
