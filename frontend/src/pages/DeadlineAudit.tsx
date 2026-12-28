@@ -10,7 +10,7 @@ import { TeamSpreads } from "../components/TeamSpreads";
 import { TradePicker } from "../components/TradePicker";
 import { Warning } from "../components/Warning";
 import { endSentence, formatDate, formatList, formatSeason } from "../format";
-import { SMALLEST_SHOWN, byWinsChange, changesInWords, versionOf, winsAxis, winsChange } from "../teamChanges";
+import { SMALLEST_SHOWN, byTotalChange, byWinsChange, changesInWords, versionOf, winsAxis, winsChange } from "../teamChanges";
 import { usePageTitle } from "../usePageTitle";
 import { NotFound } from "./NotFound";
 import "./audit.css";
@@ -182,12 +182,6 @@ function AuditPage({ list, chosen }: { list: AuditList; chosen: AuditSummary }) 
   );
 }
 
-/** With no trade in the address, the page shows the largest estimated effect, not counting the worked example. */
-function mostChanged(audits: AuditSummary[]): AuditSummary | undefined {
-  const size = (audit: AuditSummary) => audit.teams.reduce((sum, team) => sum + Math.abs(team.wins_change), 0);
-  return audits.filter((audit) => !audit.is_development).sort((a, b) => size(b) - size(a))[0];
-}
-
 export function DeadlineAudit({ dealId }: { dealId: string | null }) {
   const list = useJson<AuditList>("audits.json");
   if (list.status === "loading") return <PageStatus title="Deadline audit">Loading the audits</PageStatus>;
@@ -200,7 +194,8 @@ export function DeadlineAudit({ dealId }: { dealId: string | null }) {
   }
 
   const { audits } = list.content;
-  const chosen = dealId === null ? mostChanged(audits) : audits.find((audit) => audit.deal_id === dealId);
+  // With no trade in the address, the page shows the one with the largest estimated effect.
+  const chosen = dealId === null ? byTotalChange(audits)[0] : audits.find((audit) => audit.deal_id === dealId);
   if (!chosen) return <NotFound title="Trade not found" message="There is no audit of this trade." />;
   return <AuditPage list={list.content} chosen={chosen} />;
 }

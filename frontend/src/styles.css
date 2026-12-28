@@ -156,7 +156,7 @@ main > * {
   margin-inline: var(--gutter);
 }
 
-/* The dark top of a page. It runs from edge to edge and carries the headline. */
+/* The top of a page. It runs from edge to edge and carries the headline. */
 main > .stage {
   margin-inline: 0;
   padding: 2rem var(--gutter);
@@ -165,7 +165,7 @@ main > .stage {
   color: var(--on-bar);
 }
 
-/* With a chart, the dark part ends on the chart's baseline and the axis is written below it. */
+/* With a chart, the stage ends on the chart's baseline and the axis is written below it. */
 main > .stage-with-chart {
   --axis-height: 2rem;
 
@@ -255,17 +255,17 @@ summary {
   border-left: 6px solid var(--accent);
 }
 
-/* The brightest thing on the stage in both themes. */
+/* It has to stand out from everything else on the stage. */
 .stage .warning {
   max-width: 26rem;
   margin: 0;
-  background: var(--on-bar);
+  background: var(--bar-note);
   border-color: var(--bar-accent);
-  color: var(--bar);
+  color: var(--on-bar-note);
 }
 
 .stage .warning :focus-visible {
-  outline-color: var(--bar);
+  outline-color: var(--on-bar-note);
 }
 
 /* Under the headline it takes the full width. */
@@ -452,7 +452,7 @@ td.numeric {
   stroke-width: 4px;
 }
 
-/* Two spreads of wins over each other. It is always drawn on the dark stage. */
+/* Two spreads of wins over each other. */
 .season-spread {
   display: flex;
   flex: 1;
@@ -510,7 +510,7 @@ td.numeric {
   vector-effect: non-scaling-stroke;
 }
 
-/* Blue is hard to see on orange without a dark line around it. */
+/* Blue is hard to see on orange without a line in the background's colour around it. */
 .season-spread .outline-edge {
   stroke: var(--bar);
   stroke-width: 5px;
@@ -600,7 +600,7 @@ td.numeric {
   line-height: var(--axis-height);
 }
 
-/* Only the lowest axis is below the dark part. */
+/* Only the lowest axis is below the stage. */
 .team-spread:last-child .season-spread-axis {
   color: var(--ink);
 }
@@ -845,7 +845,40 @@ td.numeric {
   font-size: 0.875rem;
 }
 
-/* Paper has no dark stage, so nothing on it may count on one. */
+/* The way back to the landing page, in a corner of the screen wherever the page is scrolled to. */
+.home-tab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding-inline: 0.75rem 1rem;
+  border: 2px solid var(--ink);
+  background: var(--surface);
+  font: 600 1.125rem/1 var(--font-heading);
+  text-decoration: none;
+}
+
+.home-tab:hover {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* Keeps the last words of the page out from under the tab. */
+.home-tab ~ .site-footer {
+  padding-bottom: 5rem;
+}
+
+@media print {
+  .home-tab {
+    display: none;
+  }
+}
+
+/* Printers leave out backgrounds, so no text may count on one. */
 @media print {
   .main-button,
   .stage .main-button,

@@ -1,4 +1,4 @@
-import type { Scenario, ScenarioKind, WhatIfTeam } from "./api/types";
+import type { AuditSummary, Scenario, ScenarioKind, WhatIfTeam } from "./api/types";
 import { formatList } from "./format";
 
 /** Changes smaller than this would be shown as 0.0 wins. */
@@ -15,6 +15,12 @@ export function winsChange(team: WhatIfTeam, kind: ScenarioKind): number {
 /** Puts the team that gains the most wins first. */
 export function byWinsChange<Team extends WhatIfTeam>(teams: Team[], kind: ScenarioKind): Team[] {
   return [...teams].sort((a, b) => winsChange(b, kind) - winsChange(a, kind));
+}
+
+/** Puts the trades with the largest estimated effect first, whichever way it went. Leaves out the worked example. */
+export function byTotalChange(audits: AuditSummary[]): AuditSummary[] {
+  const size = (audit: AuditSummary) => audit.teams.reduce((sum, team) => sum + Math.abs(team.wins_change), 0);
+  return audits.filter((audit) => !audit.is_development).sort((a, b) => size(b) - size(a));
 }
 
 function changeInWords(team: WhatIfTeam, kind: ScenarioKind): string {

@@ -24,9 +24,12 @@ function saveTheme(theme: Theme): void {
   }
 }
 
-/** The colours in tokens.css follow this attribute. */
+/** The colours in tokens.css follow this attribute. Phones colour the strip above the page to match the header. */
 function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
+  const page = document.documentElement;
+  page.dataset.theme = theme;
+  const headerColor = getComputedStyle(page).getPropertyValue("--bar");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", headerColor);
 }
 
 function fadeToTheme(theme: Theme): void {

@@ -8,7 +8,7 @@ export type Route =
   | { page: "model" }
   | { page: "unknown" };
 
-function parseHash(hash: string): Route {
+export function parseHash(hash: string): Route {
   const path = hash.replace(/^#\/?/, "").replace(/\/$/, "");
   if (path === "") return { page: "landing" };
   if (path === "audits") return { page: "audit", dealId: null };
