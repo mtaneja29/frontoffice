@@ -19,7 +19,7 @@
   --green: #16452a;
 
   /* The header and the stage at the top of each page stay dark in both themes. */
-  --bar: #16130f;
+  --bar: #100e0b;
   --on-bar: #f3f1eb;
   --on-bar-muted: #cfc8bb;
   --bar-accent: #e0611f;
@@ -41,10 +41,10 @@
     --ink: #f4f0e8;
     --muted: #b8afa2;
     --ground: #1f1c18;
-    --surface: #2a2621;
-    --surface-2: #25211d;
-    --stripe: #3a352e;
-    --rule: #50493f;
+    --surface: #2f2a24;
+    --surface-2: #282420;
+    --stripe: #433d34;
+    --rule: #5c5448;
 
     --accent: #f07a35;
     --accent-strong: #ffa56b;
@@ -81,13 +81,13 @@
     --rule: GrayText;
     --accent: Highlight;
     --accent-strong: CanvasText;
-    --blue: LinkText;
-    --green: CanvasText;
+    --blue: CanvasText;
+    --green: GrayText;
     --bar: Canvas;
     --on-bar: CanvasText;
     --on-bar-muted: CanvasText;
     --bar-accent: Highlight;
-    --bar-blue: LinkText;
+    --bar-blue: CanvasText;
     --bar-gray: GrayText;
     --floor: CanvasText;
   }

@@ -10,7 +10,7 @@ export const RADAR_COLORS: Record<RadarStyle, string> = {
   average: "var(--ink)",
 };
 
-export const RADAR_DASHES: Record<RadarStyle, string | undefined> = {
+const RADAR_DASHES: Record<RadarStyle, string | undefined> = {
   first: undefined,
   second: "6 4",
   average: "2 3",
@@ -108,6 +108,20 @@ function SeriesOutline({ axes, series }: { axes: string[]; series: RadarSeries }
         );
       })}
     </g>
+  );
+}
+
+/** The line and point of one outline, for the key. */
+export function LineKey({ style }: { style: RadarStyle }) {
+  const color = RADAR_COLORS[style];
+  return (
+    <svg className="line-key" width={34} height={10} aria-hidden="true">
+      <line x1={0} x2={34} y1={5} y2={5} stroke={color} strokeWidth={2} strokeDasharray={RADAR_DASHES[style]} />
+      {style === "first" && <circle cx={17} cy={5} r={4.5} fill={color} />}
+      {style === "second" && (
+        <rect className="radar-hollow" x={13} y={1} width={8} height={8} stroke={color} strokeWidth={2} />
+      )}
+    </svg>
   );
 }
 

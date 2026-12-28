@@ -1,4 +1,5 @@
 import { percentAlong } from "./scale";
+import "./result-columns.css";
 
 interface ResultColumn {
   name: string;

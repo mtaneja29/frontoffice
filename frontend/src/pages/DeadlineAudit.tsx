@@ -2,6 +2,7 @@ import { useRef } from "react";
 import type { Audit, AuditList, AuditSummary, TeamAudit } from "../api/types";
 import { useJson } from "../api/useJson";
 import { Lineups } from "../components/Lineups";
+import { PageStatus } from "../components/PageStatus";
 import { SearchRules } from "../components/SearchRules";
 import { SimulationNotes } from "../components/SimulationNotes";
 import { TeamPanel } from "../components/TeamPanel";
@@ -187,21 +188,15 @@ function mostChanged(audits: AuditSummary[]): AuditSummary | undefined {
   return audits.filter((audit) => !audit.is_development).sort((a, b) => size(b) - size(a))[0];
 }
 
-function ListStatus({ message }: { message: string }) {
-  usePageTitle("Deadline audit");
-  return (
-    <>
-      <h1>Deadline audit</h1>
-      <p className="status">{message}</p>
-    </>
-  );
-}
-
 export function DeadlineAudit({ dealId }: { dealId: string | null }) {
   const list = useJson<AuditList>("audits.json");
-  if (list.status === "loading") return <ListStatus message="Loading the audits" />;
+  if (list.status === "loading") return <PageStatus title="Deadline audit">Loading the audits</PageStatus>;
   if (list.status === "failed") {
-    return <ListStatus message="The list of audits did not load. Check your connection and reload the page." />;
+    return (
+      <PageStatus title="Deadline audit">
+        The list of audits did not load. Check your connection and reload the page.
+      </PageStatus>
+    );
   }
 
   const { audits } = list.content;

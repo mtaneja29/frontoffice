@@ -1,20 +1,9 @@
 import { useId } from "react";
 import type { League, LeaguePlayer, RadarMetric } from "../api/types";
 import { DotInterval } from "../charts/DotInterval";
-import { Radar, RADAR_COLORS, RADAR_DASHES, type RadarStyle } from "../charts/Radar";
+import { LineKey, RADAR_COLORS, type RadarStyle } from "../charts/Radar";
 import { formatDate, formatList, formatSigned } from "../format";
-
-/** In the order they go round the radar: scoring, then passing and defence, then rebounds. */
-const METRICS: { key: RadarMetric; label: string }[] = [
-  { key: "points", label: "Points" },
-  { key: "true_shooting", label: "True shooting" },
-  { key: "threes", label: "Threes" },
-  { key: "assists", label: "Assists" },
-  { key: "steals", label: "Steals" },
-  { key: "blocks", label: "Blocks" },
-  { key: "defensive_rebounds", label: "Defensive rebounds" },
-  { key: "offensive_rebounds", label: "Offensive rebounds" },
-];
+import { RADAR_METRICS, SkillsRadar } from "./SkillsRadar";
 
 /** One outline on the radar and one side of the bars: a player, or the league average. */
 interface Profile {
@@ -27,20 +16,6 @@ interface Props {
   league: League;
   player: LeaguePlayer | null;
   compared: LeaguePlayer | null;
-}
-
-/** The line and point used on the radar. */
-function LineKey({ style }: { style: RadarStyle }) {
-  const color = RADAR_COLORS[style];
-  return (
-    <svg className="line-key" width={34} height={10} aria-hidden="true">
-      <line x1={0} x2={34} y1={5} y2={5} stroke={color} strokeWidth={2} strokeDasharray={RADAR_DASHES[style]} />
-      {style === "first" && <circle cx={17} cy={5} r={4.5} fill={color} />}
-      {style === "second" && (
-        <rect className="radar-hollow" x={13} y={1} width={8} height={8} stroke={color} strokeWidth={2} />
-      )}
-    </svg>
-  );
 }
 
 /** The axis covers the whole league, so it does not move when the player changes. */
@@ -87,21 +62,13 @@ function RatingChart({ league, player, compared }: Props) {
 }
 
 function PercentileRadar({ profiles }: { profiles: Profile[] }) {
-  const series = profiles.flatMap(({ name, style, percentiles }) =>
-    percentiles ? [{ label: name, style, values: METRICS.map(({ key }) => percentiles[key]) }] : [],
-  );
-  const spoken = series.map(
-    ({ label, values }) =>
-      `${label}: ${METRICS.map((metric, axis) => `${metric.label.toLowerCase()} ${values[axis]}`).join(", ")}`,
+  const shown = profiles.flatMap(({ name, style, percentiles }) =>
+    percentiles ? [{ label: name, style, percentiles }] : [],
   );
   return (
     <figure className="player-radar">
       <figcaption>Percentiles: 100 is the edge, 50 is the middle of the group</figcaption>
-      <Radar
-        axes={METRICS.map((metric) => metric.label)}
-        series={series}
-        description={`Percentiles from 0 to 100. ${spoken.join(". ")}.`}
-      />
+      <SkillsRadar profiles={shown} />
     </figure>
   );
 }
@@ -152,7 +119,7 @@ function PercentileBars({ profiles }: { profiles: Profile[] }) {
         </tr>
       </thead>
       <tbody>
-        {METRICS.map(({ key, label }) => (
+        {RADAR_METRICS.map(({ key, label }) => (
           <tr key={key}>
             {left && (
               <PercentileCell

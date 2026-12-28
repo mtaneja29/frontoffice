@@ -30,6 +30,7 @@ function ExampleChart({ audit, team, noTrade, actual }: Example) {
   return (
     <figure className="example-chart">
       <figcaption>
+        <strong>These are estimates, not a forecast.</strong>
         James Harden joined Cleveland on {formatDate(audit.trade_date)}. These are the Cavaliers’ final wins out of 82,
         with the rest of the season simulated {formatCount(audit.simulated_seasons)} times. Taller means that total came
         up more often.
@@ -43,7 +44,7 @@ function ExampleChart({ audit, team, noTrade, actual }: Example) {
         description={`Spread of final wins. No trade: ${noTrade.mean_wins} wins on average. Real trade: ${actual.mean_wins} wins on average.`}
       />
       <p className="source">
-        These are estimates, not a forecast. In our final test, estimates like these did not predict what trades
+        In our final test, estimates like these did not predict what trades
         changed. Rosters as of {formatDate(audit.trade_date)}. Statistics: NBA.com.
       </p>
     </figure>

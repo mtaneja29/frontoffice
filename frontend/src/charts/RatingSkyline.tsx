@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { LeaguePlayer } from "../api/types";
 import { formatSigned } from "../format";
+import type { RadarStyle } from "./Radar";
 import { percentAlong, ticksBetween } from "./scale";
 
 const STEP = 0.5;
@@ -10,10 +11,8 @@ const GAP = 0.05;
 /** A step for a single player would be too thin to see beside the tallest one. */
 const LOWEST_HEIGHT = 0.022;
 
-type FlagStyle = "first" | "second" | "average";
-
 interface Flag {
-  style: FlagStyle;
+  style: RadarStyle;
   name: string;
   rating: number;
   /** How far along the axis the rating is, from 0 to 100. */
@@ -66,7 +65,7 @@ function describe(players: LeaguePlayer[], counts: Map<number, number>, flags: F
 export function RatingSkyline({ players, player, compared }: Props) {
   const ratings = players.map((one) => one.rating);
   const min = Math.floor(Math.min(...ratings)) - 0.5;
-  const max = Math.ceil(Math.max(...ratings));
+  const max = Math.floor(Math.max(...ratings)) + 1;
   const counts = countBySteps(players);
   const mostPlayers = Math.max(...counts.values());
   const heightOf = (step: number) => Math.max((counts.get(step) ?? 0) / mostPlayers, LOWEST_HEIGHT);

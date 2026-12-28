@@ -62,6 +62,8 @@ a {
   gap: 0.25rem 1.25rem;
   padding: 0.75rem var(--gutter);
   background: var(--bar);
+  /* Covers the light gap that some screen scales leave between the header and the stage. */
+  box-shadow: 0 1px var(--bar);
   color: var(--on-bar);
 }
 
@@ -102,6 +104,10 @@ a {
   .site-header nav a:not([aria-current]) {
     border-color: Canvas;
   }
+
+  .site-header nav a[aria-current] {
+    border-top-color: Canvas;
+  }
 }
 
 .repo-link {
@@ -133,10 +139,6 @@ a {
 /* Changes the whole page at once. */
 ::view-transition-group(root) {
   animation-duration: 200ms;
-}
-
-::view-transition {
-  pointer-events: none;
 }
 
 main {
@@ -174,8 +176,7 @@ main > .stage-with-chart {
   border-bottom: 0;
 }
 
-/* A dialog opened from the stage has the page's own colours. */
-.stage :focus-visible:not(dialog *) {
+.stage :focus-visible {
   outline-color: var(--on-bar);
 }
 
@@ -199,6 +200,11 @@ main > .stage-with-chart {
   .stage-top {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
+  }
+
+  /* The headline stays in one place from page to page, whatever stands beside it. */
+  .stage-top > :first-child {
+    align-self: start;
   }
 }
 
@@ -262,11 +268,18 @@ summary {
   outline-color: var(--bar);
 }
 
+/* Under the headline it takes the full width. */
+@media (max-width: 55.99rem) {
+  .stage .warning {
+    max-width: none;
+  }
+}
+
 .team-panels,
 .lineups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
-  gap: 1.25rem;
+  gap: 1.25rem 2.5rem;
   align-items: stretch;
 }
 
@@ -282,15 +295,6 @@ summary {
   padding: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--rule);
-}
-
-/* A square-ish chart is easier to read against its diagonal. */
-figure.panel {
-  max-width: 44rem;
-}
-
-.team-panels > figure.panel {
-  max-width: 34.75rem;
 }
 
 .panel-header {
@@ -479,6 +483,10 @@ td.numeric {
   border-left: 2px solid;
 }
 
+.season-spread-labels p.before-label {
+  border-color: var(--bar-blue);
+}
+
 .season-spread-labels p.after-label {
   border-color: var(--bar-accent);
 }
@@ -497,9 +505,22 @@ td.numeric {
 
 .season-spread path {
   fill: none;
-  stroke: var(--on-bar);
+  stroke: var(--bar-blue);
   stroke-width: 2px;
   vector-effect: non-scaling-stroke;
+}
+
+/* Blue is hard to see on orange without a dark line around it. */
+.season-spread .outline-edge {
+  stroke: var(--bar);
+  stroke-width: 5px;
+}
+
+@media (max-width: 40rem) {
+  /* Both labels break at the same place. */
+  .average-words {
+    display: block;
+  }
 }
 
 /* The bars start in the shape of no trade, then move to the shape of the real one. */
@@ -683,31 +704,25 @@ td.numeric {
   background: var(--accent-strong);
 }
 
-.stage .main-button:not(dialog *) {
+.stage .main-button {
   border-color: var(--bar-accent);
   background: var(--bar-accent);
   color: var(--bar);
 }
 
-.stage .main-button:not(dialog *):hover {
+.stage .main-button:hover {
   border-color: var(--on-bar);
   background: var(--on-bar);
 }
 
-/* On paper the stage has no colour, and dark text needs none. */
-@media print {
-  .stage .main-button:not(dialog *) {
-    color: var(--ink);
-  }
-}
 
-.stage .plain-button:not(dialog *) {
+.stage .plain-button {
   border-color: var(--on-bar);
   background: none;
   color: var(--on-bar);
 }
 
-.stage .plain-button:not(dialog *):hover {
+.stage .plain-button:hover {
   background: var(--on-bar);
   color: var(--bar);
 }
@@ -761,10 +776,6 @@ td.numeric {
 .section-intro {
   max-width: 46rem;
   margin: 0.5rem 0 1.25rem;
-}
-
-.score-table {
-  max-width: 44rem;
 }
 
 .score-table + .score-table {
@@ -832,4 +843,42 @@ td.numeric {
   border-top: 1px solid var(--rule);
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+/* Paper has no dark stage, so nothing on it may count on one. */
+@media print {
+  .main-button,
+  .stage .main-button,
+  .stage .warning {
+    background: none;
+    color: var(--ink);
+  }
+
+  .season-spread .outline-edge {
+    stroke: var(--surface);
+  }
+
+  figure,
+  .team-spread {
+    break-inside: avoid;
+  }
+}
+
+/* High-contrast settings paint their own background behind text, so the text needs the colour that goes with it. */
+@media (forced-colors: active) {
+  .stage .warning,
+  .stage .main-button,
+  .stage .main-button:hover,
+  .stage .plain-button:hover {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .stage .warning :focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .move-in {
+    color: CanvasText;
+  }
 }

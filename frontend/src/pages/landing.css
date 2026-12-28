@@ -1,7 +1,7 @@
 .landing {
   /* Container widths follow the reader's text size, which media queries can miss. */
   container-type: inline-size;
-  --header-height: 3.375rem;
+  --header-height: 3.875rem;
 }
 
 .landing main {
@@ -67,6 +67,13 @@
   margin: 0 var(--gutter) 1rem;
 }
 
+.example-chart figcaption strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--on-bar);
+  font-size: 1rem;
+}
+
 .example-chart .source {
   padding: 0.5rem var(--gutter) 1rem;
 }
@@ -78,7 +85,7 @@
 }
 
 /* On wide screens the headline and caption share the empty corner beside the peak with the chart. */
-@container (min-width: 64rem) {
+@container (min-width: 62rem) {
   .landing .opening {
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
@@ -194,6 +201,12 @@
   margin-bottom: 0;
 }
 
+/* The list of trades needs the whole width. */
+.text-over-table {
+  display: grid;
+  gap: 1.5rem;
+}
+
 .landing th.team-heading {
   max-width: 6.5rem;
   white-space: normal;
@@ -255,7 +268,7 @@
 }
 
 .steps li::before {
-  color: var(--accent-strong);
+  color: var(--accent);
   font: 600 4.5rem/1 var(--font-heading);
   content: counter(step);
 }
@@ -402,65 +415,9 @@
   max-width: 34rem;
 }
 
-.test-results {
-  display: grid;
-  gap: 3.5rem;
-  margin-top: 3rem;
-}
-
 .test-space {
   min-height: 42.5rem;
   margin-top: 3rem;
-}
-
-.score-columns {
-  display: flex;
-  flex-direction: column;
-}
-
-.score-columns ul {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 0.75rem;
-  margin-top: auto;
-  padding: 1.5rem 0 0;
-  list-style: none;
-}
-
-/* On phones the first question needs a floor of its own. */
-.score-columns:first-child ul {
-  border-bottom: 2px solid var(--on-bar);
-}
-
-.score-columns li {
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  line-height: 1.25;
-}
-
-.score-columns .number {
-  margin-block: 0.125rem 0.5rem;
-  font-size: clamp(1.75rem, 5cqi, 3.25rem);
-  line-height: 1.1;
-}
-
-/* The column, as tall as its share of a height that stands for 100%. */
-.score-columns li::after {
-  height: calc(var(--share) * 14rem);
-  background: var(--bar-gray);
-  content: "";
-  forced-color-adjust: none;
-  print-color-adjust: exact;
-}
-
-.score-columns .our-score::after {
-  background: var(--bar-accent);
-}
-
-.our-score span:first-child {
-  font-weight: 600;
 }
 
 .trust + .landing-section {
@@ -489,23 +446,14 @@
     column-gap: 2rem;
   }
 
-  /* Each paragraph stands above its own result, and all five columns are about equally wide. */
-  .trust-text,
-  .test-results {
+  /* Each paragraph stands above its own result. */
+  .trust-text {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     column-gap: 4rem;
   }
 
   .test-space {
     min-height: 28rem;
-  }
-
-  .score-columns:first-child ul {
-    border-bottom: 0;
-  }
-
-  .score-columns li::after {
-    height: calc(var(--share) * 25rem);
   }
 }
 
@@ -520,7 +468,7 @@
   }
 
   .trades-space {
-    min-height: 30rem;
+    min-height: 22rem;
   }
 
   .text-and-table > h2 {
@@ -539,5 +487,11 @@
     grid-row: span 2;
     grid-template-rows: subgrid;
     row-gap: 0;
+  }
+}
+
+@container (max-width: 40rem) {
+  .roster-picture tbody th {
+    white-space: normal;
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { League } from "../api/types";
 import { formatSigned } from "../format";
 import { matchesSearch } from "../players";
@@ -30,7 +31,8 @@ export function PlayerPicker({ league, title, otherId, addressOf, onClose }: Pro
   }, []);
   const close = () => dialog.current?.close();
 
-  return (
+  // Outside the dark stage, so that it keeps the page's own colours.
+  return createPortal(
     <dialog
       ref={dialog}
       className="player-picker"
@@ -78,6 +80,7 @@ export function PlayerPicker({ league, title, otherId, addressOf, onClose }: Pro
           ))}
         </ul>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

@@ -183,8 +183,21 @@
     display: none;
   }
 
-  /* The answer names both teams, and the players are still ticked. */
-  .slip-action:has(.run-finished) .slip-direction {
+  /* Brings the first players onto the first screen. */
+  main:has(.lab-builder) {
+    gap: 1.75rem;
+  }
+
+  main:has(.lab-builder) > .stage {
+    padding-block: 1.25rem;
+  }
+
+  main:has(.lab-builder) > .stage-with-chart {
+    padding-bottom: 0;
+  }
+
+  /* What the simulator says needs the room, and the players are still ticked. */
+  .slip-action:has(.run-status > *) .slip-direction {
     display: none;
   }
 
@@ -201,8 +214,9 @@
   }
 
   /* Keeps a box reached with the Tab key out from under the trade. */
-  .pick input {
-    scroll-margin-bottom: 12rem;
+  .pick input,
+  .roster select {
+    scroll-margin-bottom: 26rem;
   }
 }
 
@@ -321,7 +335,7 @@
 
 .lab-notes {
   display: grid;
-  gap: 1.25rem 3rem;
+  gap: 1.25rem 2.5rem;
 }
 
 .lab-notes > div {
@@ -404,7 +418,7 @@
 
 .result-finding {
   display: grid;
-  gap: 1.25rem 3rem;
+  gap: 1.25rem 2.5rem;
   align-items: start;
 }
 
@@ -426,5 +440,11 @@
   .lab-notes,
   .result-finding {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  .rule-met {
+    color: CanvasText;
   }
 }

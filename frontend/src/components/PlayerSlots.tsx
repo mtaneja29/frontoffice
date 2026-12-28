@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { League, LeaguePlayer } from "../api/types";
+import { formatSigned } from "../format";
 import { formatShare, playersAddress, positionInWords } from "../players";
 import { PlayerPicker } from "./PlayerPicker";
 
@@ -68,6 +69,10 @@ function PlayerHeading({ league, player, style }: HeadingProps) {
         {team?.name ?? player.team}, {positionInWords(player.position)}
       </p>
       <dl>
+        <div>
+          <dt>Rating</dt>
+          <dd>{formatSigned(player.rating)}</dd>
+        </div>
         <div>
           <dt>Expected minutes</dt>
           <dd>{player.expected_minutes.toFixed(1)}</dd>

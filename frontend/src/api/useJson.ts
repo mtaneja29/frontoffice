@@ -11,12 +11,16 @@ export function useJson<T>(path: string): Loaded<T> {
   const [latest, setLatest] = useState<{ path: string; loaded: Loaded<T> } | null>(null);
 
   useEffect(() => {
-    if (loadedFiles.has(path)) return;
     // A slow answer for a page the reader has left must not replace the current one.
     let isCurrent = true;
     const save = (loaded: Loaded<T>) => {
       if (isCurrent) setLatest({ path, loaded });
     };
+    if (loadedFiles.has(path)) {
+      // It can arrive after the page was drawn and before this runs.
+      save({ status: "ready", content: loadedFiles.get(path) as T });
+      return;
+    }
     fetchJson<T>(path).then(
       (content) => {
         loadedFiles.set(path, content);

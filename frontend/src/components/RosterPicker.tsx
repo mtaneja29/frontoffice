@@ -25,7 +25,10 @@ function PlayerRow({ player, isSent, isFull, onToggle }: RowProps) {
         <label className="pick">
           <input type="checkbox" checked={isSent} disabled={isFull && !isSent} onChange={onToggle} />
           <span>
-            {player.name} <span className="position">{player.position}</span>
+            {player.name}
+            {/* Keeps the position on the line of the last name. */}
+            {"\u00a0"}
+            <span className="position">{player.position}</span>
           </span>
         </label>
       </th>

@@ -32,7 +32,7 @@ function AverageLabel({ spread, className }: { spread: Spread; className: string
   return (
     <p className={className}>
       <strong>{spread.label}</strong>
-      <span className="number">{spread.meanWins.toFixed(1)}</span> wins on average
+      <span className="number">{spread.meanWins.toFixed(1)}</span> <span className="average-words">wins on average</span>
     </p>
   );
 }
@@ -45,6 +45,7 @@ export function SeasonSpread({ before, after, min, max, tallest, description }: 
   const topOf = (total: WinTotal) => 1 - total.share / highest;
   // Each step runs from half a win below its total to half a win above it.
   const steps = outline.map((total) => `V ${topOf(total)} H ${total.wins + 0.5}`).join(" ");
+  const outlinePath = `M ${min + 0.5} 1 ${steps} V 1`;
   // The lower average goes on the left. Its label ends exactly there, and the other starts at the higher one.
   const labels = [
     { spread: before, className: "before-label" },
@@ -83,7 +84,8 @@ export function SeasonSpread({ before, after, min, max, tallest, description }: 
             );
           })}
         </g>
-        <path d={`M ${min + 0.5} 1 ${steps} V 1`} />
+        <path className="outline-edge" d={outlinePath} />
+        <path d={outlinePath} />
       </svg>
       <div className="season-spread-axis">
         {ticksBetween(min + 1, max - 1, 5).map((tick, index) => (

@@ -6,7 +6,7 @@ import { RosterPicture } from "./RosterPicture";
 
 function DeadlineAudit({ list }: { list: Loaded<AuditList> }) {
   return (
-    <div className="text-and-table">
+    <div className="text-over-table">
       <div className="landing-text">
         <h3>Deadline audit: ten real trades</h3>
         <p>
@@ -15,7 +15,9 @@ function DeadlineAudit({ list }: { list: Loaded<AuditList> }) {
         </p>
         <a href="#/audits">Explore the trades</a>
       </div>
-      {list.status === "loading" && <div className="trades-space" />}
+      {list.status !== "ready" && (
+        <p className="trades-space">{list.status === "failed" && "The list of trades did not load."}</p>
+      )}
       {list.status === "ready" && (
         <div className="table-scroll">
           <TradeTable audits={list.content.audits} />

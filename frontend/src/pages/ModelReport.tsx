@@ -1,44 +1,15 @@
-import type { FinalTest, ModelName, ModelReport as Report, RangeCheck } from "../api/types";
+import type { ModelReport as Report, RangeCheck } from "../api/types";
 import { useJson } from "../api/useJson";
-import { ResultColumns } from "../charts/ResultColumns";
 import { CalibrationChart } from "../components/CalibrationChart";
 import { EventValues } from "../components/EventValues";
 import { FinalResults } from "../components/FinalResults";
-import { MODEL_LABELS, ModelScores } from "../components/ModelScores";
+import { ModelScores } from "../components/ModelScores";
+import { TestAtAGlance } from "../components/TestAtAGlance";
 import { TradeEstimates } from "../components/TradeEstimates";
 import { formatCount, formatSeason, formatSeasons } from "../format";
 import { usePageTitle } from "../usePageTitle";
-import { OUR_MODEL, rangeInWords, rankInWords, startInWords } from "../verdicts";
+import { rangeInWords, rankInWords, startInWords } from "../verdicts";
 import "./model-report.css";
-
-/** The models at the top of the page. The tables below have the others. */
-const SHOWN_FIRST: ModelName[] = [OUR_MODEL, "elo", "home_team_only"];
-
-function TestAtAGlance({ test }: { test: FinalTest }) {
-  const { trade_check: trades } = test;
-  const picks = SHOWN_FIRST.flatMap((name) => {
-    const model = test.models.find((score) => score.name === name);
-    return model ? [{ name: MODEL_LABELS[name], share: model.accuracy, isOurs: name === OUR_MODEL }] : [];
-  });
-  const spoken = picks.map(({ name, share }) => `${name} ${(share * 100).toFixed(0)}%`).join(", ");
-  return (
-    <ResultColumns
-      groups={[
-        {
-          title: "Picked the winner",
-          detail: `${formatCount(test.games)} games, ${formatSeasons(test.seasons)}`,
-          columns: picks,
-        },
-        {
-          title: "Got the direction right",
-          detail: `${trades.team_trades} trade cases`,
-          columns: [{ name: "Trade estimates", share: trades.right_direction, isOurs: true }],
-        },
-      ]}
-      description={`Two tests on seasons kept back until the end. Winner picked, in ${formatCount(test.games)} games: ${spoken}. Direction of a trade's effect right, in ${trades.team_trades} cases: ${(trades.right_direction * 100).toFixed(0)}%. A coin toss would get 50%.`}
-    />
-  );
-}
 
 function ValidationResults({ report }: { report: Report }) {
   const { validation } = report;
@@ -178,7 +149,7 @@ export function ModelReport() {
   usePageTitle("Model report");
   return (
     <>
-      <div className={report.status === "ready" ? "stage stage-with-chart model-stage" : "stage model-stage"}>
+      <div className={report.status === "ready" ? "stage stage-with-chart results-stage model-stage" : "stage model-stage"}>
         <div className="stage-top">
           <h1>Model report</h1>
           <p className="finding">

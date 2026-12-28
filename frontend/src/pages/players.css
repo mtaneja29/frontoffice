@@ -35,6 +35,17 @@
   padding-block: 0.625rem;
 }
 
+/* As tall before a choice as after it, so that nothing moves. */
+.player-buttons button {
+  min-height: 3rem;
+}
+
+/* The second player is blue everywhere. */
+.player-buttons > :last-child .main-button:not(:hover) {
+  border-color: var(--bar-blue);
+  background: var(--bar-blue);
+}
+
 .player-heading {
   padding-top: 0.75rem;
   border-top: 5px solid var(--bar-accent);
@@ -225,11 +236,6 @@ main > .skyline-note {
 .player-picker::backdrop {
   background: var(--bar);
   opacity: 0.7;
-}
-
-/* It opens from the dark stage, but has the page's own colours. */
-.player-picker .source {
-  color: var(--muted);
 }
 
 .player-picker-content {
@@ -635,5 +641,25 @@ td:last-child .percentile-track {
 
   .player-filters label:first-child {
     flex-basis: 100%;
+  }
+}
+
+@media (forced-colors: active) {
+  .player-buttons > :last-child .main-button:not(:hover) {
+    background: Canvas;
+  }
+}
+
+@media print {
+  .skyline {
+    break-inside: avoid;
+  }
+
+  .player-charts {
+    display: block;
+  }
+
+  .player-charts > * {
+    margin-bottom: 1.5rem;
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { League, SavedExample, TradeRequest, TradeSide } from "../api/types";
 import { useJson } from "../api/useJson";
+import { PageStatus } from "../components/PageStatus";
 import { RosterPicker } from "../components/RosterPicker";
 import { RuleNotes } from "../components/RuleTable";
 import { SimulationControls, SimulationHint } from "../components/SimulationControls";
@@ -60,7 +61,8 @@ function PlayerNotes() {
       <h2>About the players</h2>
       <p>
         Players who had not appeared this season by that morning are not listed, such as Jayson Tatum and Tyrese
-        Haliburton. Players traded later that day are still with their old teams.
+        Haliburton. Players traded later that day are still with their old teams. Draft picks, contracts and roster size
+        limits are ignored.
       </p>
       <p>
         Rating is points per 48 minutes above an average minute in the league. Min is expected minutes a game, allowing
@@ -117,13 +119,10 @@ function LabPage({ league, example }: { league: League; example: SavedExample | 
           <div className="lab-intro">
             <p>
               Tick up to {MOST_PLAYERS_SENT} players on each of two teams, then press “Simulate this trade” to see what
-              the model makes of the rest of the {formatSeason(league.season)} season. Use it to explore the model, not
-              to predict a trade: estimates like these <a href="#/model">failed our final test</a>.
+              the model makes of the rest of the {formatSeason(league.season)} season.{" "}
+              <strong>Use it to explore the model, not to predict a trade:</strong> estimates like these <a href="#/model">failed our final test</a>.
             </p>
-            <p className="source">
-              Draft picks, contracts and roster size limits are ignored.
-              {example && " A real trade from that day is filled in to start with."}
-            </p>
+            {example && <p className="source">A real trade from that day is filled in to start with.</p>}
           </div>
         </div>
       </div>
@@ -185,14 +184,11 @@ export function TradeLab() {
 
   if (league.status === "failed") {
     return (
-      <>
-        <h1>Trade lab</h1>
-        <p className="status">The players did not load. Check your connection and reload the page.</p>
-      </>
+      <PageStatus title="Trade lab">The players did not load. Check your connection and reload the page.</PageStatus>
     );
   }
   if (league.status === "loading" || example.status === "loading") {
-    return <p className="status">Loading the Trade lab</p>;
+    return <PageStatus title="Trade lab">Loading the rosters</PageStatus>;
   }
   // Without the example the page can still build and simulate a trade.
   return <LabPage league={league.content} example={example.status === "ready" ? example.content : null} />;
