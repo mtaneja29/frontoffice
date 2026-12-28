@@ -112,7 +112,8 @@ pipelines = [
     { name = "pandas" },
     { name = "psycopg", extra = ["binary"] },
     { name = "scikit-learn" },
-    { name = "xgboost-cpu" },
+    { name = "xgboost", marker = "sys_platform == 'darwin'" },
+    { name = "xgboost-cpu", marker = "sys_platform != 'darwin'" },
 ]
 server = [
     { name = "fastapi" },
@@ -133,7 +134,8 @@ pipelines = [
     { name = "pandas" },
     { name = "psycopg", extras = ["binary"] },
     { name = "scikit-learn" },
-    { name = "xgboost-cpu" },
+    { name = "xgboost", marker = "sys_platform == 'darwin'" },
+    { name = "xgboost-cpu", marker = "sys_platform != 'darwin'" },
 ]
 server = [
     { name = "fastapi" },
@@ -599,6 +601,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/2c/8f/89bff6f7703a2663a234374ee3ae9ec6b99815cb4cfbec2b9f78f781b749/uvicorn-0.58.0.tar.gz", hash = "sha256:fa388b2da85283ab6fe2d656cff2c5e067c510b10db907ef71b5903deca4c62f", size = 119380, upload-time = "2026-12-16T10:15:27.532Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/0c/91/6f86d2781c752382f77f9b7f1dbbbaafd5172e9cc7b36a9804f99a0d9007/uvicorn-0.58.0-py3-none-any.whl", hash = "sha256:438461e63406d4d7688c70cfe5b83ac9bbb3dae0554e653fe4d154c64665603e", size = 89603, upload-time = "2026-12-16T10:15:26.102Z" },
+]
+
+[[package]]
+name = "xgboost"
+version = "3.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "scipy" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ee/a7/31e483896066edb329d87df74b8e6319dce74d6fd9fc7455079fa0337d2e/xgboost-3.5.0.tar.gz", hash = "sha256:fe9fc8385e1857db2aa06c80f5f572295cabed4bf4f8d3ed2bb7b04cc3731926", size = 1238588, upload-time = "2026-12-21T14:24:29.773Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/59/c2/44f8e5bbe9cda95ff18526fece6563f215d7bc843b757fa3f2fb77ba4b2b/xgboost-3.5.0-py3-none-macosx_10_15_x86_64.whl", hash = "sha256:b5140d060cfcf4a4bddbc26675f561473c7763eb6cd7c57bb1bc27549804e750", size = 3012988, upload-time = "2026-12-21T14:23:46.086Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/19/c2f9109e22012de683e5f037a5f0d334318726a012bc12445241a7165c4c/xgboost-3.5.0-py3-none-macosx_12_0_arm64.whl", hash = "sha256:fa76c40f60e556581e9494dd7a4d87532a88493adee7699176d8991bd3b4c977", size = 2648116, upload-time = "2026-12-21T14:23:48.718Z" },
 ]
 
 [[package]]

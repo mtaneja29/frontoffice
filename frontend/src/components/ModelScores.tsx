@@ -39,7 +39,7 @@ export function ModelScores<Score extends ModelScore>({ models, lastHeading, las
           <tr key={model.name} className={model.name === OUR_MODEL ? "our-model" : undefined}>
             <th scope="row">{MODEL_LABELS[model.name]}</th>
             <td className="numeric">{model.log_loss.toFixed(4)}</td>
-            <td className="numeric">{(model.accuracy * 100).toFixed(1)}%</td>
+            <td className="numeric">{(model.accuracy * 100).toFixed(2)}%</td>
             <td className="numeric">{lastCell(model)}</td>
           </tr>
         ))}

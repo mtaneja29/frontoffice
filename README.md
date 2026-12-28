@@ -2,9 +2,14 @@
 
 What would a season have looked like without a deadline trade, or with a different one? FrontOffice simulates the
 rest of an NBA season three ways for both teams: no trade, the real trade, and the best alternative found under
-stated rules. You can also build a trade of your own.
+stated rules. You can also build a trade of your own and simulate it in your browser.
 
 **[Open the site](https://mtaneja29.github.io/frontoffice/)**
+
+Tested once on three seasons it had never seen, the model picked 67% of winners, about as well as Elo. It failed to
+predict what trades change, and the site says so on every audit and simulated trade.
+
+**Built with** Python, NumPy, scikit-learn, OR-Tools, React, TypeScript, Pyodide and GitHub Actions, by Mrigaj Taneja.
 
 [![CI](https://github.com/mtaneja29/frontoffice/actions/workflows/ci.yml/badge.svg)](https://github.com/mtaneja29/frontoffice/actions/workflows/ci.yml)
 
@@ -17,8 +22,8 @@ stated rules. You can also build a trade of your own.
 3. Add what box scores miss: how far each team has beaten expectations so far that season.
 4. Turn the expected margin in each remaining game into a win probability.
 5. Play out those games, the play-in and the playoffs 10,000 times. In each one, every team also turns out a little
-   better or worse than expected. All versions share the same random draws, so that a difference comes from the trade
-   and not from luck.
+   better or worse than expected. All versions share the same random draws, so luck has almost no part in the
+   difference between them.
 6. Search for each team's best alternative with any of the other 29 teams.
 
 The site audits nine trades from the 2024, 2025 and 2026 deadlines, chosen by
@@ -35,8 +40,8 @@ runs the same simulation code as the audits on your own device.
 One of the audited trades was made that very day. A [test](tests/test_league_day.py) checks that the simulator repeats
 its published numbers exactly, and [another](frontend/tests/python.test.js) checks that Pyodide gives the same numbers.
 
-The Players page holds the ratings behind all of this, for the 495 players who had appeared by that morning, with a
-radar to compare two of them.
+The Players page holds the ratings behind all of this, for the 495 players who were on a team and had appeared by that
+morning, with a radar to compare two of them.
 
 ## How alternatives are found
 
@@ -74,20 +79,47 @@ cases. In 2016-17 to 2022-23, partly the seasons it learned from, the same check
 separate rebuild from the raw files found no bug. Looking for reasons afterwards, wrong guesses about who would play
 explain part of it, but not all. Read the audits as what the model estimates, not as forecasts.
 
-**Wins ranges: right a month before the deadline, too narrow the day after.** From a month before, they held the real
-total in 76 of 90 cases (84%, as expected). From the day after, it was 70 of 90 (78%, with 85% expected).
+**Wins ranges: right a month before the deadline, held less often than expected the day after.** From a month before, they held the real
+total in 76 of 90 cases (84%, with 83% expected). From the day after, it was 70 of 90 (78%, with 85% expected).
 
 **Limits:** box scores say little about defence, later trades are left out, and there is no injury news, so a star who
 has missed many games counts for few minutes. The comparison is between model estimates. It does
 not show that a front office was right or wrong.
 
+## Tests
+
+Every push runs more than 200 Python tests. Most use a small made-up league whose answers can be worked out by hand,
+and none needs the raw NBA files.
+
+- **No hindsight:** one test [scrambles everything after a date](tests/test_as_of.py) and checks that no roster
+  or model input changes. A second makes sure the scrambling would expose a leak.
+- **Trade search:** the integer program is [checked against every possible trade](tests/test_trade_search.py) on small
+  rosters.
+- **Simulator:** it must repeat a published audit exactly, in ordinary Python and in Pyodide.
+
+The site is published only if they all pass.
+
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/). Docker is only needed for Postgres.
+You need [uv](https://docs.astral.sh/uv/), and Node 26 for the site. The results are saved in the repo, so the tests
+and the site work straight away:
 
 ```
 uv sync
-uv run python -m pipelines.download      # about 66 MB into data/raw
+uv run pytest
+cd frontend
+npm ci
+npm test       # downloads NumPy for Pyodide the first time
+npm run dev
+```
+
+<details>
+<summary>Rebuild every result from the raw data (about 10 minutes)</summary>
+
+Run these in the main folder, in this order:
+
+```
+uv run python -m pipelines.download      # about 68 MB into data/raw
 uv run python -m pipelines.clean         # tidy tables into data/clean
 uv run python -m pipelines.roster_check  # test the rosters on every deadline
 uv run python -m pipelines.roster_check --deal 2022093
@@ -98,36 +130,45 @@ uv run python -m pipelines.range_check   # see how often the wins range holds
 uv run python -m pipelines.choose_trades # apply the rules that pick the audited trades
 uv run python -m pipelines.features --test
 uv run python -m pipelines.final_test --final  # recompute the final test and compare it with the saved result
-uv run python -m pipelines.audit         # audit all ten trades for the site, the slowest step
+uv run python -m pipelines.audit         # audit all ten trades for the site, about 5 minutes
 uv run python -m pipelines.report_page   # collect the results for the model report page
 uv run python -m pipelines.league_day    # save the league for the Players page and the Trade lab
-uv run pytest
 ```
 
-For the site you need Node 26:
+`git status` should show no changes afterwards. On another processor the last digit of a saved number can change. If
+the final test then asks you to commit files, run `git checkout data/results` first.
 
-```
-cd frontend
-npm ci
-npm run dev
-```
+</details>
 
-The Trade lab can also use a FastAPI server instead of the browser. The published site does not need it:
+<details>
+<summary>Use Postgres instead of the CSV files</summary>
 
-```
-uv run uvicorn backend.main:app --port 8010
-npm run dev:server                       # in frontend/, instead of npm run dev
-```
-
-`npm test` in `frontend/` tests the in-browser simulator. It downloads NumPy for Pyodide the first time.
-
-To use Postgres instead of the CSV files, copy `.env.example` to `.env` and set a password in both lines, then:
+This needs Docker. Copy `.env.example` to `.env` and set a password in both lines, then:
 
 ```
 docker compose up -d
 uv run --env-file .env python -m pipelines.load_db
 uv run --env-file .env python -m pipelines.roster_check
 ```
+
+</details>
+
+<details>
+<summary>Run the Trade lab on a FastAPI server instead of in the browser</summary>
+
+The published site does not need this. Start the server in the main folder, then the site in a second terminal, in
+place of `npm run dev`:
+
+```
+uv run uvicorn backend.main:app --port 8010
+```
+
+```
+cd frontend
+npm run dev:server
+```
+
+</details>
 
 ## How it is organised
 

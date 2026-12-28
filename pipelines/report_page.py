@@ -39,10 +39,8 @@ def weight_rows(weights: dict[str, float], refits: list[dict[str, float]]) -> li
     return rows
 
 
-def final_test_section(path: Path) -> dict | None:
-    """Return the final test for the page, or None while it has not been run."""
-    if not path.exists():
-        return None
+def final_test_section(path: Path) -> dict:
+    """Return the parts of the final test that the page shows."""
     final = _read(path)
     return {part: final[part] for part in FINAL_PARTS} | {
         "models": model_rows(final["models"], FINAL_SCORES)
@@ -77,9 +75,8 @@ def _read(path: Path) -> dict | list:
 
 def main() -> None:
     """Save the page's file."""
-    page = build_page()
-    PAGE_FILE.write_text(json.dumps(page, indent=1) + "\n", encoding="utf-8")
-    print(f"Saved {PAGE_FILE}, final test included: {page['final_test'] is not None}")
+    PAGE_FILE.write_text(json.dumps(build_page(), indent=1) + "\n", encoding="utf-8")
+    print(f"Saved {PAGE_FILE.as_posix()}")
 
 
 if __name__ == "__main__":

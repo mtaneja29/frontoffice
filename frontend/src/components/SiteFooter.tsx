@@ -11,8 +11,8 @@ export function SiteFooter() {
         <a href="https://www.mozilla.org/MPL/2.0/">MPL 2.0</a>).
       </p>
       <p>
-        Independent, non-commercial project. Not affiliated with or endorsed by the NBA or its teams. Not for betting
-        use.
+        An independent, non-commercial project by Mrigaj Taneja. Not affiliated with or endorsed by the NBA or its
+        teams. Not for betting use.
       </p>
     </footer>
   );

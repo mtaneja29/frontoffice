@@ -39,7 +39,7 @@ function SeasonScores({ test }: { test: FinalTest }) {
               return (
                 <td key={season} className="numeric">
                   {scores ? scores.log_loss.toFixed(4) : "\u2013"}
-                  {scores && <span className="cell-detail">{(scores.accuracy * 100).toFixed(1)}%</span>}
+                  {scores && <span className="cell-detail">{(scores.accuracy * 100).toFixed(2)}%</span>}
                 </td>
               );
             })}
@@ -50,18 +50,7 @@ function SeasonScores({ test }: { test: FinalTest }) {
   );
 }
 
-export function FinalResults({ test }: { test: FinalTest | null }) {
-  if (!test) {
-    return (
-      <section>
-        <h2>Final test</h2>
-        <p className="section-intro">
-          The seasons kept back for the final test have not been used yet. Everything below comes from earlier seasons,
-          which were also used to build the model.
-        </p>
-      </section>
-    );
-  }
+export function FinalResults({ test }: { test: FinalTest }) {
   const source = `${formatCount(test.games)} games, ${formatSeasons(test.seasons)}. Statistics: NBA.com.`;
   return (
     <section>

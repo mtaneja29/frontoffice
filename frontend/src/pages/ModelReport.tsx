@@ -21,7 +21,7 @@ function HowToRead() {
         <li>Winner picked is how often the team given the better chance won.</li>
         <li>Elo rates teams from past results only. It does not know who is on a team, so it cannot judge a trade.</li>
         <li>Game Score is a published formula that adds up a player's box score.</li>
-        <li>Boosted trees (XGBoost) combine many small decision rules, using the same inputs as our model.</li>
+        <li>Boosted trees (XGBoost) combine many small decision rules, using the same inputs as our model and the Game Score total.</li>
         <li>Home team only gives every home team the same chance.</li>
       </ul>
     </section>
@@ -64,13 +64,11 @@ function Calibration({ report }: { report: Report }) {
         won as often as the model said. Below the line, they won less often.
       </p>
       <div className="team-panels">
-        {final_test && (
-          <CalibrationChart
-            title="Final test"
-            groups={final_test.calibration_table}
-            period={formatSeasons(final_test.seasons)}
-          />
-        )}
+        <CalibrationChart
+          title="Final test"
+          groups={final_test.calibration_table}
+          period={formatSeasons(final_test.seasons)}
+        />
         <CalibrationChart
           title="While choosing the model"
           groups={validation.calibration_table}
@@ -93,16 +91,15 @@ function RangeRows({ label, checks }: { label: string; checks: RangeCheck[] }) {
       <td className="numeric">
         {check.inside} of {check.team_seasons}
       </td>
-      <td className="numeric">{(check.share * 100).toFixed(0)}%</td>
-      <td className="numeric">{(check.expected_share * 100).toFixed(0)}%</td>
+      <td className="numeric">{(check.share * 100).toFixed(1)}%</td>
+      <td className="numeric">{(check.expected_share * 100).toFixed(1)}%</td>
     </tr>
   ));
 }
 
 function RangeResults({ report }: { report: Report }) {
   const development = report.development_range_check;
-  const final = report.final_test?.range_check;
-  const newest = final ?? development;
+  const final = report.final_test.range_check;
   return (
     <section>
       <h2>Does the wins range hold?</h2>
@@ -111,7 +108,7 @@ function RangeResults({ report }: { report: Report }) {
         them. The range should hold a team's real total as often as the model expects.
       </p>
       <ul className="rules">
-        {newest.map((check) => (
+        {final.map((check) => (
           <li key={check.days_from_deadline}>
             {startInWords(check)}: {rangeInWords(check)}
           </li>
@@ -134,7 +131,7 @@ function RangeResults({ report }: { report: Report }) {
             </tr>
           </thead>
           <tbody>
-            {final && <RangeRows label="Final test" checks={final} />}
+            <RangeRows label="Final test" checks={final} />
             <RangeRows label="Before the final test" checks={development} />
           </tbody>
         </table>

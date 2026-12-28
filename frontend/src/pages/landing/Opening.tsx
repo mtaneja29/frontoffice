@@ -60,9 +60,12 @@ export function Opening({ audit }: { audit: Loaded<Audit> }) {
           FrontOffice plays out the rest of an NBA season thousands of times, with a real trade and without it, to
           estimate what the trade changed.
         </p>
-        <a className="main-button" href="#/audits">
-          Explore the trades
-        </a>
+        <div className="ways-on">
+          <a className="main-button" href="#/audits">
+            Explore the trades
+          </a>
+          <a href="#/lab">Build your own</a>
+        </div>
       </div>
       {example ? (
         <ExampleChart {...example} />

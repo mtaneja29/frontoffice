@@ -18,8 +18,8 @@ function Closing() {
       <h2>A project by Mrigaj Taneja</h2>
       <div>
         <p>
-          The model is written in Python with NumPy and fitted with scikit-learn, the trade search uses OR-Tools, and
-          the site is React and TypeScript.
+          The model is written in Python with NumPy and fitted with scikit-learn, and the trade search uses OR-Tools.
+          The site is React and TypeScript, and the Trade lab runs the same Python model in your browser.
         </p>
         <div className="ways-on">
           <a className="main-button" href="#/audits">

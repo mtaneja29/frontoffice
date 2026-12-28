@@ -10,7 +10,7 @@ import pandas as pd
 from model.as_of import as_of
 from model.player_value import STATS
 from model.rosters import apply_deal, roster_on
-from model.team_strength import lineup_minutes, player_pool, team_rates
+from model.team_strength import PlayerPool, lineup_minutes, player_pool, team_rates
 from pipelines.backtest import BOOTSTRAP_SAMPLES, REPORT_FILE
 from pipelines.features import (
     CALIBRATION_SEASON,
@@ -50,6 +50,12 @@ def split_at_trade(
     return earlier, later
 
 
+def lineup_events(pool: PlayerPool, roster: pd.DataFrame, team_id: int) -> pd.Series:
+    """Return the box-score events a team's players should produce per game."""
+    members = roster.loc[roster["team_id"] == team_id, "player_id"]
+    return team_rates(pool, lineup_minutes(pool, list(members)))
+
+
 def season_trades(season: int) -> pd.DataFrame:
     """Compare the predicted and real change in margin for each team in each trade."""
     league = load_league()
@@ -73,13 +79,8 @@ def season_trades(season: int) -> pd.DataFrame:
             continue  # A player moved twice that day, so this deal cannot stand alone.
         pool = player_pool(snapshot)
         for team_id in sorted(set(deal["from_team_id"]) | set(deal["to_team_id"])):
-            before, after = (
-                team_rates(pool, lineup_minutes(pool, list(members)))
-                for members in (
-                    version.loc[version["team_id"] == team_id, "player_id"]
-                    for version in (roster, traded)
-                )
-            )
+            before = lineup_events(pool, roster, team_id)
+            after = lineup_events(pool, traded, team_id)
             earlier, later = split_at_trade(margins, team_id, trade_date)
             if len(earlier) < MIN_GAMES_BEFORE or len(later) < MIN_GAMES_AFTER:
                 continue

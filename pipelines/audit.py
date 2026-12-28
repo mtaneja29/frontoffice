@@ -540,7 +540,7 @@ def print_audit(audit: dict) -> None:
 
 
 def main() -> None:
-    """Audit every chosen trade, or just one, and rebuild the list the site opens with."""
+    """Audit every chosen trade, or just one, and rebuild the list of audits."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--deal", help="audit only this trade id, such as 2022093")
     only_deal = parser.parse_args().deal

@@ -14,6 +14,9 @@ MANIFEST_FIELDS = ["file", "url", "bytes", "sha256", "downloaded_at"]
 
 RELEASES = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 TRADES_URL = "https://stats.nba.com/js/data/playermovement/NBA_Player_Movement.json"
+# NBA.com adds every new signing and trade to this file, so it soon differs from the recorded
+# version. The audits use nothing after their own dates, so later rows do not change them.
+TRADES_FILE = "NBA_Player_Movement.json"
 
 # Seasons are named by the year they end in: 2016 means 2015-16.
 SEASONS = range(2016, 2027)
@@ -28,7 +31,7 @@ SEASON_FILES = {
 
 def source_urls() -> dict[str, str]:
     """Map each local file name to the address it comes from."""
-    urls = {"NBA_Player_Movement.json": TRADES_URL}
+    urls = {TRADES_FILE: TRADES_URL}
     for release, pattern in SEASON_FILES.items():
         for season in SEASONS:
             file_name = pattern.format(season=season)
@@ -68,7 +71,7 @@ def fetch(url: str, attempts: int = 4) -> bytes:
 
 
 def download_all(accept_changes: bool) -> None:
-    """Fetch missing files. Stop if a file no longer matches its recorded hash."""
+    """Fetch missing files. Stop if any but the trades file no longer matches its recorded hash."""
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     entries = read_manifest()
     for file_name, url in source_urls().items():
@@ -76,15 +79,18 @@ def download_all(accept_changes: bool) -> None:
         content = path.read_bytes() if path.exists() else fetch(url)
         sha256 = hashlib.sha256(content).hexdigest()
         recorded = entries.get(file_name)
-        if recorded and recorded["sha256"] != sha256 and not accept_changes:
-            raise SystemExit(
-                f"{file_name} differs from the version in {MANIFEST}. "
-                "Rerun with --accept-changes to use the new version."
-            )
+        has_changed = recorded is not None and recorded["sha256"] != sha256
+        if has_changed and not accept_changes:
+            if file_name != TRADES_FILE:
+                raise SystemExit(
+                    f"{file_name} differs from the version in {MANIFEST}. "
+                    "Rerun with --accept-changes to use the new version."
+                )
+            print(f"{file_name} has new rows since it was recorded, which is expected.")
         if not path.exists():
             path.write_bytes(content)
             print(f"downloaded {file_name} ({len(content):,} bytes)")
-        if not recorded or recorded["sha256"] != sha256:
+        if not recorded or (has_changed and accept_changes):
             entries[file_name] = {
                 "file": file_name,
                 "url": url,
@@ -93,7 +99,7 @@ def download_all(accept_changes: bool) -> None:
                 "downloaded_at": datetime.now(UTC).strftime("%Y-%m-%d"),
             }
             write_manifest(entries)
-    print(f"{len(entries)} files match {MANIFEST}")
+    print(f"{len(entries)} files checked against {MANIFEST}")
 
 
 if __name__ == "__main__":

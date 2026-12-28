@@ -178,8 +178,7 @@ export interface ModelReport {
   weights: StatWeight[];
   trade_check: { training: TradeCheck; later: TradeCheck; all: TradeCheck };
   development_range_check: RangeCheck[];
-  /** Null until the test seasons have been used. */
-  final_test: FinalTest | null;
+  final_test: FinalTest;
 }
 
 export type RadarMetric =

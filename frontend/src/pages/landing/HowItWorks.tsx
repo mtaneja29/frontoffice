@@ -20,8 +20,8 @@ export function HowItWorks() {
         <li>
           <h3>Play out the season</h3>
           <p>
-            It simulates every game left, then the playoffs, 10,000 times. Every version gets the same luck, so the gap
-            between them is not down to luck.
+            It simulates every game left, then the playoffs, 10,000 times. Every version gets the same luck, so luck has
+            almost no part in the gap between them.
           </p>
         </li>
       </ol>
