@@ -4,6 +4,7 @@ import { CalibrationChart } from "../components/CalibrationChart";
 import { EventValues } from "../components/EventValues";
 import { FinalResults } from "../components/FinalResults";
 import { ModelScores } from "../components/ModelScores";
+import { Terms } from "../components/Terms";
 import { TestAtAGlance } from "../components/TestAtAGlance";
 import { TradeEstimates } from "../components/TradeEstimates";
 import { formatCount, formatSeason, formatSeasons } from "../format";
@@ -17,11 +18,30 @@ function ValidationResults({ report }: { report: Report }) {
   return (
     <section className="model-section side-by-side">
       <div>
-        <h2>Results while choosing the model</h2>
+        <h2>How was the model chosen?</h2>
+        <p className="section-intro">Each step used different seasons, so that no model was marked on games it had seen.</p>
+        <dl className="split-seasons">
+          <div>
+            <dt>Training, {formatSeasons(report.train.seasons)}</dt>
+            <dd>The models learned from these games.</dd>
+          </div>
+          <div>
+            <dt>Validation, {formatSeason(validation.season)}</dt>
+            <dd>
+              They were compared on this season, and the best log loss won. {rankInWords(validation.models)}
+            </dd>
+          </div>
+          <div>
+            <dt>Calibration, {nextSeason}</dt>
+            <dd>This season set how a gap between two teams, in points, becomes a chance of winning.</dd>
+          </div>
+          <div>
+            <dt>Final test, {formatSeasons(report.final_test.seasons)}</dt>
+            <dd>Used once, at the end.</dd>
+          </div>
+        </dl>
         <p className="section-intro">
-          The models learned from {formatSeasons(report.train.seasons)} and were compared on{" "}
-          {formatSeason(validation.season)}. {rankInWords(validation.models)} That season was used to choose between
-          them, so a good score here is a little flattering.
+          The validation season was used to choose, so a good score on it is a little flattering.
         </p>
       </div>
       <div className="table-scroll score-table">
@@ -32,7 +52,8 @@ function ValidationResults({ report }: { report: Report }) {
         />
         <p className="source">
           {formatCount(validation.games)} games from {formatSeason(validation.season)}, then{" "}
-          {formatCount(report.calibration_games)} from {nextSeason}. Statistics: NBA.com.
+          {formatCount(report.calibration_games)} from {nextSeason}, which played no part in the choice. Statistics:
+          NBA.com.
         </p>
       </div>
     </section>
@@ -45,8 +66,9 @@ function Calibration({ report }: { report: Report }) {
     <section className="model-section">
       <h2>Do its chances match what happened?</h2>
       <p className="section-intro">
-        Games are grouped by the chance our model gave the home team. A dot on the dashed line means those home teams
-        won as often as the model said. Below the line, they won less often.
+        This check is called calibration. When the model gives teams a 70% chance, they should win about 70 times in
+        100. Each dot is a group of games with similar chances. On the dashed line, home teams won as often as the
+        model said. Below it, they won less often.
       </p>
       <div className="team-panels calibration-panels">
         <CalibrationChart
@@ -88,10 +110,14 @@ function RangeResults({ report }: { report: Report }) {
   return (
     <section className="model-section side-by-side">
       <div>
-        <h2>Does the wins range hold?</h2>
+        <h2>Do the simulated seasons land in the right place?</h2>
         <p className="section-intro">
-          The rest of each season was simulated for every team from two dates, because the audited trades fall between
-          them. The range should hold a team's real total as often as the model expects.
+          The rest of a season is played out thousands of times with random luck, which is called a Monte Carlo
+          simulation. The wins range is where at least 80% of those seasons ended. The range should hold a team's real
+          total as often as the model expects.
+        </p>
+        <p className="section-intro">
+          We checked every team from two dates, because the audited trades fall between them.
         </p>
         <ul className="rules">
           {final.map((check) => (
@@ -135,11 +161,12 @@ function ReportSections({ report }: { report: Report }) {
   return (
     <>
       <FinalResults test={report.final_test} />
+      <Terms />
       <TradeEstimates report={report} />
-      <ValidationResults report={report} />
+      <EventValues report={report} />
       <Calibration report={report} />
       <RangeResults report={report} />
-      <EventValues report={report} />
+      <ValidationResults report={report} />
     </>
   );
 }
@@ -154,7 +181,8 @@ export function ModelReport() {
           <h1>Model report</h1>
           <p className="finding">
             Our model rates each player from box scores, using what each event was worth in past games. It adds up the
-            players expected to play, and turns the gap between two teams into a chance of winning.
+            players expected to play, and turns the gap between two teams into a chance of winning. This page shows
+            where that works and where it does not.
           </p>
         </div>
         {report.status === "loading" && <p className="status">Loading the results</p>}

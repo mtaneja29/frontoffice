@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { FinalScore, FinalTest } from "../api/types";
 import { formatCount, formatSeason, formatSeasons, formatSigned } from "../format";
 import { againstEloInWords, byLogLoss, lowestInWords, othersInWords, OUR_MODEL } from "../verdicts";
@@ -19,7 +20,7 @@ function Gap({ model }: { model: FinalScore }) {
 function SeasonScores({ test }: { test: FinalTest }) {
   return (
     <table>
-      <caption>Season by season</caption>
+      <caption>Winners picked in each season, with log loss below</caption>
       <thead>
         <tr>
           <th scope="col">Model</th>
@@ -38,8 +39,8 @@ function SeasonScores({ test }: { test: FinalTest }) {
               const scores = model.by_season[season];
               return (
                 <td key={season} className="numeric">
-                  {scores ? scores.log_loss.toFixed(4) : "\u2013"}
-                  {scores && <span className="cell-detail">{(scores.accuracy * 100).toFixed(2)}%</span>}
+                  {scores ? <span className="winners-picked">{(scores.accuracy * 100).toFixed(2)}%</span> : "\u2013"}
+                  {scores && <span className="cell-detail">{scores.log_loss.toFixed(4)}</span>}
                 </td>
               );
             })}
@@ -50,47 +51,23 @@ function SeasonScores({ test }: { test: FinalTest }) {
   );
 }
 
-function HowToRead() {
-  return (
-    <div className="reading-notes">
-      <h3>How to read the scores</h3>
-      <ul>
-        <li>
-          Log loss judges the chances a model gives, and punishes confident mistakes most. Lower is better. Calling
-          every game 50-50 scores 0.6931.
-        </li>
-        <li>Winner picked is how often the team given the better chance won.</li>
-        <li>Elo rates teams from past results only. It does not know who is on a team, so it cannot judge a trade.</li>
-        <li>Game Score is a published formula that adds up a player's box score.</li>
-        <li>
-          Boosted trees (XGBoost) combine many small decision rules, using the same inputs as our model and the Game
-          Score total.
-        </li>
-        <li>Home team only gives every home team the same chance.</li>
-      </ul>
-    </div>
-  );
-}
-
 export function FinalResults({ test }: { test: FinalTest }) {
+  const [showsSeasons, setShowsSeasons] = useState(false);
   const source = `${formatCount(test.games)} games, ${formatSeasons(test.seasons)}. Statistics: NBA.com.`;
   return (
-    <section className="model-section side-by-side final-results">
+    <section className="model-section side-by-side">
       <div>
-        <h2>Final test</h2>
+        <h2>Can it pick winners?</h2>
         <p className="section-intro">
-          These seasons were kept back until the model was finished, then used once. The main question was set
-          beforehand: does our model beat Elo? <strong>{againstEloInWords(test.models)}</strong>{" "}
-          {othersInWords(test.models)} {lowestInWords(test.models)}
+          This is the final test. These three seasons were kept back until the model was finished, then used once, so
+          it could not have learned the answers.
         </p>
         <p className="section-intro">
-          That is about predicting games. What a trade changes was tested too
-          {test.trade_check.slope < 0 && (
-            <>
-              , and <strong>there the model failed</strong>
-            </>
-          )}
-          . The next section has the details.
+          The main question was set beforehand: does our model beat Elo, which only looks at past results?{" "}
+          <strong>{againstEloInWords(test.models)}</strong>
+        </p>
+        <p className="section-intro">
+          {othersInWords(test.models)} {lowestInWords(test.models)}
         </p>
       </div>
       <div className="final-tables">
@@ -101,20 +78,30 @@ export function FinalResults({ test }: { test: FinalTest }) {
             lastCell={(model) => <Gap model={model} />}
           />
           <p className="source">
-            The gap is in log loss, with its 90% range below it. Above zero is worse than our model. {source}
+            Log loss scores the chances each model gave, and lower is better. The list runs from best to worst. The gap
+            is in log loss, with its 90% range below it, and above zero is worse than our model. {source}
           </p>
         </div>
-        <div className="table-scroll score-table">
-          <SeasonScores test={test} />
-          <p className="source">
-            <a href="https://github.com/mtaneja29/frontoffice/blob/main/docs/FINAL_TEST.md">
-              The rules for reading this test
-            </a>{" "}
-            were written before it was run. Log loss, with the share of winners picked below it. {source}
-          </p>
-        </div>
+        <button
+          type="button"
+          className="plain-button"
+          aria-expanded={showsSeasons}
+          onClick={() => setShowsSeasons(!showsSeasons)}
+        >
+          {showsSeasons ? "Hide each season" : "Show each season"}
+        </button>
+        {showsSeasons && (
+          <div className="table-scroll score-table">
+            <SeasonScores test={test} />
+          </div>
+        )}
+        <p className="source">
+          <a href="https://github.com/mtaneja29/frontoffice/blob/main/docs/FINAL_TEST.md">
+            The rules for reading this test
+          </a>{" "}
+          were written before it was run.
+        </p>
       </div>
-      <HowToRead />
     </section>
   );
 }
