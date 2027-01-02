@@ -11,11 +11,14 @@ from model.player_value import STATS
 from model.rosters import roster_on
 from model.team_strength import lineup_minutes, player_pool, team_rates
 from pipelines.clean import CLEAN_DIR
+from pipelines.download import CURRENT_SEASON
 from pipelines.league import load_league
 
 FEATURES_FILE = CLEAN_DIR / "features.csv"
 # The test seasons have a file of their own, so no development step can read them by accident.
 TEST_FEATURES_FILE = CLEAN_DIR / "test_features.csv"
+# The season being played is never used to fit or test the model, only to rate its teams.
+CURRENT_FEATURES_FILE = CLEAN_DIR / "current_features.csv"
 TRAIN_SEASONS = [2017, 2018, 2019, 2020, 2021]
 VALIDATION_SEASON = 2022
 CALIBRATION_SEASON = 2023
@@ -27,7 +30,7 @@ BUBBLE_START = pd.Timestamp("2020-07-30")
 
 
 def game_features(league: League, season: int) -> pd.DataFrame:
-    """Return one row per regular-season game, using only what was known that morning.
+    """Return one row per game played in a regular season, using only what was known that morning.
 
     Each stat column is the home lineup's projected events per game minus the away lineup's.
     """
@@ -37,7 +40,8 @@ def game_features(league: League, season: int) -> pd.DataFrame:
     games = games.assign(day=day, margin=games["home_points"] - games["away_points"])
     # The 2020 bubble was played at one neutral site, so home advantage did not apply.
     in_bubble = (games["season"] == 2020) & (games["game_date"] >= BUBBLE_START)
-    games = games[(games["day"] >= FIRST_DAY) & ~in_bubble]
+    is_played = games["home_points"].notna()
+    games = games[(games["day"] >= FIRST_DAY) & ~in_bubble & is_played]
 
     gaps = []
     for game_date, on_date in games.groupby("game_date"):
@@ -69,10 +73,23 @@ def read_test_features() -> pd.DataFrame:
     return _read(TEST_FEATURES_FILE)
 
 
+def read_current_features() -> pd.DataFrame:
+    """Read the saved table for the season being played."""
+    return _read(CURRENT_FEATURES_FILE)
+
+
 def read_season_features(season: int) -> pd.DataFrame:
     """Return one season's rows, from whichever file holds that season."""
-    games = read_test_features() if season in TEST_SEASONS else read_features()
+    if season == CURRENT_SEASON:
+        games = read_current_features()
+    else:
+        games = read_test_features() if season in TEST_SEASONS else read_features()
     return games[games["season"] == season]
+
+
+def save_current_features() -> None:
+    """Build and save the table for the season being played."""
+    season_features(CURRENT_SEASON).to_csv(CURRENT_FEATURES_FILE, index=False)
 
 
 def _read(path: Path) -> pd.DataFrame:

@@ -335,7 +335,8 @@
   height: 2.25rem;
 }
 
-.roster-picture tbody th {
+/* A long name may take two lines, but never splits its position or "Out". */
+.roster-picture tbody th span {
   white-space: nowrap;
 }
 

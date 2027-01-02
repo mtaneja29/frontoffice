@@ -9,8 +9,6 @@ import { TeamPanel } from "./TeamPanel";
 import { TeamSpreads } from "./TeamSpreads";
 import { Warning } from "./Warning";
 
-/** The saved example is a real trade from that day, so it has an audit too. */
-const EXAMPLE_AUDIT = "#/trade/2025042";
 const TEAM_MINUTES = 240;
 /** Rounded minutes seldom add up to exactly 240, and a gap this small changes nothing. */
 const SHOWN_OPEN_MINUTES = 5;
@@ -125,8 +123,8 @@ export function TradeResult({ league, shown, isOutdated, headingRef }: Props) {
             <p className="source">Rosters as of {formatDate(result.trade_date)}. Statistics: NBA.com.</p>
             {isExample && (
               <p>
-                These teams really made this trade later that day. The <a href={EXAMPLE_AUDIT}>deadline audit</a> of it
-                adds how the season ended.
+                This trade is made up. To see real ones and how those seasons ended, go to the{" "}
+                <a href="#/audits">deadline audit</a>.
               </p>
             )}
             {isOutdated && (
@@ -158,7 +156,7 @@ export function TradeResult({ league, shown, isOutdated, headingRef }: Props) {
         <h2>What to keep in mind</h2>
         <ul>
           <li>
-            Rosters are those on the morning of {formatDate(result.trade_date)}, before that day's trades. Draft picks,
+            Rosters are those on the morning of {formatDate(result.trade_date)}, without any later moves. Draft picks,
             contracts and roster size limits are ignored.
           </li>
           <SimulationNotes simulatedSeasons={result.simulated_seasons} />

@@ -60,9 +60,8 @@ function PlayerNotes() {
     <div className="source">
       <h2>About the players</h2>
       <p>
-        Players who had not appeared this season by that morning are not listed, such as Jayson Tatum and Tyrese
-        Haliburton. Players traded later that day are still with their old teams. Draft picks, contracts and roster size
-        limits are ignored.
+        Players who had not appeared this season by that morning are not listed, not even injured stars. Players who
+        have moved since are still with their old teams. Draft picks, contracts and roster size limits are ignored.
       </p>
       <p>
         Rating is points per 48 minutes above an average minute in the league. Min is expected minutes a game, allowing
@@ -112,9 +111,7 @@ function LabPage({ league, example }: { league: League; example: SavedExample | 
         <div className="stage-top">
           <div>
             <h1>Trade lab</h1>
-            <p className="trade-date">
-              Rosters on the morning of {formatDate(league.as_of_date)}, before that day's trades
-            </p>
+            <p className="trade-date">Rosters on the morning of {formatDate(league.as_of_date)}</p>
           </div>
           <div className="lab-intro">
             <p>
@@ -122,7 +119,7 @@ function LabPage({ league, example }: { league: League; example: SavedExample | 
               the model makes of the rest of the {formatSeason(league.season)} season.{" "}
               <strong>Use it to explore the model, not to predict a trade:</strong> estimates like these <a href="#/model">failed our final test</a>.
             </p>
-            {example && <p className="source">A real trade from that day is filled in to start with.</p>}
+            {example && <p className="source">A made-up trade is filled in to start with.</p>}
           </div>
         </div>
       </div>

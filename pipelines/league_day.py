@@ -1,11 +1,13 @@
-"""Save the league as it stood on the morning of the 2026 trade deadline, for the site.
+"""Save the league as it stood on one morning of the current season, for the site.
 
 The Players page and the Trade lab read league.json, the simulator reads league_day.json,
 and lab_example.json is one finished simulation to show before a visitor simulates one.
 """
 
+import argparse
 import json
 from dataclasses import dataclass
+from itertools import combinations
 from pathlib import Path
 
 import pandas as pd
@@ -19,6 +21,7 @@ from model.trade_search import (
     MINUTES_ALLOWANCE,
     PRICE_ALLOWANCE,
     PRICE_MATCH_PERCENT,
+    Trade,
     TradeMarket,
 )
 from model.what_if import LeagueDay, ProposedTrade, TradeSimulator, league_day_from
@@ -41,9 +44,10 @@ EXAMPLE_FILE = Path("frontend/public/data/lab_example.json")
 # Rates over fewer minutes than this say little, so those players are not ranked.
 MINIMUM_MINUTES = 500
 # Chicago sent Ayo Dosunmu and Julian Phillips to Minnesota for Rob Dillingham and Leonard
-# Miller on this very day. It is one of the audited trades, so the simulator must repeat the audit.
-EXAMPLE_DEAL_ID = "2025042"
-EXAMPLE_TRADE = ProposedTrade("CHI", (1630245, 1641763), "MIN", (1642265, 1631159))
+# Miller on the day of the 2026 deadline. The simulator must repeat the audit of that trade.
+AUDITED_DEAL_ID = "2025042"
+AUDITED_TRADE = ProposedTrade("CHI", (1630245, 1641763), "MIN", (1642265, 1631159))
+GAMES_IN_A_SEASON = 82
 
 
 @dataclass(frozen=True)
@@ -172,7 +176,7 @@ def describe_teams(snapshot: Snapshot, team_ids: list[int], model: MarginModel) 
     return teams.assign(adjustment=adjustments.reindex(team_ids, fill_value=0.0))
 
 
-def prepare_morning(league: League, date: str) -> LeagueMorning:
+def prepare_morning(league: League, date: str | pd.Timestamp) -> LeagueMorning:
     """Collect everything the files need, using only what was known before the date."""
     report = json.loads(REPORT_FILE.read_text(encoding="utf-8"))
     model = MarginModel(**report["margin_model"])
@@ -288,9 +292,54 @@ def simulator_day(morning: LeagueMorning) -> dict:
     }
 
 
-def simulate_example(day: LeagueDay) -> dict:
+def latest_morning(league: League) -> pd.Timestamp:
+    """Return the morning after the last day with results."""
+    played = league.games[league.games["home_points"].notna()]
+    return played["game_date"].max() + pd.Timedelta(days=1)
+
+
+def check_season_is_complete(snapshot: Snapshot, records: pd.DataFrame) -> None:
+    """Stop unless the games played and the games left add up to a full season for every team.
+
+    They do not when a result is missing, a game waits for a new date, or the source has not
+    yet listed the last two games of each team, which depend on the NBA Cup.
+    """
+    fixtures = snapshot.fixtures
+    if fixtures.empty:
+        raise SystemExit(f"No games are left to simulate after {snapshot.as_of_date:%Y-%m-%d}.")
+    left = pd.concat([fixtures["home_team_id"], fixtures["away_team_id"]]).value_counts()
+    games = records["wins"] + records["losses"] + left.reindex(records.index, fill_value=0)
+    wrong = games[games != GAMES_IN_A_SEASON]
+    if len(wrong):
+        raise SystemExit(
+            f"These teams do not have {GAMES_IN_A_SEASON} games: {wrong.to_dict()}. "
+            "No file was written. Try an earlier --date, or wait for the source to catch up."
+        )
+
+
+def choose_example(morning: LeagueMorning) -> ProposedTrade:
+    """Find the one-for-one swap of two stars: the one whose lower-rated player is rated highest.
+
+    A rule picks the trade, so that an update never offers a player who has changed teams.
+    """
+    players = best_first(morning.players[morning.players["played_lately"]])
+    swaps = [
+        (first, second)
+        for first, second in combinations(players.itertuples(), 2)
+        if first.team_id != second.team_id
+        and morning.market.is_allowed(Trade(second.team_id, (first.Index,), (second.Index,)))
+    ]
+    if not swaps:
+        raise SystemExit("The trade rules allow no swap of two players. No file was written.")
+    first, second = max(swaps, key=lambda swap: (swap[1].rating, swap[0].rating))
+    teams = morning.teams["abbreviation"]
+    return ProposedTrade(
+        teams[first.team_id], (int(first.Index),), teams[second.team_id], (int(second.Index),)
+    )
+
+
+def simulate_example(day: LeagueDay, trade: ProposedTrade) -> dict:
     """Simulate the example trade as the Trade lab would, and keep the request with the answer."""
-    trade = EXAMPLE_TRADE
     return {
         "request": {
             "sides": [
@@ -345,19 +394,37 @@ def write_compact_json(path: Path, content: dict) -> None:
     path.write_text(text + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Build the three files, check the example against the audit, then write them."""
-    morning = prepare_morning(load_league(), DEADLINES[2026])
+def check_simulator(league: League) -> None:
+    """Simulate an audited trade from its own morning, and stop unless the audit is repeated."""
+    day = league_day_from(simulator_day(prepare_morning(league, DEADLINES[2026])))
+    audit = json.loads((AUDITS_DIR / f"{AUDITED_DEAL_ID}.json").read_text(encoding="utf-8"))
+    check_against_audit(TradeSimulator(day).simulate(AUDITED_TRADE), audit)
+
+
+def save_league(league: League, date: str | None = None) -> None:
+    """Build the three files and run every check, then write them.
+
+    Without a date, the files describe the morning after the last day with results.
+    """
+    check_simulator(league)
+    morning = prepare_morning(league, date or latest_morning(league))
+    check_season_is_complete(morning.snapshot, morning.teams)
     page, day = league_page(morning), simulator_day(morning)
-    example = simulate_example(league_day_from(day))
-    audit = json.loads((AUDITS_DIR / f"{EXAMPLE_DEAL_ID}.json").read_text(encoding="utf-8"))
-    check_against_audit(example["result"], audit)
+    example = simulate_example(league_day_from(day), choose_example(morning))
 
     write_compact_json(LEAGUE_FILE, page)
     write_compact_json(LEAGUE_DAY_FILE, day)
     write_json(EXAMPLE_FILE, example)
     for path in (LEAGUE_FILE, LEAGUE_DAY_FILE, EXAMPLE_FILE):
         print(f"{path.as_posix()}: {path.stat().st_size / 1024:.0f} kB")
+    print(f"The league on the morning of {page['as_of_date']}, with {len(page['players'])} players")
+
+
+def main() -> None:
+    """Save the files from the clean tables that are already there."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", help="a morning such as 2027-01-01, instead of the latest one")
+    save_league(load_league(), parser.parse_args().date)
 
 
 if __name__ == "__main__":

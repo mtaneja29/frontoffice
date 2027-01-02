@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from pipelines.clean import check_scores, clean_positions, clean_transactions
+from pipelines.clean import check_scores, clean_games, clean_positions, clean_transactions
 
 NETS, ROCKETS, PACERS = 11, 22, 33
 
@@ -63,6 +63,25 @@ def test_position_falls_back_to_the_transaction_text():
     )
     positions = clean_positions(rosters, movements).set_index(["player_id", "season"])["position"]
     assert positions.to_dict() == {(1, 2020): "G", (1, 2021): "G-F", (2, 2021): "C"}
+
+
+def test_a_game_still_to_come_is_kept_without_a_score():
+    schedule = pd.DataFrame(
+        {
+            "game_id": ["2", "1", "0"],
+            "season": 2027,
+            "season_type": ["regular-season", "regular-season", "preseason"],
+            "game_date": ["2027-01-02", "2026-12-31", "2026-10-03"],
+            "home_team_id": NETS,
+            "away_team_id": ROCKETS,
+            "home_pts": [None, 101.0, 90.0],
+            "away_pts": [None, 99.0, 80.0],
+        }
+    )
+    games = clean_games(schedule).set_index("game_id")
+    assert list(games.index) == ["1", "2"]
+    assert games.loc["1", ["home_points", "away_points"]].tolist() == [101, 99]
+    assert games.loc["2", ["home_points", "away_points"]].isna().all()
 
 
 def test_score_check_catches_a_missing_player():

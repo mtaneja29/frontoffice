@@ -1,4 +1,4 @@
-import type { Audit, AuditList, League, ModelReport } from "../api/types";
+import type { Audit, AuditList, League, ModelReport, SavedExample } from "../api/types";
 import { useJson } from "../api/useJson";
 import { REPO_URL, SiteFooter } from "../components/SiteFooter";
 import { ThemeButton } from "../components/ThemeButton";
@@ -11,7 +11,7 @@ import { WhatYouCanDo } from "./landing/WhatYouCanDo";
 import "./landing.css";
 
 /** James Harden to Cleveland. */
-const EXAMPLE_FILE = "audits/2025026.json";
+const AUDIT_FILE = "audits/2025026.json";
 
 function Closing() {
   return (
@@ -42,9 +42,10 @@ function Closing() {
 /** The front door: explains the project before anyone meets the trades. It has no tabs, only a way in. */
 export function Landing() {
   usePageTitle("NBA deadline trades, simulated");
-  const audit = useJson<Audit>(EXAMPLE_FILE);
+  const audit = useJson<Audit>(AUDIT_FILE);
   const list = useJson<AuditList>("audits.json");
   const league = useJson<League>("league.json");
+  const example = useJson<SavedExample>("lab_example.json");
   const report = useJson<ModelReport>("model_report.json");
   return (
     <div className="landing">
@@ -59,7 +60,7 @@ export function Landing() {
         <Opening audit={audit} />
         <ThreeVersions audit={audit} />
         <HowItWorks />
-        <WhatYouCanDo list={list} league={league} />
+        <WhatYouCanDo list={list} league={league} example={example} />
         <HowFarToTrustIt report={report} />
         <Closing />
       </main>

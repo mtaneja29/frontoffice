@@ -96,3 +96,13 @@ def test_season_of_follows_the_real_calendar(date, season):
 @pytest.mark.parametrize("time", ["2023-01-10", "2023-01-10 23:59"])
 def test_time_of_day_does_not_let_same_day_games_in(league, time):
     assert as_of(league, time).results["game_id"].tolist() == ["g1"]
+
+
+def test_games_still_to_come_are_not_learned_from(league):
+    to_come = league.games[league.games["game_id"] == "g3"].assign(
+        game_id="later", game_date=pd.Timestamp("2023-01-25"), home_points=None, away_points=None
+    )
+    before = game_features(league, 2023)
+    games = pd.concat([league.games, to_come], ignore_index=True)
+    after = game_features(replace(league, games=games), 2023)
+    assert after["game_id"].tolist() == before["game_id"].tolist() == ["g3"]
