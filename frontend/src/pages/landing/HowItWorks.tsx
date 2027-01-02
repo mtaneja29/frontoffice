@@ -7,7 +7,8 @@ export function HowItWorks() {
           <h3>Rate every player</h3>
           <p>
             A player’s box scores (points, rebounds, turnovers and so on) become one rating, in points per 48 minutes.
-            Zero is an average minute in the league. Only games before the trade count.
+            The league average is 0. A player at +3 has box scores worth 3 points more than average over a full game.
+            Only games before the trade count.
           </p>
         </li>
         <li>
