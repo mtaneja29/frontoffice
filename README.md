@@ -32,15 +32,15 @@ that the audit was built on.
 
 ## Build your own trade
 
-The Trade lab puts you on the morning of the 5 February 2026 deadline. Pick up to five players from each of two teams
-and the site simulates the rest of the season with and without your trade. The published site needs no server for this.
+The Trade lab uses the rosters of one recent morning, and the page says which. Pick up to five players from each of two
+teams and the site simulates the rest of the season with and without your trade. The published site needs no server for this.
 The first simulation downloads Python and NumPy into your browser with [Pyodide](https://pyodide.org), about 9 MB, and
 runs the same simulation code as the audits on your own device.
 
-One of the audited trades was made that very day. A [test](tests/test_league_day.py) checks that the simulator repeats
-its published numbers exactly, and [another](frontend/tests/python.test.js) checks that Pyodide gives the same numbers.
+A [test](tests/test_league_day.py) checks that the simulator repeats the published numbers of an audited trade exactly,
+and [another](frontend/tests/python.test.js) checks that Pyodide gives the same numbers as ordinary Python.
 
-The Players page holds the ratings behind all of this, for the 495 players who were on a team and had appeared by that
+The Players page holds the ratings behind all of this, for every player who was on a team and had appeared by that
 morning, with a radar to compare two of them, or one with the league average.
 
 ## How alternatives are found
@@ -113,13 +113,23 @@ npm test       # downloads NumPy for Pyodide the first time
 npm run dev
 ```
 
+To move the Players page and the Trade lab to newer rosters, once the results below have been rebuilt:
+
+```
+uv run python -m pipelines.update
+```
+
+It downloads the newest files, rebuilds the ratings and saves the morning after the last results. It stops without
+changing the site if the scores do not add up, a team does not have 82 games or the simulator no longer repeats the
+audit. It also lists every player whose team differs from the source's own rosters, to look up by hand.
+
 <details>
 <summary>Rebuild every result from the raw data (about 10 minutes)</summary>
 
 Run these in the main folder, in this order:
 
 ```
-uv run python -m pipelines.download      # about 68 MB into data/raw
+uv run python -m pipelines.download      # about 70 MB into data/raw
 uv run python -m pipelines.clean         # tidy tables into data/clean
 uv run python -m pipelines.roster_check  # test the rosters on every deadline
 uv run python -m pipelines.roster_check --deal 2022093
@@ -132,10 +142,10 @@ uv run python -m pipelines.features --test
 uv run python -m pipelines.final_test --final  # recompute the final test and compare it with the saved result
 uv run python -m pipelines.audit         # audit all ten trades for the site, about 5 minutes
 uv run python -m pipelines.report_page   # collect the results for the model report page
-uv run python -m pipelines.league_day    # save the league for the Players page and the Trade lab
+uv run python -m pipelines.update        # newest rosters for the Players page and the Trade lab
 ```
 
-`git status` should show no changes afterwards. On another processor the last digit of a saved number can change. If
+`git status` should show no changes before the last step. On another processor the last digit of a saved number can change. If
 the final test then asks you to commit files, run `git checkout data/results` first.
 
 </details>

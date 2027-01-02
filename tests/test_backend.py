@@ -14,9 +14,11 @@ from fastapi.testclient import TestClient
 from backend import main
 
 EXAMPLE_FILE = Path("frontend/public/data/lab_example.json")
+# The site's own league changes with every update, so most tests use one that never does.
+DEADLINE_DAY_FILE = Path("tests/data/deadline_day_2026.json")
 SITE = "https://mtaneja29.github.io"
 
-# The trade the site shows as its example: two Bulls for two Timberwolves.
+# Two Bulls for two Timberwolves, a trade made on the day of the 2026 deadline.
 DOSUNMU, PHILLIPS = 1630245, 1641763
 DILLINGHAM, MILLER = 1642265, 1631159
 
@@ -59,8 +61,9 @@ class FakeSimulator:
 
 @pytest.fixture
 def simulator(monkeypatch) -> FakeSimulator:
-    """Replace the simulator, but keep the real league and the real checks."""
+    """Replace the simulator, but keep a real league and the real checks."""
     fake = FakeSimulator()
+    monkeypatch.setattr(main, "LEAGUE_DAY_FILE", DEADLINE_DAY_FILE)
     monkeypatch.setattr(main, "TradeSimulator", lambda day: fake)
     return fake
 

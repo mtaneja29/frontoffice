@@ -86,8 +86,7 @@ function PlayersContent({ league, playerId, comparedId }: Props & { league: Leag
       <div className="stage stage-with-chart players-stage">
         <h1>Players</h1>
         <p className="trade-date">
-          {formatSeason(league.season)} season, on the morning of {formatDate(league.as_of_date)}, before that day's
-          trades
+          {formatSeason(league.season)} season, on the morning of {formatDate(league.as_of_date)}
         </p>
         {notice && <p className="player-notice">{notice}</p>}
         <PlayerSlots league={league} player={player} compared={compared} />

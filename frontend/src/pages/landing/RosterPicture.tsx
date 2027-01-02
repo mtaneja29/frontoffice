@@ -1,13 +1,11 @@
-import type { League, LeaguePlayer } from "../../api/types";
-import { formatDate, formatSigned } from "../../format";
+import type { League, LeaguePlayer, TradeSide } from "../../api/types";
+import { formatDate, formatList, formatSigned } from "../../format";
+import { teamOf } from "../../labTrade";
 import { PictureLink } from "./PictureLink";
 
-const TEAM = "CHI";
-const AYO_DOSUNMU = 1630245;
 const PLAYERS_SHOWN = 8;
 
-function RosterRow({ player }: { player: LeaguePlayer }) {
-  const isLeaving = player.id === AYO_DOSUNMU;
+function RosterRow({ player, isLeaving }: { player: LeaguePlayer; isLeaving: boolean }) {
   return (
     <tr className={isLeaving ? "moved" : undefined}>
       <th scope="row">
@@ -22,17 +20,17 @@ function RosterRow({ player }: { player: LeaguePlayer }) {
   );
 }
 
-/** One roster from the Trade lab. It has no tick boxes, because they would look as if they worked here. */
-export function RosterPicture({ league }: { league: League }) {
-  const teamName = league.teams.find((one) => one.abbreviation === TEAM)?.name ?? TEAM;
+/** One side of the Trade lab's saved example. It has no tick boxes, because they would look as if they worked here. */
+export function RosterPicture({ league, sending }: { league: League; sending: TradeSide }) {
+  const teamName = teamOf(league, sending).name;
   const roster = league.players
-    .filter((player) => player.team === TEAM)
+    .filter((player) => player.team === sending.team)
     .sort((a, b) => b.expected_minutes - a.expected_minutes);
   const shown = roster.slice(0, PLAYERS_SHOWN);
-  const leaving = shown.find((player) => player.id === AYO_DOSUNMU);
+  const leaving = shown.filter((player) => sending.sends.includes(player.id)).map((player) => player.name);
   const description =
     `${teamName} players with their ratings, minutes and made-up prices: ` +
-    `${shown.map((player) => player.name).join(", ")}.${leaving ? ` ${leaving.name} is leaving.` : ""}`;
+    `${shown.map((player) => player.name).join(", ")}.${leaving.length > 0 ? ` Leaving: ${formatList(leaving)}.` : ""}`;
   return (
     <>
       <div className="picture-frame roster-picture" role="img" aria-label={description}>
@@ -57,7 +55,7 @@ export function RosterPicture({ league }: { league: League }) {
           </thead>
           <tbody>
             {shown.map((player) => (
-              <RosterRow key={player.id} player={player} />
+              <RosterRow key={player.id} player={player} isLeaving={sending.sends.includes(player.id)} />
             ))}
           </tbody>
         </table>

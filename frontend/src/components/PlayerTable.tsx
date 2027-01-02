@@ -188,8 +188,7 @@ export function PlayerTable({ league, shownId, comparedId }: Props) {
         <div className="no-players">
           <p>
             Only players who were on a team and had appeared this season by {formatDate(league.as_of_date)} are listed.
-            Anyone released, or out injured until then, is missing, such as Jayson Tatum. Otherwise, check the spelling
-            or clear the filters.
+            Anyone released, or out injured until then, is missing. Otherwise, check the spelling or clear the filters.
           </p>
           <button type="button" className="plain-button" onClick={clearFilters}>
             Clear search and filters
@@ -237,8 +236,8 @@ export function PlayerTable({ league, shownId, comparedId }: Props) {
         </button>
       )}
       <p className="source player-source">
-        Teams are as of the morning of {formatDate(league.as_of_date)}, before that day's trades. Players without a
-        team, or who had not appeared yet this season, are left out. Statistics: NBA.com.
+        Teams are as of the morning of {formatDate(league.as_of_date)}. Players without a team, or who had not
+        appeared yet this season, are left out. Statistics: NBA.com.
       </p>
     </section>
   );

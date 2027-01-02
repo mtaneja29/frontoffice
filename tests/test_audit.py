@@ -436,5 +436,8 @@ def test_a_player_out_for_30_days_is_not_offered(league):
 def test_each_season_is_read_from_its_own_file(monkeypatch):
     monkeypatch.setattr(features, "read_features", lambda: pd.DataFrame({"season": [2022, 2023]}))
     monkeypatch.setattr(features, "read_test_features", lambda: pd.DataFrame({"season": [2024]}))
+    current = pd.DataFrame({"season": [features.CURRENT_SEASON]})
+    monkeypatch.setattr(features, "read_current_features", lambda: current)
+    assert features.read_season_features(features.CURRENT_SEASON).equals(current)
     assert features.read_season_features(2023)["season"].tolist() == [2023]
     assert features.read_season_features(2024)["season"].tolist() == [2024]

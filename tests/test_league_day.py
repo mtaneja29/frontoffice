@@ -1,4 +1,4 @@
-"""Tests for the published snapshot of the league on the morning of the 2026 trade deadline.
+"""Tests for the published snapshot of the league on one morning.
 
 The committed files are read here too, so none of these tests needs the NBA files.
 """
@@ -6,30 +6,38 @@ The committed files are read here too, so none of these tests needs the NBA file
 import json
 from copy import deepcopy
 from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
 from model.as_of import as_of
 from model.player_value import STATS
-from model.what_if import TradeSimulator, league_day_from
+from model.what_if import ProposedTrade, TradeSimulator, league_day_from
 from pipelines.audit import AUDITS_DIR
 from pipelines.league_day import (
-    EXAMPLE_DEAL_ID,
+    AUDITED_DEAL_ID,
+    AUDITED_TRADE,
     EXAMPLE_FILE,
-    EXAMPLE_TRADE,
     LEAGUE_DAY_FILE,
     LEAGUE_FILE,
     average_percentiles,
     best_first,
     check_against_audit,
+    check_season_is_complete,
+    choose_example,
     game_records,
+    latest_morning,
     percentile_ranks,
     radar_metrics,
     radar_percentiles,
     rating_ranges,
 )
 from tests.conftest import BULLS, HAWKS
+
+# The league as it stood when the audited trade was made. Updates never change it.
+DEADLINE_DAY_FILE = Path("tests/data/deadline_day_2026.json")
 
 
 def rates_table(rows: dict[int, dict[str, float]]) -> pd.DataFrame:
@@ -131,6 +139,69 @@ def test_equal_ratings_are_listed_by_id():
     assert list(best_first(players).index) == [20, 10, 30]
 
 
+def test_latest_morning_follows_the_last_result(league):
+    games = league.games.copy()
+    assert latest_morning(league) == pd.Timestamp("2023-11-02")
+    # Without a score, the game on 1 November 2023 is still to come.
+    points = ["home_points", "away_points"]
+    games[points] = games[points].where(games["game_id"] != "g5")
+    assert latest_morning(replace(league, games=games)) == pd.Timestamp("2023-04-21")
+
+
+def season_part(wins: int, losses: int, games_left: int) -> tuple[SimpleNamespace, pd.DataFrame]:
+    """Describe two teams that only ever play each other, with the same record."""
+    fixtures = pd.DataFrame({"home_team_id": [HAWKS] * games_left, "away_team_id": BULLS})
+    records = pd.DataFrame({"wins": wins, "losses": losses}, index=[HAWKS, BULLS])
+    return SimpleNamespace(as_of_date=pd.Timestamp("2023-01-20"), fixtures=fixtures), records
+
+
+def test_a_full_season_passes():
+    check_season_is_complete(*season_part(wins=20, losses=20, games_left=42))
+
+
+@pytest.mark.parametrize("games_left", [41, 43])
+def test_a_missing_or_extra_game_stops_the_update(games_left):
+    with pytest.raises(SystemExit, match="do not have 82 games"):
+        check_season_is_complete(*season_part(wins=20, losses=20, games_left=games_left))
+
+
+def test_a_finished_season_cannot_be_simulated():
+    with pytest.raises(SystemExit, match="No games are left"):
+        check_season_is_complete(*season_part(wins=41, losses=41, games_left=0))
+
+
+def market_morning(forbidden: set[frozenset[int]]) -> SimpleNamespace:
+    """Five players on two teams, with a market that refuses the given pairs."""
+    players = pd.DataFrame(
+        {
+            "team_id": [HAWKS, HAWKS, BULLS, BULLS, BULLS],
+            "rating": [9.0, 4.0, 8.0, 5.0, 3.0],
+            "played_lately": [True, True, False, True, True],
+        },
+        index=[1, 2, 3, 4, 5],
+    )
+    teams = pd.DataFrame({"abbreviation": {HAWKS: "ATL", BULLS: "CHI"}})
+    market = SimpleNamespace(
+        is_allowed=lambda trade: frozenset(trade.sends + trade.gets) not in forbidden
+    )
+    return SimpleNamespace(players=players, teams=teams, market=market)
+
+
+def test_example_swaps_the_best_pair_who_are_playing():
+    # Player 3 is rated higher than player 4 but has not played lately.
+    trade = choose_example(market_morning(forbidden=set()))
+    assert (trade.first_team, trade.first_sends) == ("ATL", (1,))
+    assert (trade.second_team, trade.second_sends) == ("CHI", (4,))
+
+
+def test_example_keeps_to_the_trade_rules():
+    # Without 1 for 4, the pairs left are 4 for 2, 1 for 5 and 2 for 5. The lower ratings are
+    # 4, 3 and 3, so the first one wins.
+    trade = choose_example(market_morning(forbidden={frozenset({1, 4})}))
+    assert (trade.first_team, trade.first_sends) == ("CHI", (4,))
+    assert (trade.second_team, trade.second_sends) == ("ATL", (2,))
+
+
 def read_json(path) -> dict:
     """Read a committed file, and fail on NaN, which browsers cannot read."""
 
@@ -152,13 +223,14 @@ def day() -> dict:
 
 @pytest.fixture(scope="module")
 def audit() -> dict:
-    return read_json(AUDITS_DIR / f"{EXAMPLE_DEAL_ID}.json")
+    return read_json(AUDITS_DIR / f"{AUDITED_DEAL_ID}.json")
 
 
 @pytest.fixture(scope="module")
-def answer(day) -> dict:
-    """Simulate the example trade from the committed file, as the server does."""
-    return TradeSimulator(league_day_from(day)).simulate(EXAMPLE_TRADE)
+def answer() -> dict:
+    """Simulate the audited trade from the league on its own morning."""
+    day = read_json(DEADLINE_DAY_FILE)
+    return TradeSimulator(league_day_from(day)).simulate(AUDITED_TRADE)
 
 
 def test_simulator_repeats_the_published_audit(answer, audit):
@@ -182,16 +254,13 @@ def test_simulator_repeats_the_published_audit(answer, audit):
             assert row["minutes"]["your_trade"] == same["minutes"]["actual"]
 
 
-def test_saved_example_is_what_the_simulator_answers(answer):
-    assert read_json(EXAMPLE_FILE) == {
-        "request": {
-            "sides": [
-                {"team": "CHI", "sends": [1630245, 1641763]},
-                {"team": "MIN", "sends": [1642265, 1631159]},
-            ]
-        },
-        "result": answer,
-    }
+def test_saved_example_is_what_the_simulator_answers(day):
+    example = read_json(EXAMPLE_FILE)
+    first, second = example["request"]["sides"]
+    trade = ProposedTrade(
+        first["team"], tuple(first["sends"]), second["team"], tuple(second["sends"])
+    )
+    assert TradeSimulator(league_day_from(day)).simulate(trade) == example["result"]
 
 
 def test_pipeline_accepts_the_audit_and_stops_when_one_number_differs(answer, audit):
@@ -237,7 +306,7 @@ def test_league_day_holds_only_what_the_simulator_needs(day):
 
 
 def test_both_files_describe_the_same_league(page, day):
-    assert page["as_of_date"] == day["as_of_date"] == "2026-02-05"
+    assert page["as_of_date"] == day["as_of_date"]
     assert len(page["teams"]) == 30
     assert [(team["abbreviation"], team["name"], team["wins"]) for team in page["teams"]] == [
         (team["abbreviation"], team["name"], team["wins"]) for team in day["teams"]
@@ -289,7 +358,9 @@ def test_players_page_values_make_sense(page):
     order = [(-player["rating"], player["id"]) for player in players]
     assert order == sorted(order)
     ranked = [player["percentiles"] for player in players if player["percentiles"]]
-    assert len(ranked) == page["percentile_group"]["players"]
+    # A regular who was released that week still counts in the group, but is not listed.
+    assert 0.95 * page["percentile_group"]["players"] <= len(ranked)
+    assert len(ranked) <= page["percentile_group"]["players"]
     for percentiles in ranked:
         assert set(percentiles) == {
             "points",

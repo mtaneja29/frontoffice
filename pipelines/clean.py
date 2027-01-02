@@ -31,12 +31,12 @@ def read_seasons(release: str) -> pd.DataFrame:
 
 
 def clean_games(schedules: pd.DataFrame) -> pd.DataFrame:
-    """Keep games that count, with one row per game and the final score."""
+    """Keep games that count, with one row per game. Games still to come have no score."""
     games = schedules[schedules["season_type"].isin(GAME_TYPES)]
     games = games.rename(columns={"home_pts": "home_points", "away_pts": "away_points"})
     columns = ["game_id", "season", "season_type", "game_date"]
     columns += ["home_team_id", "away_team_id", "home_points", "away_points"]
-    scores = {"home_points": int, "away_points": int}
+    scores = {"home_points": "Int64", "away_points": "Int64"}
     return games[columns].astype(scores).sort_values(["game_date", "game_id"])
 
 
@@ -192,8 +192,13 @@ def build_tables() -> dict[str, pd.DataFrame]:
     }
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Build and save every clean table."""
     CLEAN_DIR.mkdir(parents=True, exist_ok=True)
     for name, table in build_tables().items():
         table.to_csv(CLEAN_DIR / f"{name}.csv", index=False)
         print(f"{name}: {len(table):,} rows")
+
+
+if __name__ == "__main__":
+    main()

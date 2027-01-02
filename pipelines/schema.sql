@@ -28,8 +28,9 @@ CREATE TABLE games (
     game_date    date NOT NULL,
     home_team_id integer NOT NULL REFERENCES teams,
     away_team_id integer NOT NULL REFERENCES teams,
-    home_points  integer NOT NULL,
-    away_points  integer NOT NULL,
+    -- Empty until the game is played.
+    home_points  integer,
+    away_points  integer,
     CHECK (home_team_id <> away_team_id),
     CHECK (home_points <> away_points)
 );

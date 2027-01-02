@@ -14,18 +14,22 @@ MANIFEST_FIELDS = ["file", "url", "bytes", "sha256", "downloaded_at"]
 
 RELEASES = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
 TRADES_URL = "https://stats.nba.com/js/data/playermovement/NBA_Player_Movement.json"
-# NBA.com adds every new signing and trade to this file, so it soon differs from the recorded
-# version. The audits use nothing after their own dates, so later rows do not change them.
 TRADES_FILE = "NBA_Player_Movement.json"
 
 # Seasons are named by the year they end in: 2016 means 2015-16.
-SEASONS = range(2016, 2027)
+CURRENT_SEASON = 2027
+SEASONS = range(2016, CURRENT_SEASON + 1)
 SEASON_FILES = {
     "nba_stats_player_game_logs": "player_game_logs_{season}.csv",
     "nba_stats_team_game_logs": "team_game_logs_{season}.csv",
     "nba_stats_schedules": "nba_schedule_{season}.csv.gz",
     "nba_stats_rosters": "rosters_{season}.csv",
     "nba_stats_game_rosters": "game_rosters_{season}.csv",
+}
+# These gain rows after every game, signing or trade, so they soon differ from the recorded
+# version. The audits use nothing after their own dates, so later rows do not change them.
+GROWING_FILES = {TRADES_FILE} | {
+    pattern.format(season=CURRENT_SEASON) for pattern in SEASON_FILES.values()
 }
 
 
@@ -70,27 +74,33 @@ def fetch(url: str, attempts: int = 4) -> bytes:
     raise AssertionError("unreachable")
 
 
-def download_all(accept_changes: bool) -> None:
-    """Fetch missing files. Stop if any but the trades file no longer matches its recorded hash."""
+def download_all(accept_changes: bool = False, refresh: bool = False) -> None:
+    """Fetch missing files, and stop if a finished season no longer matches its recorded hash.
+
+    refresh also fetches the growing files again and records their new versions.
+    """
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     entries = read_manifest()
     for file_name, url in source_urls().items():
         path = RAW_DIR / file_name
-        content = path.read_bytes() if path.exists() else fetch(url)
+        is_growing = file_name in GROWING_FILES
+        is_needed = not path.exists() or (refresh and is_growing)
+        content = fetch(url) if is_needed else path.read_bytes()
         sha256 = hashlib.sha256(content).hexdigest()
         recorded = entries.get(file_name)
         has_changed = recorded is not None and recorded["sha256"] != sha256
-        if has_changed and not accept_changes:
-            if file_name != TRADES_FILE:
+        is_accepted = accept_changes or (refresh and is_growing)
+        if has_changed and not is_accepted:
+            if not is_growing:
                 raise SystemExit(
                     f"{file_name} differs from the version in {MANIFEST}. "
                     "Rerun with --accept-changes to use the new version."
                 )
             print(f"{file_name} has new rows since it was recorded, which is expected.")
-        if not path.exists():
+        if is_needed:
             path.write_bytes(content)
             print(f"downloaded {file_name} ({len(content):,} bytes)")
-        if not recorded or (has_changed and accept_changes):
+        if not recorded or (has_changed and is_accepted):
             entries[file_name] = {
                 "file": file_name,
                 "url": url,
@@ -105,4 +115,4 @@ def download_all(accept_changes: bool) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--accept-changes", action="store_true")
-    download_all(parser.parse_args().accept_changes)
+    download_all(accept_changes=parser.parse_args().accept_changes)

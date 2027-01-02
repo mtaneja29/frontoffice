@@ -2,13 +2,14 @@
 
 Raw files are never committed. `python -m pipelines.download` fetches them, and
 [data/manifest.csv](data/manifest.csv) records each file's address, size, SHA-256 hash and download date.
-The download stops if a file no longer matches its recorded hash. The one exception is the NBA.com trades file, which
-grows with every signing. Later rows do not change the audits, because each uses only what was known on its date.
+The download stops if a file no longer matches its recorded hash. The exceptions are the NBA.com trades file and the
+files of the season being played, which keep growing. `python -m pipelines.update` downloads those again and records
+the new versions. Later rows do not change the audits, because each uses only what was known on its date.
 
 | Source | Files | Version | Terms |
 |---|---|---|---|
-| [SportsDataverse data releases](https://github.com/sportsdataverse/sportsdataverse-data/releases) | Player and team game logs, schedules, season rosters and inactive lists, 2015-16 to 2025-26 | Downloaded 25 December 2026 | Compilation is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The statistics come from NBA.com, so its terms also apply. |
-| [NBA.com](https://www.nba.com) player movement file (address in `pipelines/download.py`) | Trades, signings, waivers and claims since July 2015 | Downloaded 25 December 2026 | NBA.com terms of use, last updated 13 July 2026 |
+| [SportsDataverse data releases](https://github.com/sportsdataverse/sportsdataverse-data/releases) | Player and team game logs, schedules, season rosters and inactive lists, 2015-16 to 2026-27 | Finished seasons downloaded 25 December 2026, 2026-27 on the date in the manifest | Compilation is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The statistics come from NBA.com, so its terms also apply. |
+| [NBA.com](https://www.nba.com) player movement file (address in `pipelines/download.py`) | Trades, signings, waivers and claims since July 2015 | Downloaded on the date in the manifest | NBA.com terms of use, last updated 13 July 2026 |
 
 Statistics: [NBA.com](https://www.nba.com). Data: [SportsDataverse](https://github.com/sportsdataverse/sportsdataverse-data) (sportsdataverse.org), CC BY 4.0, cleaned and modified here.
 
@@ -19,15 +20,15 @@ them: no box scores, game logs, logos or player photos.
 
 ## Published files
 
-`python -m pipelines.league_day` works these out from the sources above, using only games and moves from before
-5 February 2026, the morning of that season's trade deadline. The exceptions are the remaining schedule and the
-listed positions, which the source records at the end of a season. The files are saved once and are not updated.
+`python -m pipelines.update` works these out from the sources above, using only games and moves from before the
+date shown on the site. The exceptions are the remaining schedule and the listed positions, which are as of the
+download. The files are snapshots. They are updated by hand a few times a season, not daily.
 
 | File | Used by | Contents |
 |---|---|---|
 | `frontend/public/data/league.json` | Players page and Trade lab | Teams with their records. For each player: name, position, team, our rating and its range, expected minutes, share of games played, two made-up prices, and his percentiles in eight skills. |
 | `backend/data/league_day.json` | Trade lab simulator, in the browser or on a server | The remaining schedule, team strength adjustments, and for each player his recent minutes, share of games played and estimated value, with 100 refits of that value. |
-| `frontend/public/data/lab_example.json` | Trade lab | One finished simulation, the same trade and numbers as audit 2025042. |
+| `frontend/public/data/lab_example.json` | Trade lab | One finished simulation of a made-up trade: two stars swapped, picked by a rule in `pipelines/league_day.py`. |
 
 Records, names, positions and the schedule are facts from the sources. The only playing statistics given as
 numbers are a player's average minutes over his last ten games, the share of games he played, and the two
@@ -35,7 +36,10 @@ multiplied together (expected minutes). Shooting, rebounding and the rest appear
 blended rates behind a player's rating can be worked back from the refits and the published weights. Those
 rates mix two seasons and are pulled towards replacement level, so they are not his real averages. The
 ratings, values and ranges are this project's own estimates, and the prices are not salaries. The remaining
-schedule is the one that was played, so postponed games sit on their later dates.
+schedule is the one the source listed at the download.
+
+`tests/data/deadline_day_2026.json` is the simulator's file for 5 February 2026. It lets the tests check the simulator
+against a published audit, and never changes.
 
 ## Known quirks
 
@@ -55,7 +59,7 @@ schedule is the one that was played, so postponed games sit on their later dates
 
 ## Checks
 
-- Player points add up to the team score in all 28,256 team games. `pipelines/clean.py` stops if they do not.
+- Player points add up to the team score in every game of every season. `pipelines/clean.py` stops if they do not.
 - On each of the 11 trade deadlines, the rebuilt rosters are compared with who played or was listed inactive in
   the next 14 days. Of 4,728 players compared, one was on the wrong team and one was missing:
   - John Tonje, 2026: his move to Boston is not in the trade file.

@@ -1,4 +1,4 @@
-import type { AuditList, League } from "../../api/types";
+import type { AuditList, League, SavedExample } from "../../api/types";
 import type { Loaded } from "../../api/useJson";
 import { TradeTable } from "../../components/TradeTable";
 import { PlayersPicture } from "./PlayersPicture";
@@ -27,9 +27,9 @@ function DeadlineAudit({ list }: { list: Loaded<AuditList> }) {
   );
 }
 
-/** Holds the place of a picture until the league arrives, so that nothing moves. */
-function PictureSpace({ league }: { league: Loaded<League> }) {
-  return <p className="picture-frame">{league.status === "failed" && "This picture did not load."}</p>;
+/** Holds the place of a picture until its files arrive, so that nothing moves. */
+function PictureSpace({ hasFailed }: { hasFailed: boolean }) {
+  return <p className="picture-frame">{hasFailed && "This picture did not load."}</p>;
 }
 
 function Players({ league }: { league: Loaded<League> }) {
@@ -44,13 +44,17 @@ function Players({ league }: { league: Loaded<League> }) {
         <a href="#/players">Open Players</a>
       </div>
       <figure>
-        {league.status === "ready" ? <PlayersPicture league={league.content} /> : <PictureSpace league={league} />}
+        {league.status === "ready" ? (
+          <PlayersPicture league={league.content} />
+        ) : (
+          <PictureSpace hasFailed={league.status === "failed"} />
+        )}
       </figure>
     </div>
   );
 }
 
-function TradeLab({ league }: { league: Loaded<League> }) {
+function TradeLab({ league, example }: { league: Loaded<League>; example: Loaded<SavedExample> }) {
   return (
     <div>
       <div className="landing-text">
@@ -62,20 +66,30 @@ function TradeLab({ league }: { league: Loaded<League> }) {
         <a href="#/lab">Open the Trade lab</a>
       </div>
       <figure>
-        {league.status === "ready" ? <RosterPicture league={league.content} /> : <PictureSpace league={league} />}
+        {league.status === "ready" && example.status === "ready" ? (
+          <RosterPicture league={league.content} sending={example.content.request.sides[0]} />
+        ) : (
+          <PictureSpace hasFailed={league.status === "failed" || example.status === "failed"} />
+        )}
       </figure>
     </div>
   );
 }
 
-export function WhatYouCanDo({ list, league }: { list: Loaded<AuditList>; league: Loaded<League> }) {
+interface Props {
+  list: Loaded<AuditList>;
+  league: Loaded<League>;
+  example: Loaded<SavedExample>;
+}
+
+export function WhatYouCanDo({ list, league, example }: Props) {
   return (
     <section className="landing-section">
       <h2>What you can do here</h2>
       <DeadlineAudit list={list} />
       <div className="pictures">
         <Players league={league} />
-        <TradeLab league={league} />
+        <TradeLab league={league} example={example} />
       </div>
     </section>
   );
